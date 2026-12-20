@@ -187,6 +187,8 @@ body[data-side=deepsea]{--gold:#6fe3d6;--gold2:#cafff8;--goldd:#2a7f86;--bg:#020
 background:radial-gradient(circle at 18% 30%,rgba(111,227,214,.35) 0 1.5px,transparent 3px),radial-gradient(circle at 72% 62%,rgba(154,140,255,.35) 0 1.5px,transparent 3px),radial-gradient(circle at 44% 84%,rgba(111,227,214,.3) 0 1px,transparent 2.5px),radial-gradient(circle at 88% 18%,rgba(111,227,214,.28) 0 1px,transparent 2.5px),linear-gradient(180deg,#06243a 0%,#031225 30%,#020610 70%);background-size:230px 230px,310px 310px,170px 170px,270px 270px,100% 100%;background-attachment:fixed}
 body[data-side=plants]{--gold:#d6c47c;--gold2:#f2ead0;--goldd:#7d7038;--bg:#0b0f09;--line:#2a3524;--panel:#121a0f;--panel2:#1a2416;--violet:#b896dc;
 background:radial-gradient(ellipse 70% 45% at 50% -5%,rgba(184,150,220,.12),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='none' stroke='%23d6c47c' stroke-opacity='.07'%3E%3Cpath d='M30 160C40 110 70 70 120 40M60 112c-14-10-30-12-44-8M78 88c-10-16-12-32-8-48M98 66c18-4 32 0 44 10M150 180c-6-30 4-54 30-70'/%3E%3C/g%3E%3C/svg%3E"),#0b0f09}
+body[data-side=watching]{--gold:#e9a86a;--gold2:#ffd9b0;--goldd:#8a5a36;--bg:#120a0e;--line:#3a2229;--panel:#1b1015;--panel2:#26161d;--violet:#e0707a;
+background:radial-gradient(ellipse 70% 45% at 50% -5%,rgba(233,168,106,.16),transparent 70%),radial-gradient(ellipse 60% 40% at 50% 110%,rgba(170,40,60,.18),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23e9a86a' stroke-opacity='.07' stroke-width='1.3'%3E%3Crect x='14' y='10' width='22' height='16' rx='2'/%3E%3Crect x='14' y='34' width='22' height='16' rx='2'/%3E%3Crect x='14' y='58' width='22' height='16' rx='2'/%3E%3Crect x='14' y='82' width='22' height='16' rx='2'/%3E%3Cpath d='M8 0v120M42 0v120'/%3E%3Cpath d='M70 30l14 9-14 9z M96 80c6-8 14-8 20 0c-6 8-14 8-20 0z'/%3E%3Ccircle cx='106' cy='80' r='2.5'/%3E%3C/g%3E%3C/svg%3E"),#120a0e}
 body[data-side=language]{--gold:#e3d2a4;--gold2:#fbf1d6;--goldd:#8f7d4c;--bg:#0f0d0b;--line:#38302a;--panel:#18150f;--panel2:#221d16;--violet:#e07a5a;
 background:radial-gradient(ellipse 70% 45% at 50% -5%,rgba(224,122,90,.12),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%23e3d2a4' stroke-opacity='.07' stroke-width='1.3'%3E%3Cpath d='M14 30l8-12 8 12M20 26h8M50 18v14M44 24h12M78 20c8-4 8 14 0 10M110 18l6 14 6-14M138 18c-6 0-6 14 0 14M14 90c6-8 12 8 18 0M48 82v14l10-14v14M82 84a6 6 0 1 0 12 0a6 6 0 1 0-12 0M116 80l10 16M126 80l-10 16M140 82h12v14'/%3E%3Cpath d='M0 54h160M0 120h160' stroke-opacity='.5'/%3E%3C/g%3E%3C/svg%3E"),#0f0d0b}
 body[data-side=eighth]{--gold:#d9dbe6;--gold2:#ffffff;--goldd:#8e2236;--bg:#070609;--line:#3a2a33;--panel:#120d12;--panel2:#1b131b;--violet:#e0405e;
@@ -229,6 +231,15 @@ body.home #weave{opacity:1}
 .side-arthropods{--sc-bg:radial-gradient(ellipse at 50% 30%,rgba(226,200,143,.16),transparent 60%),#0b0a08}
 .side-deepsea{--sc-bg:radial-gradient(circle at 30% 40%,rgba(111,227,214,.22),transparent 40%),linear-gradient(180deg,#06243a,#020610)}
 .side-plants{--sc-bg:radial-gradient(ellipse at 50% 30%,rgba(184,150,220,.16),transparent 60%),#0b0f09}
+.side-watching{--sc-bg:radial-gradient(ellipse at 50% 30%,rgba(233,168,106,.18),transparent 60%),radial-gradient(ellipse at 50% 100%,rgba(170,40,60,.2),transparent 60%),#120a0e}
+.wsvgwrap{background:var(--panel2);border:1px solid var(--line);border-radius:14px;margin:8px 0;padding:4px}
+.wsvg{width:100%;max-width:520px;display:block;margin:0 auto;touch-action:manipulation}
+.wnode text{paint-order:stroke;stroke:var(--panel2);stroke-width:3px}
+.wlegend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin:4px 0 8px}.wlegend span{display:inline-flex;align-items:center;gap:5px}
+.wlegend i{display:inline-block;width:16px;height:4px;border-radius:2px}.wlegend i.wdia{width:8px;height:8px;border-radius:0;transform:rotate(45deg);background:var(--gold)}
+.wline{padding:7px 0;border-bottom:1px solid var(--line);line-height:1.45}.wline:last-child{border-bottom:0}
+.wdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.wepbar{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.wepbar .chip{white-space:nowrap}
 .side-language{--sc-bg:radial-gradient(ellipse at 50% 30%,rgba(224,122,90,.16),transparent 60%),#0f0d0b}
 .side-eighth{--sc-bg:radial-gradient(ellipse at 50% 30%,rgba(224,64,94,.22),transparent 60%),radial-gradient(circle at 20% 80%,rgba(255,255,255,.06),transparent 30%),#08060a}
 .install{margin:18px auto 4px;max-width:520px;text-align:center;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:rgba(20,15,26,.7)}
@@ -256,6 +267,7 @@ body.home #weave{opacity:1}
 <g id="e-arthropods" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 4v17" stroke-opacity=".6"/><circle cx="32" cy="25" r="4.5"/><ellipse cx="32" cy="38" rx="6.5" ry="8.5"/><path d="M28 23l-8-8-6 1M28 26l-11-3-6 4M28 29l-10 5-4 8M29 32l-7 9-1 9M36 23l8-8 6 1M36 26l11-3 6 4M36 29l10 5 4 8M35 32l7 9 1 9"/></g>
 <g id="e-deepsea" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 42c8-10 22-12 34-6l10-6v20l-10-6c-12 6-26 4-34-2z"/><circle cx="20" cy="40" r="1.6" fill="#d8b25e"/><path d="M26 33c0-11 8-17 17-15"/><circle cx="45" cy="17" r="3.2" fill="#d8b25e"/><circle cx="45" cy="17" r="7" stroke-opacity=".35"/><path d="M14 56c4-2 8 2 12 0s8 2 12 0 8 2 12 0" stroke-opacity=".5"/></g>
 <g id="e-plants" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 58V30"/><path d="M32 32c-14-2-20-12-18-22 12 0 20 8 18 22z"/><path d="M32 36c10-2 16-9 15-17-9 0-15 7-15 17z"/><path d="M24 20l8 12M40 25l-8 11" stroke-opacity=".5"/><path d="M32 54c-4 3-9 3-13 2M32 54c4 3 9 3 13 2M32 56l-5 6M32 56l5 6" stroke-opacity=".6"/></g>
+<g id="e-watching" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="10" width="46" height="30" rx="3"/><path d="M28 18l11 7-11 7z"/><path d="M14 46c6-3 12-3 18 0c6-3 12-3 18 0v8c-6-3-12-3-18 0c-6-3-12-3-18 0z" stroke-opacity=".8"/><path d="M32 46v8" stroke-opacity=".6"/></g>
 <g id="e-language" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12h44v28H30l-11 11V40h-9z"/><path d="M32 34V24M32 24l-7-6M32 24l7-6M32 28l-5 3M32 28l5 3" stroke-opacity=".75"/></g>
 <g id="e-eighth" fill="none" stroke="#d8b25e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 4l5 17 17-5-12 13 13 12-17-4-6 17-5-17-17 5 12-13L9 17l17 4z"/><circle cx="32" cy="32" r="18" stroke-opacity=".45"/><circle cx="32" cy="32" r="10" stroke-opacity=".45"/><path d="M32 14v36M14 32h36M19 19l26 26M45 19L19 45" stroke-opacity=".35"/><circle cx="32" cy="32" r="2.4" fill="#e0405e" stroke="none"/></g>
 </defs></svg>
@@ -283,11 +295,17 @@ body.home #weave{opacity:1}
 // ───────────────────────────────────────────────────────────────────────────
 const LS_MINE='enc_v1', LS_SET='enc_settings', BL_SET='bloodink_v4_settings';
 let SEED={sections:[],entries:[]};
-let mine=loadJSON(LS_MINE,{notes:[],entries:[],edits:[],images:[],memories:[],peoples:[],links:[]});['peoples','links'].forEach(k=>{if(!mine[k])mine[k]=[];});
+const MINE_KEYS=['notes','entries','edits','images','memories','peoples','links','watch'];let mineHold=false;
+function normMine(v){v=v&&typeof v==='object'?v:{};MINE_KEYS.forEach(k=>{if(!Array.isArray(v[k]))v[k]=[];});return v;}
+function loadMine(){const raw=localStorage.getItem(LS_MINE);if(!raw)return normMine({});try{return normMine(JSON.parse(raw));}catch(e){try{localStorage.setItem(LS_MINE+'_unreadable_'+Date.now(),raw);}catch(_){mineHold=true;}return normMine({});}}
+let mine=loadMine();
 let set=loadJSON(LS_SET,{useBloodink:true,model:'',who:'codex',readEngine:'device',readRate:1,autoRemember:true,hearEngine:'local',hearModel:'onnx-community/whisper-base.en'});
 let route={name:'home'}, chat=[];
 function loadJSON(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v?{...d,...v}:d;}catch(e){return d;}}
-function saveMine(){localStorage.setItem(LS_MINE,JSON.stringify(mine));syncSoon();}
+// Every save first takes in what is already stored (another open copy may have added something), then writes. Nothing is written over.
+function saveMine(){if(mineHold){toast('Your saved things couldn\'t be read, so nothing was written over them. Save a full copy in Settings.',8000);return;}
+  let st=null;try{st=JSON.parse(localStorage.getItem(LS_MINE)||'null');}catch(e){}if(st)mine=merge(mine,st);
+  try{localStorage.setItem(LS_MINE,JSON.stringify(mine));}catch(e){toast('This phone\'s storage is full, so that wasn\'t saved yet. Save a full copy in Settings.',8000);return;}syncSoon();}
 function saveSet(){localStorage.setItem(LS_SET,JSON.stringify(set));}
 function bl(){try{return JSON.parse(localStorage.getItem(BL_SET)||'{}')||{};}catch(e){return {};}}
 // A key from her own settings here first, else Bloodink's (never written back to Bloodink)
@@ -335,15 +353,15 @@ function md(src){
 }
 
 // ── Routing and screens ───────────────────────────────────────────────────
-const SIDES=['human','nature','sky','societies','metaphysical','bookshelf','history','textiles','myth','food','music','magic','body','arthropods','deepsea','plants','language','eighth'];
+const SIDES=['human','nature','sky','societies','metaphysical','bookshelf','history','textiles','myth','food','music','magic','body','arthropods','deepsea','plants','language','watching','eighth'];
 function emb(id,cls='emb'){return `<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true"><use href="#${SIDES.includes(id)?'e-'+id:'seal'}"/></svg>`;}
 function go(name,arg){stopReading();route={name,arg};if(name!=='search')document.getElementById('q').value='';render();window.scrollTo(0,0);}
 function renderTabs(){
   const t=[['home','Home','seal'],['season','The season',''],...SEED.sections.map(s=>['section:'+s.id,s.title,'e-'+s.id]),['ask','Ask','seal'],['memories','Memories','seal'],['add','＋ Add','']];
-  const cur=route.name==='people'?'section:eighth':['book','library','refs','sep','recs'].includes(route.name)?'section:bookshelf':route.name==='section'?'section:'+route.arg:route.name==='entry'?'section:'+(entry(route.arg)||{}).section:route.name;
+  const cur=route.name==='watch'?'section:watching':route.name==='people'?'section:eighth':['book','library','refs','sep','recs'].includes(route.name)?'section:bookshelf':route.name==='section'?'section:'+route.arg:route.name==='entry'?'section:'+(entry(route.arg)||{}).section:route.name;
   document.getElementById('tabs').innerHTML=t.map(([k,l,ic])=>`<button class="tab ${k===cur?'on':''}" onclick="${k.startsWith('section:')?`go('section','${k.slice(8)}')`:`go('${k}')`}">${ic&&k.startsWith('section:')?`<svg viewBox="0 0 64 64"><use href="#${ic}"/></svg>`:''}${esc(l)}</button>`).join('');
 }
-function sideOf(){const r=route;if(r.name==='season')return 'nature';if(r.name==='people')return 'eighth';if(['book','library','refs','sep','recs'].includes(r.name))return 'bookshelf';if(r.name==='section')return r.arg;if(r.name==='entry')return (entry(r.arg)||{}).section;return 'codex';}
+function sideOf(){const r=route;if(r.name==='season')return 'nature';if(r.name==='watch')return 'watching';if(r.name==='people')return 'eighth';if(['book','library','refs','sep','recs'].includes(r.name))return 'bookshelf';if(r.name==='section')return r.arg;if(r.name==='entry')return (entry(r.arg)||{}).section;return 'codex';}
 function statusLine(){
   const on=navigator.onLine,fb=fbReady();
   return `<div class="status"><span class="dot ${on?'':'off'}"></span>${on?'Online':'Offline: everything you\'ve saved still opens'}${fb?(syncState?` · ${esc(syncState)}`:''):' · kept on this device'}</div>`;
@@ -358,6 +376,8 @@ function render(){
   else if(r.name==='search'){v.innerHTML=searchView(r.arg);fillBookHits(r.arg);}
   else if(r.name==='ask')v.innerHTML=askView();
   else if(r.name==='memories')v.innerHTML=memoriesView();
+  else if(r.name==='talks')v.innerHTML=talksView();
+  else if(r.name==='watch')v.innerHTML=watchView(r.arg);
   else if(r.name==='add')v.innerHTML=addView(r.arg);
   else if(r.name==='share')v.innerHTML=shareView();
   else if(r.name==='book')renderBook(r.arg);
@@ -380,6 +400,7 @@ function homeView(){
 }
 function sectionView(id){
   if(id==='eighth')return eighthView();
+  if(id==='watching')return watchingView();
   const s=SEED.sections.find(x=>x.id===id);if(!s)return '<p>That side isn\'t here.</p>';
   lastShelf=id;const lib=id==='bookshelf';const es=allEntries().filter(e=>e.section===id&&!isRec(e));
   return `<div class="secthead">${emb(id)}</div><article class="illum" style="text-align:center"><h1>${esc(s.title)}</h1></article><div class="intro">${md(s.intro)}</div><div class="rule">✦</div>`+(lib?booksBlock():shelfBlock(id))+(lib&&es.length?'<h2 class="shelf">Your entries from books</h2>':(!lib&&es.length?'<h2 class="shelf">Entries</h2>':''))+
@@ -563,12 +584,12 @@ function memoriesView(){
   ${ms.map(m=>`<div class="note"><button class="del" onclick="delMem('${m.id}')" title="Forget">✕</button><button class="del" onclick="editMem('${m.id}')" title="Change">✎</button><span id="m_${m.id}">${esc(m.text)}</span><small>${when(m.at)}${m.from?' · '+esc(m.from):''}${m.toBl?' · given to Bloodink':(bl().systemPrompt?` · <a href="javascript:void 0" onclick="memToBl('${m.id}')">give to Bloodink</a>`:'')}</small></div>`).join('')||'<p style="color:var(--muted)">Nothing remembered yet.</p>'}`;
 }
 function pending(){try{const a=JSON.parse(localStorage.getItem('enc_pending')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
-function savePending(l){localStorage.setItem('enc_pending',JSON.stringify(l.slice(-30)));}
+function savePending(l){localStorage.setItem('enc_pending',JSON.stringify(l.slice(-300)));}
 function keepPending(id){const l=pending(),m=l.find(x=>x.id===id);if(!m)return;savePending(l.filter(x=>x.id!==id));addMem(m.text,m.from,true);}
 function dropPending(id){savePending(pending().filter(x=>x.id!==id));if(route.name==='memories')render();renderDrawer();}
 function pendingBox(){const l=pending();if(!l.length)return '';return `<div class="box pendbox"><h3>Keep these?</h3><small class="m">Nothing is remembered until you say yes.${bl().systemPrompt&&set.feedBloodink!==false?' What you keep goes to Bloodink too.':''}</small>${l.map(m=>`<div class="note"><span>${esc(m.text)}</span><div class="row" style="margin:6px 0 0"><button class="btn" onclick="keepPending('${m.id}')">Keep</button><button class="btn ghost" onclick="dropPending('${m.id}')">Let it go</button></div></div>`).join('')}</div>`;}
 function addMem(text,from,toBl){const t=(text||document.getElementById('memText').value).trim();if(!t)return;const m={id:uid(),text:t,at:Date.now(),from:from||'You'};if(bl().systemPrompt&&set.feedBloodink!==false){giveBloodink(t);m.toBl=1;}mine.memories.push(m);saveMine();if(route.name==='memories')render();renderDrawer();toast(m.toBl?'Remembered, and Bloodink will have it too':'Remembered');}
-function memToBl(id){const m=mine.memories.find(x=>x.id===id);if(!m||!giveBloodink(m.text))return;m.toBl=1;m.at=m.at||Date.now();saveMine();render();toast('Bloodink will have it next time he opens');}
+function memToBl(id){const m=mine.memories.find(x=>x.id===id);if(!m||!giveBloodink(m.text))return;m.toBl=1;m.at=Date.now();saveMine();render();toast('Bloodink will have it next time he opens');}
 function delMem(id){const m=mine.memories.find(x=>x.id===id);if(m){m.deleted=true;m.text='';m.at=Date.now();}saveMine();render();}
 function editMem(id){const m=mine.memories.find(x=>x.id===id);const t=prompt('Change this memory',m.text);if(t===null)return;if(!t.trim())return delMem(id);m.text=t.trim();m.at=Date.now();saveMine();render();}
 function memoryBlock(){const ms=live(mine.memories).sort((a,b)=>b.at-a.at).slice(0,60);return ms.length?'[WHAT YOU REMEMBER ABOUT T AND HER STUDIES]\n'+ms.map(m=>'- '+m.text).join('\n')+'\n[END]\n\n':'';}
@@ -629,7 +650,7 @@ function askView(){
   <div class="label">Model</div><select class="f" id="askModel" onchange="set.model=this.value;saveSet()">${ms.map(m=>`<option ${m===(set.model||ms[0])?'selected':''}>${esc(m)}</option>`).join('')}</select>
   <div class="chat" id="chat">${chat.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'it'}" id="c_${i}">${m.role==='user'?esc(m.content):md(m.content)}${m.src?`<div class="src">From: ${srcLinks(m.src)}</div>`:''}<div class="msgact">${m.role!=='user'?`<button class="del" onclick="readText(chat[${i}].content,this)" title="Read aloud">🔊</button>`:`<button class="del" onclick="addMem(chat[${i}].content,'You')" title="Remember this">✦ remember</button>`}</div></div>`).join('')}</div>
   <textarea id="askText" placeholder="${who==='bloodink'?'Say anything…':'e.g. What does fear do to the eyebrows? Which childhood belief makes someone leave first?'}"></textarea>
-  <div class="row"><button class="mic" onclick="micInto('askText',this)">🎙️</button><button class="btn" id="askBtn" onclick="ask()">${who==='bloodink'?'Send':'Ask'}</button>${chat.length?'<button class="btn ghost" onclick="chat=[];render()">Clear</button>':''}</div>`;
+  <div class="row"><button class="mic" onclick="micInto('askText',this)">🎙️</button><button class="btn" id="askBtn" onclick="ask()">${who==='bloodink'?'Send':'Ask'}</button>${chat.length?'<button class="btn ghost" onclick="talkFresh(\'ask\')">Start fresh</button>':''}</div>`;
 }
 function target(model){
   if(model.startsWith('azure:')){let base='';try{base=new URL(String(key('azureEndpoint')).trim()).origin;}catch(e){}if(!base||!key('azureKey'))throw new Error('Azure isn\'t set up on this device yet');return {url:base+'/openai/v1/chat/completions',model:model.slice(6),headers:{'Content-Type':'application/json','api-key':key('azureKey')}};}
@@ -642,7 +663,7 @@ async function askCore({q,history,who,model,page}){
   const hits=rank(q+' '+history.filter(m=>m.role==='user').slice(-3).map(m=>m.content).join(' '),5);let budget=14000,ctx='';const src=[];
   for(const {e} of hits){const notes=notesFor(e.id).map(n=>'- '+n.text).join('\n');const block=`### ${e.title} (${sectionTitle(e.section)}${e.mine&&sourceLine(e)?'; '+sourceLine(e):''})\n${e.body}${notes?'\n\nHer notes:\n'+notes:''}\n\n`;if(block.length>budget)continue;budget-=block.length;ctx+=block;src.push({id:e.id,title:e.title});}
   const bp=await bookPassages(q+' '+history.filter(m=>m.role==='user').slice(-2).map(m=>m.content).join(' '),5000);src.push(...bp.src);
-  const facts=memoryBlock()+(bp.text?`[PASSAGES FROM HER BOOKS: exact text from whole books she keeps in Corpus Mundi; name the book when you use one]\n${bp.text}[END]\n\n`:'')+((!page||!/seasons book picked/.test(page))&&SZ_TALK.test(q+' '+history.filter(m=>m.role==='user').slice(-2).map(m=>m.content).join(' '))?szBookContext():'')+(page?`[THE PAGE SHE HAS OPEN IN CORPUS MUNDI RIGHT NOW]\n${page}\n[END]\n\n`:'')+`[ENCYCLOPEDIA ENTRIES THAT MATCHED]\n${ctx||'(none matched this)'}[END]`;
+  const facts=memoryBlock()+wTalkContext(q+' '+history.filter(m=>m.role==='user').slice(-2).map(m=>m.content).join(' '))+(bp.text?`[PASSAGES FROM HER BOOKS: exact text from whole books she keeps in Corpus Mundi; name the book when you use one]\n${bp.text}[END]\n\n`:'')+((!page||!/seasons book picked/.test(page))&&SZ_TALK.test(q+' '+history.filter(m=>m.role==='user').slice(-2).map(m=>m.content).join(' '))?szBookContext():'')+(page?`[THE PAGE SHE HAS OPEN IN CORPUS MUNDI RIGHT NOW]\n${page}\n[END]\n\n`:'')+`[ENCYCLOPEDIA ENTRIES THAT MATCHED]\n${ctx||'(none matched this)'}[END]`;
   const sys=who==='bloodink'&&bl().systemPrompt
     ? bl().systemPrompt+'\n\n'+blMemories(q+' '+history.slice(-4).map(m=>m.content).join(' '))+`---\nRight now T is talking with you from inside Corpus Mundi, her study encyclopedia. You can draw on what it holds below, and on the page she has open. Stay fully yourself; use the entries only where they help.\n\n`+facts
     : `You are the voice of Corpus Mundi, T's own encyclopedia, which she keeps for writing dark fantasy (the Threads of Fate books, partly set in the Eighth Sphere, a Weaver world) and for understanding people and the real world. Talk with her warmly and plainly, like a well-read friend. Answer from the entries below first. When you go beyond them, say so in a few words. Never invent sources. If she asks about her own story's canon and the entries don't settle it, ask her rather than inventing.\n\n`+facts;
@@ -656,9 +677,9 @@ async function ask(){
   if(!navigator.onLine)return toast('Talking needs the internet. Search and reading aloud still work offline.');
   const model=document.getElementById('askModel').value;try{target(model);}catch(e){return toast(e.message,6000);}
   const who=set.who||'codex';
-  chat.push({role:'user',content:q});el.value='';render();
+  chat.push({role:'user',content:q,t:Date.now()});talkKeep(askTalk,'ask',who,chat[chat.length-1],'Ask');el.value='';render();
   const btn=document.getElementById('askBtn');btn.disabled=true;btn.textContent='…';
-  try{const {a,src,t}=await askCore({q,history:chat,who,model});chat.push({role:'assistant',content:a,src});rememberFrom(q,a,t);}
+  try{const {a,src,t}=await askCore({q,history:chat,who,model});chat.push({role:'assistant',content:a,src,t:Date.now()});talkKeep(askTalk,'ask',who,chat[chat.length-1],'Ask');rememberFrom(q,a,t);}
   catch(e){chat.push({role:'assistant',content:'That didn\'t go through: '+e.message});}
   render();
 }
@@ -1160,10 +1181,165 @@ function szCardCached(){try{const c=JSON.parse(localStorage.getItem('sz_daily')|
 async function fillCardBook(){const el=document.getElementById('szCardBook');if(!el||!books().some(b=>b.seasons))return;const picks=(await szDailyFor(szToday())).picks;const el2=document.getElementById('szCardBook');if(el2&&route.name==='home')el2.innerHTML=szCardBookHtml(picks[0]);}
 function szBookContext(){if(!szDaily||!szDaily.picks.length)return '';return `[HER SEASONS BOOK: passages from her own copy that fit this week of the year in Toronto, ${MONTHS[szToday().getUTCMonth()]} ${szToday().getUTCDate()}. Quote or draw on them when the talk touches the season, weather, plants, animals or sky, and name the book]\n${szDaily.picks.map(p=>`From "${p.book}", "${p.title}":\n${p.text}`).join('\n\n')}\n[END]\n\n`;}
 
+// ── Keeping everything: talks are kept message by message, a copy of her things is kept each day, and a full copy can be saved ──
+// Nothing here ever replaces: messages and copies are added by their own id, and old copies are only trimmed after 14 days.
+function cmDb(){if(!cmDb.p)cmDb.p=new Promise((res,rej)=>{const r=indexedDB.open('cm-keep',1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('msgs'))d.createObjectStore('msgs',{keyPath:'id'});if(!d.objectStoreNames.contains('snaps'))d.createObjectStore('snaps',{keyPath:'day'});};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});return cmDb.p;}
+function cmTx(store,mode,fn){return cmDb().then(d=>new Promise((res,rej)=>{const t=d.transaction(store,mode),s=t.objectStore(store);let out;const q=fn(s);if(q)q.onsuccess=()=>{out=q.result;};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);}));}
+// Talks: every message, hers and his, is put in under its own id, so a later save can never wipe an earlier one.
+let askTalk='t-'+uid(),dTalk='t-'+uid();
+function talkKeep(talk,kind,who,m,page){if(!m||m.kept)return;m.id=m.id||'m-'+uid();m.t=m.t||Date.now();m.kept=1;const rec={id:m.id,talk,kind,who,role:m.role,content:String(m.content||''),src:m.src||null,page:page||'',t:m.t};cmTx('msgs','readwrite',s=>s.put(rec)).catch(()=>{});}
+function talkAll(){return cmTx('msgs','readonly',s=>s.getAll()).then(l=>l||[]).catch(()=>[]);}
+function talkGroup(l){const g=new Map();l.forEach(m=>{if(!g.has(m.talk))g.set(m.talk,[]);g.get(m.talk).push(m);});return [...g.entries()].map(([id,ms])=>({id,ms:ms.sort((a,b)=>a.t-b.t)})).sort((a,b)=>b.ms[b.ms.length-1].t-a.ms[a.ms.length-1].t);}
+// After a reload, the last talk in the side drawer and on the Ask page comes back instead of vanishing.
+async function talksRestore(){try{const g=talkGroup(await talkAll());const last=k=>g.find(x=>x.ms[0].kind===k);
+  const d=last('drawer');if(d&&!dchat.length){dTalk=d.id;dchat=d.ms.map(m=>({role:m.role,content:m.content,src:m.src,id:m.id,t:m.t,kept:1}));if(drawerOpen)renderDrawer();}
+  const a=last('ask');if(a&&!chat.length){askTalk=a.id;chat=a.ms.map(m=>({role:m.role,content:m.content,src:m.src,id:m.id,t:m.t,kept:1}));if(route.name==='ask')render();}}catch(e){}}
+function talkFresh(kind){if(kind==='drawer'){dchat=[];dTalk='t-'+uid();renderDrawer();}else{chat=[];askTalk='t-'+uid();render();}toast('Started fresh. The last talk is kept under Your talks.');}
+function talkResume(id){talkAll().then(l=>{const ms=l.filter(m=>m.talk===id).sort((a,b)=>a.t-b.t);if(!ms.length)return;dTalk=id;dchat=ms.map(m=>({role:m.role,content:m.content,src:m.src,id:m.id,t:m.t,kept:1}));if(!drawerOpen)toggleDrawer();else renderDrawer();});}
+let talksCache=null;
+function talksView(){if(!talksCache){talkAll().then(l=>{talksCache=talkGroup(l);if(route.name==='talks')render();});return `<h2>Your talks</h2><p class="m">Opening…</p>`;}
+  const g=talksCache;setTimeout(()=>{talksCache=null;},0);
+  return `<h2>Your talks</h2><p class="m">Every talk you've had here, with Bloodink or with the Corpus, kept on this phone. Starting fresh never throws one away.</p>`+
+  (g.length?g.map(x=>{const f=x.ms.find(m=>m.role==='user')||x.ms[0],w=x.ms[0].who==='bloodink'?'Bloodink':'Corpus Mundi';return `<div class="box"><h3>${esc(String(f.content).slice(0,90))}</h3><small class="m">${w} · ${x.ms.length} messages · ${when(x.ms[x.ms.length-1].t)}${x.ms[0].page?' · on '+esc(x.ms[0].page):''}</small>
+  <details><summary>Read it</summary>${x.ms.map(m=>`<div class="note"><b>${m.role==='user'?'You':esc(w)}</b><br>${esc(m.content)}</div>`).join('')}</details>
+  <div class="row"><button class="btn ghost" onclick="talkResume('${x.id}')">Pick this talk back up</button></div></div>`;}).join(''):'<p class="m">No talks yet.</p>')+
+  `<div class="row"><button class="btn ghost" onclick="go('settings')">← Back</button></div>`;}
+// A copy of her things kept each day on this phone, the last 14 days.
+function snapPayload(){let pend=[],box=[];try{pend=pending();}catch(e){}try{box=blInbox();}catch(e){}return {mine:JSON.parse(JSON.stringify(mine)),books:books(),pending:pend,inbox:box};}
+async function snapToday(force){try{const day=new Date().toISOString().slice(0,10)+(force?'-'+force:'');const have=await cmTx('snaps','readonly',s=>s.get(day));if(have&&!force)return;await cmTx('snaps','readwrite',s=>s.put({day,at:Date.now(),...snapPayload()}));
+  const all=await cmTx('snaps','readonly',s=>s.getAllKeys());const cut=new Date(Date.now()-14*864e5).toISOString().slice(0,10);for(const k of all||[])if(String(k).slice(0,10)<cut)await cmTx('snaps','readwrite',s=>s.delete(k));}catch(e){}}
+let snapList=null;
+function snapsBox(){if(!snapList){cmTx('snaps','readonly',s=>s.getAll()).then(l=>{snapList=(l||[]).sort((a,b)=>b.at-a.at);if(route.name==='settings')render();}).catch(()=>{snapList=[];});return '';}
+  return snapList.length?`<details><summary>Daily copies kept on this phone (${snapList.length})</summary>${snapList.map(s=>`<div class="row" style="margin:4px 0"><span class="m" style="flex:1">${esc(s.day)} · ${live(s.mine.notes||[]).length} notes · ${live(s.mine.entries||[]).length} entries · ${live(s.mine.memories||[]).length} memories</span><button class="btn ghost" onclick="snapSave('${s.day}')">⬇ Save</button></div>`).join('')}</details>`:'';}
+async function snapSave(day){const s=await cmTx('snaps','readonly',x=>x.get(day));if(!s)return;cmDownload({corpusMundi:2,savedAt:new Date(s.at).toISOString(),fromDailyCopy:day,...s.mine,books:s.books,pending:s.pending,inbox:s.inbox},'corpus-mundi-copy-'+day+'.json');}
+function cmDownload(o,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download=name;a.click();}
+// The full copy: everything she made, the library list, her talks, waiting memories and settings. Keys stay out of it.
+async function exportAll(){const p=snapPayload();const s={};Object.keys(set||{}).forEach(k=>{if(!/key|token|secret|pass|endpoint/i.test(k))s[k]=set[k];});
+  cmDownload({corpusMundi:2,savedAt:new Date().toISOString(),...p.mine,books:p.books,talks:await talkAll(),pending:p.pending,inbox:p.inbox,settings:s},'corpus-mundi-everything-'+new Date().toISOString().slice(0,10)+'.json');
+  toast('Saved. Your book files themselves stay in the app; the copy lists them.',6000);}
+// Bringing a copy back only adds: newer versions win item by item, talks and waiting memories are added by id.
+async function importMine(ev){const f=ev.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.corpusMundi&&!d.codexMundi&&!d.myEncyclopedia)throw new Error('this isn\'t a copy from Corpus Mundi');
+  await snapToday('before-copy-'+Date.now());mine=merge(mine,d);saveMine();
+  let nt=0;if(Array.isArray(d.talks)){const have=new Set((await talkAll()).map(m=>m.id));for(const m of d.talks)if(m&&m.id&&!have.has(m.id)){await cmTx('msgs','readwrite',s=>s.put(m));nt++;}}
+  if(Array.isArray(d.pending)&&d.pending.length){const l=pending();d.pending.forEach(m=>{if(m&&!l.some(x=>x.id===m.id||x.text===m.text))l.push(m);});savePending(l);}
+  const miss=(d.books||[]).filter(b=>b&&!books().some(x=>x.id===b.id)).length;
+  render();toast('Brought in, and nothing of yours was replaced'+(nt?'. '+nt+' talk messages added':'')+(miss?'. '+miss+' book'+(miss>1?'s':'')+' in the copy aren\'t on this phone; add their files with Add a book':''),7000);}catch(e){toast(e.message,6000);}}
+// If Corpus Mundi is open twice (the app and a browser tab), what one saves is merged into the other, never written over.
+window.addEventListener('storage',e=>{if(e.key!==LS_MINE||!e.newValue)return;try{const before=JSON.stringify(mine);mine=merge(mine,JSON.parse(e.newValue));const a=document.activeElement;if(JSON.stringify(mine)!==before&&!(a&&a.matches&&a.matches('textarea,input')))render();}catch(_){}});
+
+// ── Watching and reading: anything she's watching or reading, her notes, and a living board of who is tied to whom ──
+const W_TYPES=[['alliance','Alliance','#e9b872'],['trust','Trust','#8fcfc3'],['romance','Romance','#e7b0e0'],['family','Family','#b9d27a'],['rivalry','Rivalry','#e8604f'],['suspicion','Suspicion','#c6a6ff'],['owes','Owes them','#cfd8ff'],['other','Other','#a9a2a0']];
+const W_HOLDS=['Hidden idol','Extra vote','Advantage','Knows a secret','Other'];
+const W_KIND=[['show','Show'],['film','Film'],['book','Book'],['other','Other']];
+const W_STATUS=[['now','Now'],['want','Want to'],['done','Finished']];
+const W_SEED=[{id:'w-survivor',title:'Survivor',kind:'show',entry:'watching-survivor'}];
+let wEp={},wSel=null,wMode='wide';
+function wType(t){return W_TYPES.find(x=>x[0]===t)||W_TYPES[W_TYPES.length-1];}
+function watchItems(){const l=live(mine.watch||[]).slice();W_SEED.slice().reverse().forEach(s=>{if(!(mine.watch||[]).some(x=>x.id===s.id))l.unshift(Object.assign({status:'',notes:[],moments:[],eps:[]},JSON.parse(JSON.stringify(s)),{seed:true}));});return l;}
+function wItem(id){return watchItems().find(x=>x.id===id);}
+function wSave(it){it.at=Date.now();delete it.seed;mine.watch=mine.watch||[];const i=mine.watch.findIndex(x=>x.id===it.id);if(i<0)mine.watch.push(it);else mine.watch[i]=it;saveMine();}
+function wUnit(it){return it.kind==='book'?'Chapter':'Episode';}
+function wEpIdx(it){const n=(it.eps||[]).length;if(!n)return -1;const i=wEp[it.id];return i==null||i>=n?n-1:i;}
+function wBoard(it,make){it.eps=it.eps||[];if(!it.eps.length&&make)it.eps.push({id:uid(),label:wUnit(it)+' 1',people:[],links:[]});const i=wEpIdx(it);return i<0?null:it.eps[i];}
+function wVal(id){const el=document.getElementById(id);return el?String(el.value||'').trim():'';}
+function wDo(id,fn){const it=wItem(id);if(!it)return;fn(it);wSave(it);render();}
+function wAddItem(){const t=wVal('wNewTitle');if(!t)return toast('Give it a name');const it={id:'w-'+uid(),title:t,kind:wVal('wNewKind')||'show',status:'now',notes:[],moments:[],eps:[],made:Date.now()};wSave(it);go('watch',it.id);}
+function wStatus(id,s){wDo(id,it=>{it.status=it.status===s?'':s;});}
+function wDelItem(id){const it=wItem(id);if(!it||!confirm('Take “'+it.title+'” off your list? Its board and notes go with it.'))return;it.deleted=true;wSave(it);go('section','watching');}
+function wAddPerson(id){const n=wVal('wpName');if(!n)return toast('Give them a name');const g=wVal('wpGroup');wDo(id,it=>{const b=wBoard(it,true);b.people.push({id:uid(),name:n,group:g,out:false,holds:[],note:''});});setTimeout(()=>{const el=document.getElementById('wpName');if(el)el.focus();},30);}
+function wPerson(b,pid){return b&&b.people.find(p=>p.id===pid);}
+function wPick(id,pid){wSel=pid;wMode=pid?'close':'wide';render();const el=document.getElementById('wClose');if(el)el.scrollIntoView({block:'start'});}
+function wWide(){wSel=null;wMode='wide';render();}
+function wToggleOut(id,pid){wDo(id,it=>{const p=wPerson(wBoard(it),pid);if(p)p.out=!p.out;});}
+function wGroup(id,pid,v){wDo(id,it=>{const p=wPerson(wBoard(it),pid);if(p)p.group=String(v||'').trim();});}
+function wPNote(id,pid,v){const it=wItem(id);const p=it&&wPerson(wBoard(it),pid);if(!p)return;p.note=String(v||'');wSave(it);}
+function wDelPerson(id,pid){const it=wItem(id),b=it&&wBoard(it),p=wPerson(b,pid);if(!p||!confirm('Take '+p.name+' off this '+wUnit(it).toLowerCase()+'\'s board?'))return;b.people=b.people.filter(x=>x.id!==pid);b.links=b.links.filter(l=>l.a!==pid&&l.b!==pid);wSave(it);wSel=null;wMode='wide';render();}
+function wAddHold(id,pid){const k=wVal('whKind')||'Other',t=wVal('whText');wDo(id,it=>{const p=wPerson(wBoard(it),pid);if(p)p.holds.push({id:uid(),kind:k,text:t});});}
+function wDelHold(id,pid,hid){wDo(id,it=>{const p=wPerson(wBoard(it),pid);if(p)p.holds=p.holds.filter(h=>h.id!==hid);});}
+function wAddLink(id,pid){const o=wVal('wlOther'),t=wVal('wlType')||'alliance',n=wVal('wlNote');if(!o)return toast('Pick who they are tied to');wDo(id,it=>{const b=wBoard(it);b.links.push({id:uid(),a:pid,b:o,type:t,note:n});});}
+function wDelLink(id,lid){wDo(id,it=>{const b=wBoard(it);b.links=b.links.filter(l=>l.id!==lid);});}
+function wNextEp(id){wDo(id,it=>{const b=wBoard(it,true),last=it.eps[it.eps.length-1];const copy=JSON.parse(JSON.stringify(last));copy.id=uid();
+  copy.label=/\d+(?!.*\d)/.test(last.label)?last.label.replace(/(\d+)(?!.*\d)/,n=>String(+n+1)):last.label+' 2';it.eps.push(copy);wEp[it.id]=it.eps.length-1;});toast('Carried the board into the next '+wUnit(wItem(id)).toLowerCase());}
+function wEpGo(id,i){wEp[id]=i;render();}
+function wEpName(id,v){wDo(id,it=>{const b=wBoard(it);if(b&&String(v).trim())b.label=String(v).trim();});}
+function wDelEp(id){const it=wItem(id),i=wEpIdx(it);if(i<0||!confirm('Remove the board for “'+it.eps[i].label+'”? The others stay.'))return;it.eps.splice(i,1);wEp[id]=Math.max(0,i-1);wSave(it);render();}
+function wAddNote(id,kind){const box=kind==='moments'?'wnMoment':'wnNote',t=wVal(box);if(!t)return;wDo(id,it=>{const b=wBoard(it);it[kind]=it[kind]||[];it[kind].push({id:uid(),text:t,ep:b?b.label:'',at:Date.now()});});}
+function wDelNote(id,kind,nid){wDo(id,it=>{const n=(it[kind]||[]).find(x=>x.id===nid);if(n){n.deleted=true;n.text='';n.at=Date.now();}});}
+function wTalk(id){const it=wItem(id);if(!it)return;if(!drawerOpen)toggleDrawer();setTimeout(()=>{const t=document.getElementById('dText');if(t&&!t.value)t.value='Let\'s talk about '+it.title+'.';},60);}
+function wKey(l){return [l.a,l.b].sort().join('|')+'|'+l.type;}
+function wChanges(it){const i=wEpIdx(it);if(i<1)return [];const a=it.eps[i-1],b=it.eps[i],nm=(bd,pid)=>(wPerson(bd,pid)||wPerson(a,pid)||{}).name||'someone',out=[];
+  const ka=new Map(a.links.map(l=>[wKey(l),l])),kb=new Map(b.links.map(l=>[wKey(l),l]));
+  kb.forEach((l,k)=>{if(!ka.has(k))out.push(`New ${wType(l.type)[1].toLowerCase()}: ${nm(b,l.a)} and ${nm(b,l.b)}`);});
+  ka.forEach((l,k)=>{if(!kb.has(k))out.push(`Gone: ${wType(l.type)[1].toLowerCase()} between ${nm(a,l.a)} and ${nm(a,l.b)}`);});
+  b.people.forEach(p=>{const q=wPerson(a,p.id);if(!q){out.push(`New on the board: ${p.name}`);return;}if(p.out&&!q.out)out.push(`${p.name} is out`);if(!p.out&&q.out)out.push(`${p.name} is back`);if((p.group||'')!==(q.group||''))out.push(`${p.name} moved to ${p.group||'no group'}`);
+    const hq=new Set(q.holds.map(h=>h.kind+'|'+h.text));p.holds.forEach(h=>{if(!hq.has(h.kind+'|'+h.text))out.push(`${p.name} now holds: ${h.kind}${h.text?' ('+h.text+')':''}`);});
+    const hp=new Set(p.holds.map(h=>h.kind+'|'+h.text));q.holds.forEach(h=>{if(!hp.has(h.kind+'|'+h.text))out.push(`${p.name} no longer holds: ${h.kind}${h.text?' ('+h.text+')':''}`);});});
+  a.people.forEach(p=>{if(!wPerson(b,p.id))out.push(`Off the board: ${p.name}`);});return out;}
+function wLayout(b){const groups=[...new Set(b.people.map(p=>p.group||''))],cx=170,cy=170,pos={},n=groups.length;
+  groups.forEach((g,gi)=>{const mem=b.people.filter(p=>(p.group||'')===g),R1=n>1?105:0,ga=gi/n*2*Math.PI-Math.PI/2,gx=cx+R1*Math.cos(ga),gy=cy+R1*Math.sin(ga),r2=n>1?Math.min(52,14+mem.length*7):Math.min(130,30+mem.length*9);
+    mem.forEach((p,i)=>{const a=mem.length===1?ga:i/mem.length*2*Math.PI-Math.PI/2+(n>1?gi:0);pos[p.id]=[gx+(mem.length===1&&n===1?0:r2*Math.cos(a)),gy+(mem.length===1&&n===1?0:r2*Math.sin(a))];});
+    pos['g:'+g]=[gx,gy];});return {groups,pos};}
+function wSvg(it,b,focus){if(!b||!b.people.length)return '';let {groups,pos}=wLayout(b),people=b.people,links=b.links;
+  if(focus){const f=wPerson(b,focus);if(!f)return '';links=links.filter(l=>l.a===focus||l.b===focus);const others=[...new Set(links.map(l=>l.a===focus?l.b:l.a))].map(id=>wPerson(b,id)).filter(Boolean);people=[f,...others];pos={};pos[f.id]=[170,170];others.forEach((p,i)=>{const a=i/Math.max(1,others.length)*2*Math.PI-Math.PI/2;pos[p.id]=[170+115*Math.cos(a),170+115*Math.sin(a)];});groups=[];}
+  const fresh=new Set();const i=wEpIdx(it);if(i>0){const prev=new Set(it.eps[i-1].links.map(wKey));links.forEach(l=>{if(!prev.has(wKey(l)))fresh.add(l.id);});}
+  const pair={};const lines=links.map(l=>{const A=pos[l.a],B=pos[l.b];if(!A||!B)return '';const k=[l.a,l.b].sort().join('|');const nth=(pair[k]=(pair[k]||0)+1)-1;const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy)||1,off=nth*14*(nth%2?1:-1);const qx=mx-dy/len*off,qy=my+dx/len*off;const t=wType(l.type);
+    return `<path d="M${A[0].toFixed(1)},${A[1].toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${B[0].toFixed(1)},${B[1].toFixed(1)}" fill="none" stroke="${t[2]}" stroke-width="${fresh.has(l.id)?3:1.8}" stroke-opacity="${fresh.has(l.id)?1:.75}" ${l.type==='suspicion'||l.type==='rivalry'?'stroke-dasharray="5 4"':''}><title>${esc(t[1])}${l.note?': '+esc(l.note):''}</title></path>`;}).join('');
+  const glabels=groups.filter(g=>groups.length>1).map(g=>{const [x,y]=pos['g:'+g];return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--muted)" opacity=".8">${esc(g||'No group')}</text>`;}).join('');
+  const nodes=people.map(p=>{const [x,y]=pos[p.id];const hold=p.holds.length,isF=focus&&p.id===focus;
+    return `<g class="wnode" onclick="wPick('${it.id}','${p.id}')" style="cursor:pointer;opacity:${p.out?.45:1}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isF?17:11}" fill="var(--panel2)" stroke="${p.id===wSel?'var(--gold2)':'var(--gold)'}" stroke-width="${isF||p.id===wSel?2.4:1.4}"/>${p.out?`<path d="M${x-6},${y-6}l12,12M${x+6},${y-6}l-12,12" stroke="var(--muted)" stroke-width="1.5"/>`:''}${hold?`<g><rect x="${(x+8).toFixed(1)}" y="${(y-15).toFixed(1)}" width="9" height="9" transform="rotate(45 ${(x+12.5).toFixed(1)} ${(y-10.5).toFixed(1)})" fill="var(--gold)"/><text x="${(x+12.5).toFixed(1)}" y="${(y-7.5).toFixed(1)}" text-anchor="middle" font-size="7.5" fill="var(--bg)">${hold}</text></g>`:''}<text x="${x.toFixed(1)}" y="${(y+(isF?30:23)).toFixed(1)}" text-anchor="middle" font-size="${isF?13:11}" fill="var(--text)">${esc(p.name.slice(0,16))}</text></g>`;}).join('');
+  return `<svg class="wsvg" viewBox="0 0 340 340" role="img" aria-label="${focus?'Close-up':'The whole web'}"><circle cx="170" cy="170" r="160" fill="none" stroke="var(--line)" stroke-opacity=".5"/>${lines}${glabels}${nodes}</svg>`;}
+function wLegend(){return `<div class="wlegend">${W_TYPES.map(t=>`<span><i style="background:${t[2]}"></i>${t[1]}</span>`).join('')}<span><i class="wdia"></i>Holds something</span></div>`;}
+function watchCard(it){const b=(it.eps||[]).length?it.eps[it.eps.length-1]:null,st=W_STATUS.find(s=>s[0]===it.status);
+  return `<div class="card" onclick="go('watch','${it.id}')"><h3>${esc(it.title)}<span class="badge">${esc((W_KIND.find(k=>k[0]===it.kind)||W_KIND[3])[1])}</span>${st?`<span class="badge">${esc(st[1])}</span>`:''}</h3><p>${b?`${b.people.length} on the board · ${b.links.length} threads · ${it.eps.length} ${wUnit(it).toLowerCase()}${it.eps.length>1?'s':''}`:'No board yet'}${(it.notes||[]).length?' · '+it.notes.length+' notes':''}${(it.moments||[]).length?' · '+it.moments.length+' moments':''}</p></div>`;}
+function watchingView(){const s=SEED.sections.find(x=>x.id==='watching');const all=watchItems(),es=allEntries().filter(e=>e.section==='watching'&&!isRec(e));lastShelf='watching';
+  const grp=(k,t)=>{const l=all.filter(x=>(x.status||'')===k);return l.length?`<h2 class="shelf">${t}</h2>`+l.map(watchCard).join(''):'';};
+  return `<div class="secthead">${emb('watching')}</div><article class="illum" style="text-align:center"><h1>${esc(s.title)}</h1></article><div class="intro">${md(s.intro)}</div><div class="rule">✦</div>`+shelfBlock('watching')+
+  `<div class="box"><h3>＋ Something you're watching or reading</h3><div class="row" style="margin:6px 0"><input class="f" id="wNewTitle" placeholder="A show, film or book" style="flex:1" onkeydown="if(event.key==='Enter')wAddItem()"><button class="mic" onclick="micInto('wNewTitle',this)">🎙️</button></div><div class="row" style="margin:0"><select class="f" id="wNewKind">${W_KIND.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select><button class="btn" onclick="wAddItem()">Add it</button></div><small class="m">Each one gets its own page for your notes, favourite moments and a board of who's tied to whom. It stays on this phone with your other entries.</small></div>`+
+  grp('now','Now')+grp('want','Want to')+grp('done','Finished')+grp('','Not sorted yet')+
+  (es.length?'<h2 class="shelf">About them</h2>'+es.map(e=>`<div class="card" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}${e.mine?'<span class="badge">yours</span>':''}</h3><p>${esc(plain(e.body)).slice(0,150)}…</p></div>`).join(''):'')+
+  `<div class="row"><button class="btn ghost" onclick="go('add','watching')">＋ New entry in ${esc(s.title)}</button></div>`;}
+function watchView(id){const it=wItem(id);if(!it)return '<p>That isn\'t on your list anymore.</p><div class="row"><button class="btn ghost" onclick="go(\'section\',\'watching\')">‹ Back</button></div>';
+  const b=wBoard(it),i=wEpIdx(it),U=wUnit(it),about=it.entry&&entry(it.entry),sel=wSel&&b&&wPerson(b,wSel)?wPerson(b,wSel):null,ch=wChanges(it);
+  const kind=(W_KIND.find(k=>k[0]===it.kind)||W_KIND[3])[1];
+  const close=sel?(()=>{const ls=b.links.filter(l=>l.a===sel.id||l.b===sel.id),others=b.people.filter(p=>p.id!==sel.id);
+    return `<div class="box" id="wClose"><h3>${esc(sel.name)}${sel.out?'<span class="badge">out</span>':''}</h3>
+    <div class="wsvgwrap">${wSvg(it,b,sel.id)}</div>
+    <div class="row" style="margin:4px 0"><input class="f" value="${esc(sel.group||'')}" placeholder="Group, tribe or side" style="flex:1" onchange="wGroup('${id}','${sel.id}',this.value)"><button class="btn ghost" onclick="wToggleOut('${id}','${sel.id}')">${sel.out?'Bring back':'Mark as out'}</button></div>
+    <h3 class="shelfname">What they hold</h3>${sel.holds.length?sel.holds.map(h=>`<div class="wline">◆ ${esc(h.kind)}${h.text?': '+esc(h.text):''} <button class="del" onclick="wDelHold('${id}','${sel.id}','${h.id}')">✕</button></div>`).join(''):'<p class="m" style="font-style:italic">Nothing yet.</p>'}
+    <div class="row" style="margin:4px 0"><select class="f" id="whKind">${W_HOLDS.map(h=>`<option>${h}</option>`).join('')}</select><input class="f" id="whText" placeholder="What exactly (optional)" style="flex:1" onkeydown="if(event.key==='Enter')wAddHold('${id}','${sel.id}')"><button class="btn" onclick="wAddHold('${id}','${sel.id}')">Add</button></div>
+    <h3 class="shelfname">Their threads</h3>${ls.length?ls.map(l=>{const o=wPerson(b,l.a===sel.id?l.b:l.a),t=wType(l.type);return `<div class="wline"><i class="wdot" style="background:${t[2]}"></i>${esc(t[1])} with <a href="javascript:void 0" onclick="wPick('${id}','${o?o.id:''}')">${esc(o?o.name:'someone')}</a>${l.note?' · '+esc(l.note):''} <button class="del" onclick="wDelLink('${id}','${l.id}')">✕</button></div>`;}).join(''):'<p class="m" style="font-style:italic">No threads yet.</p>'}
+    ${others.length?`<div class="row" style="margin:4px 0"><select class="f" id="wlType">${W_TYPES.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select><select class="f" id="wlOther">${others.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div><div class="row" style="margin:0"><input class="f" id="wlNote" placeholder="A note on it (optional)" style="flex:1" onkeydown="if(event.key==='Enter')wAddLink('${id}','${sel.id}')"><button class="btn" onclick="wAddLink('${id}','${sel.id}')">Tie them</button></div>`:'<small class="m">Add someone else to the board to tie them together.</small>'}
+    <h3 class="shelfname">What you see in them</h3><textarea class="f" rows="2" placeholder="Your read on them" onchange="wPNote('${id}','${sel.id}',this.value)">${esc(sel.note||'')}</textarea>
+    <div class="row"><button class="btn ghost" onclick="wWide()">‹ The whole web</button><button class="btn ghost" onclick="wDelPerson('${id}','${sel.id}')">Take off the board</button></div></div>`;})():'';
+  const notes=(k,label,box,ph)=>`<div class="box"><h3>${label}</h3>${live(it[k]||[]).map(n=>`<div class="wline">${esc(n.text)}${n.ep?` <span class="m" style="font-size:12px">· ${esc(n.ep)}</span>`:''} <button class="del" onclick="wDelNote('${id}','${k}','${n.id}')">✕</button></div>`).join('')||'<p class="m" style="font-style:italic">Nothing yet.</p>'}<div class="row" style="margin:4px 0"><textarea class="f" id="${box}" rows="2" placeholder="${ph}" style="flex:1"></textarea><button class="mic" onclick="micInto('${box}',this)">🎙️</button></div><div class="row" style="margin:0"><button class="btn" onclick="wAddNote('${id}','${k}')">Keep it</button></div></div>`;
+  return `<div class="secthead">${emb('watching')}</div><article class="illum" style="text-align:center"><h1>${esc(it.title)}</h1><p style="color:var(--muted);font-style:italic">${esc(kind)}</p></article>
+  <div class="chips" style="justify-content:center">${W_STATUS.map(s=>`<button class="chip ${it.status===s[0]?'on':''}" onclick="wStatus('${id}','${s[0]}')">${s[1]}</button>`).join('')}</div>
+  <div class="row" style="justify-content:center"><button class="btn" onclick="wTalk('${id}')">Talk with Bloodink about this</button>${about?`<button class="btn ghost" onclick="go('entry','${about.id}')">About ${esc(it.title)}</button>`:''}</div>
+  <div class="box"><h3>Who's tied to whom</h3>
+  ${it.eps&&it.eps.length?`<div class="chips wepbar">${it.eps.map((e,k)=>`<button class="chip ${k===i?'on':''}" onclick="wEpGo('${id}',${k})">${esc(e.label)}</button>`).join('')}</div>
+   <div class="row" style="margin:4px 0"><input class="f" value="${esc(b.label)}" style="flex:1" onchange="wEpName('${id}',this.value)" aria-label="${U} name"><button class="btn ghost" onclick="wNextEp('${id}')">＋ Next ${U.toLowerCase()}</button></div>`:`<small class="m">Add the first person and the board starts at ${U} 1. Each new ${U.toLowerCase()} carries the board forward, so you can step back and see how it changed.</small>`}
+  ${b&&b.people.length?`<div class="wsvgwrap">${wSvg(it,b,null)}</div>${wLegend()}<small class="m">Tap anyone for their close-up. Bright threads are new this ${U.toLowerCase()}.</small>`:''}
+  ${ch.length?`<h3 class="shelfname">Since ${esc(it.eps[i-1].label)}</h3>`+ch.map(c=>`<div class="wline">${esc(c)}</div>`).join(''):''}
+  <div class="row" style="margin:8px 0 0"><input class="f" id="wpName" placeholder="Add someone" style="flex:1" onkeydown="if(event.key==='Enter')wAddPerson('${id}')"><input class="f" id="wpGroup" placeholder="Group or tribe" style="width:38%" list="wGroups" onkeydown="if(event.key==='Enter')wAddPerson('${id}')"><datalist id="wGroups">${b?[...new Set(b.people.map(p=>p.group).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join(''):''}</datalist><button class="btn" onclick="wAddPerson('${id}')">Add</button></div>
+  ${b&&it.eps.length>1?`<div class="row" style="margin:4px 0 0"><button class="btn ghost" onclick="wDelEp('${id}')">Remove this ${U.toLowerCase()}'s board</button></div>`:''}</div>
+  ${close}
+  ${notes('notes','Your notes','wnNote','What you noticed, what you think is coming')}
+  ${notes('moments','Favourite moments','wnMoment','A moment you loved')}
+  <div class="row"><button class="btn ghost" onclick="go('section','watching')">‹ Watching and reading</button>${it.seed&&!(mine.watch||[]).some(x=>x.id===it.id)?'':`<button class="btn ghost" onclick="wDelItem('${id}')">Take it off your list</button>`}</div>`;}
+function wContext(it){const b=wBoard(it),i=wEpIdx(it),about=it.entry&&entry(it.entry),st=W_STATUS.find(s=>s[0]===it.status);
+  const ppl=b?b.people.map(p=>`- ${p.name}${p.group?' ('+p.group+')':''}${p.out?', out':''}${p.holds.length?'; holds: '+p.holds.map(h=>h.kind+(h.text?' ('+h.text+')':'')).join(', '):''}${p.note?'; her read: '+p.note:''}`).join('\n'):'';
+  const lks=b?b.links.map(l=>`- ${(wPerson(b,l.a)||{}).name} and ${(wPerson(b,l.b)||{}).name}: ${wType(l.type)[1].toLowerCase()}${l.note?' ('+l.note+')':''}`).join('\n'):'';const ch=wChanges(it);
+  return `"${it.title}", a ${(W_KIND.find(k=>k[0]===it.kind)||W_KIND[3])[1].toLowerCase()} on her Watching and reading list${st?' ('+st[1].toLowerCase()+')':''}.${about?'\nWhat the encyclopedia says about it:\n'+String(about.body||'').slice(0,2500):''}
+${b?`\nHer board of who's tied to whom, as of ${b.label}${it.eps.length>1?' ('+(i+1)+' of '+it.eps.length+')':''}:\nPeople:\n${ppl||'- none yet'}\nThreads:\n${lks||'- none yet'}${ch.length?'\nChanged since '+it.eps[i-1].label+':\n'+ch.map(c=>'- '+c).join('\n'):''}`:'\nNo board yet.'}
+${live(it.notes||[]).length?'\nHer notes:\n'+live(it.notes).map(n=>'- '+n.text+(n.ep?' ['+n.ep+']':'')).join('\n'):''}${live(it.moments||[]).length?'\nHer favourite moments:\n'+live(it.moments).map(n=>'- '+n.text+(n.ep?' ['+n.ep+']':'')).join('\n'):''}
+She keeps this board to practise reading people and seeing the whole web of a group, near and far. Help her read it; don't invent events she hasn't noted.`;}
+function wTalkContext(text,page){const lo=String(text||'').toLowerCase();return watchItems().filter(it=>it.title.length>=4&&lo.includes(it.title.toLowerCase())&&!(route.name==='watch'&&route.arg===it.id)).slice(0,2).map(it=>`[HER WATCHING AND READING PAGE]\n${wContext(it)}\n[END]\n\n`).join('');}
+
 // Bloodink on every page: a drop of ink in the corner opens a talk that knows which page you're on.
 let dchat=[],drawerOpen=false,dBusy=false;
-function pageLabel(){const r=route;if(r.name==='book')return openBook&&openBook.id===r.arg?openBook.title:'A book';if(r.name==='library')return 'Free classics';if(r.name==='refs')return 'UNESCO General History of Africa';if(r.name==='recs')return 'Recommended reading';if(r.name==='sep')return sepOpen&&sepOpen.slug===r.arg?sepOpen.title+' (Stanford Encyclopedia)':'Stanford Encyclopedia of Philosophy';if(r.name==='entry'){const e=entry(r.arg);return e?e.title:'';}if(r.name==='section')return sectionTitle(r.arg);if(r.name==='people'){const p=people(r.arg);return p?p.name:'';}return {home:'The front page',season:'The season dial',ask:'Ask',memories:'Memories',add:'Adding an entry',share:'Something you shared',settings:'Settings',search:'Search'}[r.name]||'';}
+function pageLabel(){const r=route;if(r.name==='watch'){const it=wItem(r.arg);return it?it.title:'Watching and reading';}if(r.name==='talks')return 'Your talks';if(r.name==='book')return openBook&&openBook.id===r.arg?openBook.title:'A book';if(r.name==='library')return 'Free classics';if(r.name==='refs')return 'UNESCO General History of Africa';if(r.name==='recs')return 'Recommended reading';if(r.name==='sep')return sepOpen&&sepOpen.slug===r.arg?sepOpen.title+' (Stanford Encyclopedia)':'Stanford Encyclopedia of Philosophy';if(r.name==='entry'){const e=entry(r.arg);return e?e.title:'';}if(r.name==='section')return sectionTitle(r.arg);if(r.name==='people'){const p=people(r.arg);return p?p.name:'';}return {home:'The front page',season:'The season dial',ask:'Ask',memories:'Memories',add:'Adding an entry',share:'Something you shared',settings:'Settings',search:'Search'}[r.name]||'';}
 function pageContext(){const r=route;
+  if(r.name==='watch'){const it=wItem(r.arg);return it?wContext(it):'';}
   if(r.name==='season')return seasonContext();
   if(r.name==='entry'){const e=entry(r.arg);if(!e)return '';const notes=notesFor(e.id).map(n=>'- '+n.text).join('\n');return `"${e.title}" (${sectionTitle(e.section)}${e.mine&&sourceLine(e)?'; '+sourceLine(e):''})\n${String(e.body||'').slice(0,7000)}${notes?'\n\nHer notes on it:\n'+notes:''}`;}
   if(r.name==='section'){const lb=books();if(r.arg==='bookshelf')return `Her library in Corpus Mundi, the whole books on her phone: ${lb.map(b=>b.title+(b.author?' by '+b.author:'')).join('; ')||'none yet'}. Titles she doesn't have are kept apart in Recommended reading.`;const es=allEntries().filter(e=>e.section===r.arg&&!e.deleted&&!isRec(e));const sb=lb.filter(b=>bookShelves(b).includes(r.arg));return `The "${sectionTitle(r.arg)}" side of the encyclopedia. Its pages: ${es.map(e=>e.title).join('; ')||'none yet'}. Whole books on its shelf: ${sb.map(b=>b.title).join('; ')||'none yet'}`;}
@@ -1178,7 +1354,7 @@ function pageContext(){const r=route;
 function toggleDrawer(){drawerOpen=!drawerOpen;renderDrawer();if(drawerOpen)blMemLoad();if(drawerOpen)setTimeout(()=>{const t=document.getElementById('dText');if(t&&!('ontouchstart' in window))t.focus();},30);}
 function renderDrawer(){const d=document.getElementById('blDrawer'),f=document.getElementById('blFab');if(!d)return;d.classList.toggle('open',drawerOpen);if(f)f.classList.toggle('on',drawerOpen);if(!drawerOpen)return;
   const keep=(document.getElementById('dText')||{}).value||dPrefill||'';dPrefill='';const hasBl=!!bl().systemPrompt,ms=models(),cur=set.model||ms[0];
-  d.innerHTML=`<div class="dhead"><b>${hasBl?'BLOODINK':'CORPUS MUNDI'}</b><span class="m">${esc(pageLabel())}</span>${dchat.length?'<button class="del" title="Start fresh" onclick="dchat=[];renderDrawer()">↺</button>':''}<button class="del" title="Close" onclick="toggleDrawer()">✕</button></div>
+  d.innerHTML=`<div class="dhead"><b>${hasBl?'BLOODINK':'CORPUS MUNDI'}</b><span class="m">${esc(pageLabel())}</span>${dchat.length?'<button class="del" title="Start fresh" onclick="talkFresh(\'drawer\')">↺</button>':''}<button class="del" title="Close" onclick="toggleDrawer()">✕</button></div>
   ${hasBl?(()=>{const n=blMemCount();return `<p class="m" style="font-size:12px;margin:4px 0">${n?`His ${n} memories from Bloodink on this phone are with him here, read only.`:'No Bloodink memories found on this phone yet. Open Bloodink here once and they come along.'}</p>`;})():'<p class="m" style="font-size:13px;margin:6px 0">Open Bloodink on this device once, and Bloodink can talk with you here. Until then the Corpus answers.</p>'}
   <div class="chat dchat" id="dchat">${dchat.length?'':`<p class="m" style="font-size:14px;font-style:italic">${hasBl?'Bloodink can see the page you have open.':'It can see the page you have open.'} Ask about it, or about anything.</p>`}${dchat.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'it'}">${m.role==='user'?esc(m.content):md(m.content)}${m.src?`<div class="src">From: ${srcLinks(m.src)}</div>`:''}${m.role!=='user'?`<div class="msgact"><button class="del" onclick="readText(dchat[${i}].content,this)" title="Read aloud">🔊</button></div>`:''}</div>`).join('')}${dBusy?'<div class="msg it typing">…</div>':''}${dBusy?'':pendingBox()}</div>
   <textarea id="dText" placeholder="Say anything…"></textarea>
@@ -1188,8 +1364,8 @@ function renderDrawer(){const d=document.getElementById('blDrawer'),f=document.g
 async function dSend(){const el=document.getElementById('dText');const q=el.value.trim();if(!q||dBusy)return;
   if(!navigator.onLine)return toast('Talking needs the internet.');
   const model=(document.getElementById('dModel')||{}).value||set.model||models()[0];try{target(model);}catch(e){return toast(e.message,6000);}
-  const who=bl().systemPrompt?'bloodink':'codex';dchat.push({role:'user',content:q});el.value='';dBusy=true;renderDrawer();
-  try{const {a,src,t}=await askCore({q,history:dchat,who,model,page:pageContext()});dchat.push({role:'assistant',content:a,src});rememberFrom(q,a,t);}
+  const who=bl().systemPrompt?'bloodink':'codex';dchat.push({role:'user',content:q,t:Date.now()});talkKeep(dTalk,'drawer',who,dchat[dchat.length-1],pageLabel());el.value='';dBusy=true;renderDrawer();
+  try{const {a,src,t}=await askCore({q,history:dchat,who,model,page:pageContext()});dchat.push({role:'assistant',content:a,src,t:Date.now()});talkKeep(dTalk,'drawer',who,dchat[dchat.length-1],pageLabel());rememberFrom(q,a,t);}
   catch(e){dchat.push({role:'assistant',content:'That didn\'t go through: '+e.message});}
   dBusy=false;renderDrawer();}
 
@@ -1260,16 +1436,20 @@ function settingsView(){
   <div class="row"><button class="btn ghost" onclick="saveSettings();readText('This is how I sound reading your Corpus.',this)">🔊 Try it</button></div></div>
   <div class="box"><h3>Copying between your devices</h3><small class="m">${fbReady()?`Your notes copy to your own Firebase (the same one Bloodink uses) in a separate place called <i>encyclopedia</i>, never inside Bloodink's chats. ${esc(syncState||'')}`:'Not set up. Open Bloodink on this device once with sync on, and this copies too.'}</small>
   <div class="row"><button class="btn ghost" onclick="syncNow()">Copy now</button></div></div>
-  <div class="box"><h3>A copy of everything you added</h3><div class="row"><button class="btn ghost" onclick="exportMine()">⬇ Save a copy</button><label class="btn ghost">⬆ Bring in a copy<input type="file" accept=".json" onchange="importMine(event)" style="display:none"></label></div></div>
+  <div class="box"><h3>A copy of everything</h3><small class="m">Saves your notes, entries, memories, edits, pictures, peoples, links, watch boards, your talks, the list of books in your library and your settings (not your keys) to a file on this phone. Bringing a copy back only adds; nothing of yours is replaced. A copy is also kept on this phone each day.</small><div class="row"><button class="btn" onclick="exportAll()">⬇ Save everything</button><label class="btn ghost">⬆ Bring in a copy<input type="file" accept=".json" onchange="importMine(event)" style="display:none"></label><button class="btn ghost" onclick="go('talks')">Your talks</button></div>${snapsBox()}</div>
   <div class="row"><button class="btn" onclick="saveSettings()">Save settings</button></div>
 `;
 }
 function saveSettings(){['apiKey','groqKey','featherlessKey','azureEndpoint','azureKey','azureDeployments','orModels','featherlessModels','hearEngine','hearModel','readEngine','fishVoice','fishKey','deviceVoice','readRate','voiceKey','voiceRegion','voiceName'].forEach(k=>{const el=document.getElementById('s_'+k);if(el)set[k]=el.value.trim();});set.useBloodink=document.getElementById('s_useBloodink').checked;saveSet();toast('Saved');}
 async function prepEars(){saveSettings();toast('Getting the ears ready…',5000);try{await hearAsk(null);toast('The ears are saved on this device ✓');}catch(e){toast('Couldn\'t get ready: '+e.message,6000);}}
 function exportMine(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({corpusMundi:1,savedAt:new Date().toISOString(),...mine},null,1)],{type:'application/json'}));a.download='corpus-mundi-'+new Date().toISOString().slice(0,10)+'.json';a.click();}
-async function importMine(ev){const f=ev.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.corpusMundi&&!d.codexMundi&&!d.myEncyclopedia)throw new Error('this isn\'t a copy from Corpus Mundi');mine=merge(mine,d);saveMine();render();toast('Brought in, and nothing of yours was replaced');}catch(e){toast(e.message,6000);}}
 // Merge two copies: every item kept by id, the newer version wins, deletions included
-function merge(a,b){const out={};['notes','entries','edits','images','memories','peoples','links'].forEach(k=>{const m=new Map();(a[k]||[]).concat(b[k]||[]).forEach(x=>{const o=m.get(x.id);if(!o||(x.at||0)>(o.at||0))m.set(x.id,x);});out[k]=[...m.values()];});return out;}
+function mergeList(x,y){const m=new Map();(x||[]).concat(y||[]).forEach(i=>{if(!i||typeof i!=='object')return;const k=i.id!=null?'id:'+i.id:'raw:'+JSON.stringify(i);const o=m.get(k);if(!o||(i.at||0)>(o.at||0))m.set(k,i);});return [...m.values()];}
+function merge(a,b){a=a||{};b=b||{};const keys=new Set(MINE_KEYS);[a,b].forEach(o=>Object.keys(o).forEach(k=>{if(Array.isArray(o[k])&&!['books','talks','pending','inbox'].includes(k))keys.add(k);}));const out={};keys.forEach(k=>{out[k]=mergeList(a[k],b[k]);});
+  const wa=new Map((a.watch||[]).map(x=>[x&&x.id,x])),wb=new Map((b.watch||[]).map(x=>[x&&x.id,x]));
+  out.watch=out.watch.map(it=>{if(!it||it.deleted)return it;const o=it===wa.get(it.id)?wb.get(it.id):wa.get(it.id);if(!o)return it;const c={...it};['notes','moments'].forEach(f=>{c[f]=mergeList(it[f],o[f]);});return c;});return out;}
+// A short fingerprint of what a copy holds, to tell whether the online copy is missing anything this phone has
+function mineSig(o){return MINE_KEYS.map(k=>(o[k]||[]).filter(x=>x&&!x.local).map(x=>x.id+':'+(x.at||0)+(k==='watch'?':'+['notes','moments'].map(f=>(x[f]||[]).length).join('.'):'')).sort().join(',')).join('|');}
 
 // ── Sync to her own Firebase (separate doc, never Bloodink's) ─────────────
 let fbDb=null,fbFns=null,syncState='',syncT=null,unsub=null;
@@ -1282,14 +1462,17 @@ async function fbInit(){
   const F=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
   const app=A.getApps().find(x=>x.name==='encyclopedia')||A.initializeApp({apiKey:c.apiKey,authDomain:c.projectId+'.firebaseapp.com',projectId:c.projectId,appId:c.appId},'encyclopedia');
   fbDb=F.initializeFirestore(app,{experimentalForceLongPolling:true});fbFns=F;
-  unsub=F.onSnapshot(F.doc(fbDb,'encyclopedia',c.syncKey),snap=>{if(!snap.exists())return;try{const d=JSON.parse(snap.data().mine||'{}');const before=JSON.stringify(mine);mine=merge(mine,d);if(JSON.stringify(mine)!==before){localStorage.setItem(LS_MINE,JSON.stringify(mine));render();}}catch(e){}},err=>{syncState='Copying paused: '+err.message;});
+  unsub=F.onSnapshot(F.doc(fbDb,'encyclopedia',c.syncKey),snap=>{if(!snap.exists())return;try{const d=JSON.parse(snap.data().mine||'{}');const before=JSON.stringify(mine);mine=merge(mine,d);if(JSON.stringify(mine)!==before){saveMine();const a=document.activeElement;if(!(a&&a.matches&&a.matches('textarea,input')))render();}if(mineSig(normMine(d))!==mineSig(merge(d,mine)))syncSoon();}catch(e){}},err=>{syncState='Copying paused: '+err.message;});
   return fbDb;
 }
 function syncSoon(){clearTimeout(syncT);syncT=setTimeout(syncNow,1500);}
 async function syncNow(){
   if(!fbReady()){return;}if(!navigator.onLine){syncState='Will copy when you\'re back online';return;}
-  try{await fbInit();const c=fbCfg(),F=fbFns;const ref=F.doc(fbDb,'encyclopedia',c.syncKey);const snap=await F.getDoc(ref);if(snap.exists()){try{mine=merge(mine,JSON.parse(snap.data().mine||'{}'));localStorage.setItem(LS_MINE,JSON.stringify(mine));}catch(e){}}
-    await F.setDoc(ref,{mine:JSON.stringify({...mine,images:(mine.images||[]).filter(x=>!x.local)}),updatedAt:Date.now()});syncState='Copied to your devices ✓';
+  try{await fbInit();const c=fbCfg(),F=fbFns;const ref=F.doc(fbDb,'encyclopedia',c.syncKey);
+    // One step: read the online copy, join it with this phone's, write the joined copy. If another device wrote in between, it runs again.
+    await F.runTransaction(fbDb,async tx=>{const s=await tx.get(ref);let remote={};if(s.exists()){try{remote=JSON.parse(s.data().mine||'{}');}catch(e){throw new Error('the online copy couldn\'t be read, so it was left as it is');}}
+      mine=merge(mine,remote);const out=JSON.stringify({...mine,images:(mine.images||[]).filter(x=>!x.local)});if(out.length>950000)throw new Error('your things have grown past what one online copy holds; everything is still on this phone');tx.set(ref,{mine:out,updatedAt:Date.now()});});
+    try{localStorage.setItem(LS_MINE,JSON.stringify(mine));}catch(e){}syncState='Copied to your devices ✓';
   }catch(e){syncState='Couldn\'t copy ('+(e.message||e)+'). Everything is still safe on this device.';}
   if(route.name==='home'||route.name==='settings')render();
 }
@@ -1340,7 +1523,7 @@ function shSave(drafted){shKeep();const s=shareIn;const sec=document.getElementB
   if(s.img)mine.images.push({id:uid(),entry:id,src:s.img,caption:'',credit:'Your picture',local:true,at:Date.now()});
   saveMine();shareIn=null;go('entry',id);toast('Added to '+sectionTitle(sec));}
 async function start(){
-  blMemLoad();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){blMemLoad();szDailyFor(szToday()).then(()=>{if(route.name==='home')fillCardBook();}).catch(()=>{});}});setTimeout(()=>szDailyFor(szToday()).catch(()=>{}),2500);
+  blMemLoad();talksRestore();snapToday();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){blMemLoad();szDailyFor(szToday()).then(()=>{if(route.name==='home')fillCardBook();}).catch(()=>{});}});setTimeout(()=>szDailyFor(szToday()).catch(()=>{}),2500);
   try{const r=await fetch('entries.json',{cache:'no-cache'});SEED=await r.json();localStorage.setItem('enc_seed',JSON.stringify(SEED));}
   catch(e){try{SEED=JSON.parse(localStorage.getItem('enc_seed')||'null')||SEED;}catch(_){}}
   addEighth();{const qs=new URLSearchParams(location.search),g=qs.get('go');if(['ask','add','memories','share'].includes(g))route={name:g};if(qs.has('shared')){const got=await loadShared();if(got==='book'){route={name:'section',arg:'bookshelf'};setTimeout(()=>{if(pendingBook){const p=pendingBook;pendingBook=null;importOne(p.blob,p.name);}},400);}else if(got)route={name:'share'};try{history.replaceState(null,'',location.pathname);}catch(e){}}}weaveStart();render();syncNow();
@@ -1348,7 +1531,7 @@ async function start(){
 }
 
 // ── The living front page ──
-const SIDE_COL={human:'#e0a36a',nature:'#b9d27a',sky:'#cfd8ff',societies:'#d9b27a',metaphysical:'#c6a6ff',bookshelf:'#d8b25e',history:'#8fcfc3',textiles:'#e6c46a',myth:'#e8844f',food:'#f0b13c',music:'#e7b0e0',magic:'#c9d98a',body:'#e9a38f',arthropods:'#e2c88f',deepsea:'#6fe3d6',plants:'#d6c47c',language:'#e3d2a4',eighth:'#e0405e'};
+const SIDE_COL={human:'#e0a36a',nature:'#b9d27a',sky:'#cfd8ff',societies:'#d9b27a',metaphysical:'#c6a6ff',bookshelf:'#d8b25e',history:'#8fcfc3',textiles:'#e6c46a',myth:'#e8844f',food:'#f0b13c',music:'#e7b0e0',magic:'#c9d98a',body:'#e9a38f',arthropods:'#e2c88f',deepsea:'#6fe3d6',plants:'#d6c47c',language:'#e3d2a4',watching:'#e0707a',eighth:'#e0405e'};
 function orbPaths(){let h='';const cx=280,cy=280,R=270,sp=16;
   for(let i=0;i<sp;i++){const a=i/sp*Math.PI*2;h+=`<path d="M${cx} ${cy}L${(cx+Math.cos(a)*R).toFixed(1)} ${(cy+Math.sin(a)*R).toFixed(1)}"/>`;}
   for(let r=26;r<R;r+=r<120?20:26){let d='';for(let i=0;i<=sp;i++){const a=i/sp*Math.PI*2,a0=(i-1)/sp*Math.PI*2,am=(a+a0)/2,rr=r*(0.9+0.0*i);

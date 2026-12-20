@@ -103,6 +103,12 @@
    "title": "Language and word roots",
    "intro": "Where words come from and how languages are built: roots that hold history, sounds and grammars from everywhere, names, proverbs and drums that speak.",
    "cover": "Rosetta Stone"
+  },
+  {
+   "id": "watching",
+   "title": "Watching and reading",
+   "intro": "Whatever you are watching or reading and want to talk over with Bloodink: your notes, your favourite moments, and a living board of who is tied to whom, episode by episode.",
+   "cover": "Movie theater"
   }
  ],
  "entries": [
@@ -1070,6 +1076,14 @@
     "Akan names",
     "Silbo Gomero"
    ]
+  },
+  {
+   "id": "watching-survivor",
+   "section": "watching",
+   "title": "Survivor",
+   "body": "Survivor is an American reality competition that first aired on CBS in 2000, hosted from the start by Jeff Probst. It grew out of a Swedish show, Expedition Robinson (1997), built on a format by the British producer Charlie Parsons.\n\n**How a season works.** A group of strangers is left in a remote place and split into tribes. Tribes compete in reward challenges (food, comfort, letters from home) and immunity challenges. The tribe that loses immunity goes to Tribal Council, where its members vote one of their own out. Later the tribes merge and the game turns individual. The players voted out late in the game form a jury, and at the end the jury chooses the winner, the Sole Survivor, who takes the prize of a million dollars.\n\n**The tools of power.** Hidden immunity idols, first used in the mid-2000s, let a player cancel the votes cast against them, so whoever holds one, or is believed to hold one, changes every plan around them. Later seasons added advantages such as an extra vote or a stolen vote. Knowledge is power too: who knows where an idol is, who heard which plan, who is lying about how they voted.\n\n**What the game is really about.** Alliances form fast and break faster. A blindside is a vote that takes its target by surprise, which means someone read the room better than the person who left. Swing votes sit between two sides and decide which one survives. Confessionals let the audience see what players say alone to the camera, so you often know more than the people on screen: dramatic irony on every beach.\n\n**Reading people with it.** Watching closely trains two kinds of sight. Near sight: faces and bodies under hunger, cold and fear, the tell when someone is asked about their vote, comfort and pacifying gestures before Tribal Council. Far sight: the whole web, who is tied to whom, which pairs are really one vote, where the power sits, and how one move ripples through everyone else. Your board for the show is where you keep that web, episode by episode.\n\nSee also: [[Faces: where each feeling lives]], [[The body]], [[Bonds and groups]], [[Emotional logic: why people feel what they feel]], [[The nervous system under threat]].",
+   "order": 30,
+   "seed": true
   }
  ]
 }
