@@ -286,7 +286,7 @@ function render(){
   else if(r.name==='ask')v.innerHTML=askView();
   else if(r.name==='memories')v.innerHTML=memoriesView();
   else if(r.name==='add')v.innerHTML=addView(r.arg);
-  else if(r.name==='settings'){v.innerHTML=settingsView();['hearEngine','hearModel','readEngine'].forEach(k=>{const el=document.getElementById('s_'+k);if(el&&el.options)el.value=set[k]||el.options[0].value;});fillVoices();}
+  else if(r.name==='settings'){v.innerHTML=settingsView();['hearEngine','hearModel','readEngine'].forEach(k=>{const el=document.getElementById('s_'+k);if(el&&el.options)el.value=set[k]||el.options[0].value;});fillVoices();fillFishVoices();fishNamesLookup();}
 }
 function homeView(){
   const recent=live(mine.notes).sort((a,b)=>b.at-a.at).slice(0,4);
@@ -411,7 +411,7 @@ function addFound(id,i){const p=found[i];if(!p)return;mine.images.push({id:uid()
 function addPicUrl(id){const u=document.getElementById('picUrl').value.trim();if(!/^https:\/\//i.test(u))return toast('Paste an address that starts with https://');mine.images.push({id:uid(),entry:id,src:u,caption:(document.getElementById('picCap')||{}).value||'',credit:'Added by you',at:Date.now()});saveMine();render();}
 async function addPicFile(id,ev){const f=ev.target.files[0];if(!f)return;try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f);});const s=Math.min(1,1100/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);mine.images.push({id:uid(),entry:id,src:c.toDataURL('image/jpeg',.8),caption:(document.getElementById('picCap')||{}).value||'',credit:'Your picture',local:true,at:Date.now()});saveMine();render();toast('Picture added');}catch(e){toast('Couldn\'t add that picture: '+(e.message||'it may be too big'));}}
 
-// ── Reading aloud: the device's own voice (works offline), or Azure's voice from Bloodink when online ──
+// ── Reading aloud: the device's own voice (works offline), or Azure's or your Fish voices from Bloodink when online ──
 let reading=null,readAudio=null;
 function readBtn(elId){return `<button class="btn ghost readbtn" onclick="readEl('${elId}',this)">🔊 Read to me</button>`;}
 function readEl(elId,btn){const el=document.getElementById(elId);if(!el)return;const c=el.cloneNode(true);c.querySelectorAll('button,figure,.row').forEach(x=>x.remove());readText(c.innerText,btn);}
@@ -419,13 +419,37 @@ function stopReading(){try{speechSynthesis.cancel();}catch(e){}if(readAudio){rea
 async function readText(text,btn){
   if(reading&&reading.btn===btn){stopReading();return;}stopReading();
   text=String(text||'').replace(/\s+/g,' ').trim();if(!text)return;
-  reading={btn,label:btn?btn.innerHTML:''};if(btn){btn.classList.add('on');if(btn.classList.contains('readbtn'))btn.innerHTML='■ Stop';}
+  reading={btn,label:btn?btn.innerHTML:''};const me0=reading;if(btn){btn.classList.add('on');if(btn.classList.contains('readbtn'))btn.innerHTML='■ Stop';}
   const azure=(set.readEngine==='azure')&&key('voiceKey')&&key('voiceRegion')&&navigator.onLine;
   if(azure){try{await readAzure(text);return;}catch(e){toast('The Azure voice didn\'t answer, so your device is reading',4000);}}
+  const fish=(set.readEngine==='fish')&&key('fishKey')&&navigator.onLine;
+  if(fish){try{await readFish(text);return;}catch(e){if(reading!==me0)return;toast((e.message||'Fish didn\'t answer')+', so your device is reading',5000);}}
   if(!('speechSynthesis' in window)){stopReading();return toast('This device has no built-in voice');}
   const parts=text.match(/[^.!?]+[.!?]*\s*/g)||[text];const vs=speechSynthesis.getVoices();const v=vs.find(x=>x.name===(set.deviceVoice||bl().deviceVoice));const me=reading;
   parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);if(v)u.voice=v;u.rate=Number(set.readRate||1);if(i===parts.length-1)u.onend=()=>{if(reading===me)stopReading();};speechSynthesis.speak(u);});
 }
+// ── Fish voices: the same Fish key and saved voices as Bloodink (read only from Bloodink's settings) ──
+const FISH_DEFAULT=['391c62f379264216853c1f19dc8c8479','78e38404355e4778818e9cde3c93c1bf','04e9ab898fb44ccd9b7ac2357439d6ec'];
+function fishId(v){const m=String(v||'').match(/[0-9a-f]{32}/i);return m?m[0].toLowerCase():'';}
+function fishVoices(){const b=bl();const gone=Array.isArray(b.fishRemoved)?b.fishRemoved:[];let l=Array.isArray(b.fishVoices)?b.fishVoices.filter(Boolean).map(v=>({id:fishId(v.id),name:v.name||''})):FISH_DEFAULT.map(id=>({id,name:''}));
+  FISH_DEFAULT.forEach(id=>{if(!l.some(v=>v.id===id)&&!gone.includes(id))l.push({id,name:''});});
+  const names=set.fishNames||{};return l.filter(v=>v.id).map((v,i)=>({id:v.id,name:v.name||names[v.id]||('Fish voice '+(i+1))}));}
+function fishVoiceNow(){const l=fishVoices();const want=fishId(set.fishVoice)||fishId(bl().fishLibVoice)||fishId(bl().fishVoice);return (l.find(v=>v.id===want)||l[0]||{}).id||want;}
+async function fishNamesLookup(){const k=key('fishKey');if(!k||!navigator.onLine)return;const b=bl();const need=fishVoices().filter(v=>/^Fish voice /.test(v.name));if(!need.length)return;set.fishNames=set.fishNames||{};let got=false;
+  for(const v of need){try{const r=await fetch('https://api.fish.audio/model/'+v.id,{headers:{Authorization:'Bearer '+k}});if(r.ok){const j=await r.json();if(j.title){set.fishNames[v.id]=String(j.title).slice(0,60);got=true;}}}catch(e){}}
+  if(got){saveSet();const sel=document.getElementById('s_fishVoice');if(sel)fillFishVoices();}}
+function fillFishVoices(){const sel=document.getElementById('s_fishVoice');if(!sel)return;const cur=fishVoiceNow();sel.innerHTML=fishVoices().map(v=>`<option value="${v.id}" ${v.id===cur?'selected':''}>${esc(v.name)}</option>`).join('');}
+async function fishMake(text){const r=await fetch('https://api.fish.audio/v1/tts',{method:'POST',headers:{Authorization:'Bearer '+key('fishKey'),'Content-Type':'application/json',model:'s3-pro-free'},body:JSON.stringify({text,reference_id:fishVoiceNow(),format:'mp3',mp3_bitrate:128,latency:'balanced',temperature:0.65})});
+  if(r.status===401||r.status===403)throw new Error('Fish didn\'t accept the key');if(r.status===402)throw new Error('Fish says the account needs credit');if(!r.ok)throw new Error('Fish had a problem ('+r.status+')');
+  const b=await r.blob();if(!b.size)throw new Error('Fish sent no sound');return b;}
+async function readFish(text){const me=reading;const chunks=[];let cur='';
+  (text.match(/[^.!?]+[.!?]*\s*/g)||[text]).forEach(s=>{if(cur&&(cur+s).length>400){chunks.push(cur);cur='';}cur+=s;});if(cur)chunks.push(cur);
+  let next=fishMake(chunks[0]);
+  for(let i=0;i<chunks.length;i++){const blob=await next;if(reading!==me)return;if(i+1<chunks.length)next=fishMake(chunks[i+1]);next&&next.catch&&next.catch(()=>{});
+    const url=URL.createObjectURL(blob);
+    await new Promise((res,rej)=>{if(reading!==me)return res();readAudio=new Audio(url);try{readAudio.preservesPitch=true;readAudio.playbackRate=Number(set.readRate||1);}catch(e){}readAudio.onended=res;readAudio.onerror=rej;readAudio.play().catch(rej);});
+    URL.revokeObjectURL(url);}
+  if(reading===me)stopReading();}
 function xmlEsc(s){return s.replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));}
 async function readAzure(text){
   const me=reading;const voice=key('voiceName')||'en-US-AvaMultilingualNeural';const chunks=[];let cur='';
@@ -567,7 +591,9 @@ function settingsView(){
   <div class="box"><h3>How it hears you</h3><select class="f" id="s_hearEngine"><option value="local">On this device (free, works offline)</option><option value="groq">Groq (needs internet)</option><option value="browser">The browser's own listening</option></select>
   <div class="label">How well it hears (on this device)</div><select class="f" id="s_hearModel"><option value="onnx-community/whisper-tiny.en">Quick (about 40 MB)</option><option value="onnx-community/whisper-base.en">Clear (about 77 MB, best for phones)</option><option value="onnx-community/whisper-small.en">Closest (about 250 MB)</option></select>
   <div class="row"><button class="btn ghost" onclick="prepEars()">⬇ Get the ears ready now</button></div><small class="m">Downloads once per device so speaking works even offline.</small></div>
-  <div class="box"><h3>How it reads to you</h3><select class="f" id="s_readEngine"><option value="device">This device's own voice (works offline)</option><option value="azure">Azure voice (online; uses your Azure Speech key)</option></select>
+  <div class="box"><h3>How it reads to you</h3><select class="f" id="s_readEngine"><option value="device">This device's own voice (works offline)</option><option value="azure">Azure voice (online; uses your Azure Speech key)</option><option value="fish">Your Fish voices (online; the same ones as Bloodink)</option></select>
+  <div class="label">Fish voice</div><select class="f" id="s_fishVoice"></select>
+  ${f('fishKey','Fish key',(bl().fishKey?'Using the one saved in Bloodink':'key'))}
   <div class="label">Device voice</div><select class="f" id="s_deviceVoice"></select>
   <div class="label">Speed</div><input class="f" type="range" id="s_readRate" min="0.6" max="1.6" step="0.05" value="${esc(set.readRate||1)}">
   ${f('voiceKey','Azure Speech key',(bl().voiceKey?'Using the one saved in Bloodink':'key'))}${f('voiceRegion','Azure Speech region',(bl().voiceRegion||'eastus'),'text')}${f('voiceName','Azure voice name',(bl().voiceName||'en-US-AvaMultilingualNeural'),'text')}
@@ -578,7 +604,7 @@ function settingsView(){
   <div class="row"><button class="btn" onclick="saveSettings()">Save settings</button></div>
 `;
 }
-function saveSettings(){['apiKey','groqKey','featherlessKey','azureEndpoint','azureKey','azureDeployments','hearEngine','hearModel','readEngine','deviceVoice','readRate','voiceKey','voiceRegion','voiceName'].forEach(k=>{const el=document.getElementById('s_'+k);if(el)set[k]=el.value.trim();});set.useBloodink=document.getElementById('s_useBloodink').checked;saveSet();toast('Saved');}
+function saveSettings(){['apiKey','groqKey','featherlessKey','azureEndpoint','azureKey','azureDeployments','hearEngine','hearModel','readEngine','fishVoice','fishKey','deviceVoice','readRate','voiceKey','voiceRegion','voiceName'].forEach(k=>{const el=document.getElementById('s_'+k);if(el)set[k]=el.value.trim();});set.useBloodink=document.getElementById('s_useBloodink').checked;saveSet();toast('Saved');}
 async function prepEars(){saveSettings();toast('Getting the ears ready…',5000);try{await hearAsk(null);toast('The ears are saved on this device ✓');}catch(e){toast('Couldn\'t get ready: '+e.message,6000);}}
 function exportMine(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({corpusMundi:1,savedAt:new Date().toISOString(),...mine},null,1)],{type:'application/json'}));a.download='corpus-mundi-'+new Date().toISOString().slice(0,10)+'.json';a.click();}
 async function importMine(ev){const f=ev.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.corpusMundi&&!d.codexMundi&&!d.myEncyclopedia)throw new Error('this isn\'t a copy from Corpus Mundi');mine=merge(mine,d);saveMine();render();toast('Brought in, and nothing of yours was replaced');}catch(e){toast(e.message,6000);}}
