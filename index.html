@@ -310,7 +310,7 @@ const MINE_KEYS=['notes','entries','edits','images','memories','peoples','links'
 function normMine(v){v=v&&typeof v==='object'?v:{};MINE_KEYS.forEach(k=>{if(!Array.isArray(v[k]))v[k]=[];});return v;}
 function loadMine(){const raw=localStorage.getItem(LS_MINE);if(!raw)return normMine({});try{return normMine(JSON.parse(raw));}catch(e){try{localStorage.setItem(LS_MINE+'_unreadable_'+Date.now(),raw);}catch(_){mineHold=true;}return normMine({});}}
 let mine=loadMine();
-let set=loadJSON(LS_SET,{useBloodink:true,model:'',who:'codex',readEngine:'device',readRate:1,autoRemember:true,hearEngine:'local',hearModel:'onnx-community/whisper-base.en'});
+let set=loadJSON(LS_SET,{useBloodink:true,model:'',who:'codex',readEngine:'device',readRate:1,autoRemember:true,hearEngine:'auto',hearModel:'onnx-community/whisper-base.en'});
 let route={name:'home'}, chat=[];
 function loadJSON(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v?{...d,...v}:d;}catch(e){return d;}}
 // Every save first takes in what is already stored (another open copy may have added something), then writes. Nothing is written over.
@@ -320,6 +320,7 @@ function saveMine(){if(mineHold){toast('Your saved things couldn\'t be read, so 
 function saveSet(){localStorage.setItem(LS_SET,JSON.stringify(set));}
 function bl(){try{return JSON.parse(localStorage.getItem(BL_SET)||'{}')||{};}catch(e){return {};}}
 // A key from her own settings here first, else Bloodink's (never written back to Bloodink)
+if(!set.hearV){if(set.hearEngine==='local')set.hearEngine='auto';set.hearV=2;try{localStorage.setItem(LS_SET,JSON.stringify(set));}catch(e){}}
 function key(k){if(set[k])return set[k];if(set.useBloodink){const b=bl();if(b[k])return b[k];}return '';}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -1407,10 +1408,10 @@ async function hfStart(){if(hf)return;
   if(!navigator.onLine)return toast('Talking needs the internet.');
   const model=set.model||models()[0];try{target(model);}catch(e){return toast(e.message,6000);}
   stopReading();if(rec){try{rec.stop();}catch(e){}}
-  const browser=(set.hearEngine||'local')==='browser';const me={phase:'listen',browser};
+  const browser=(set.hearEngine||'auto')==='browser';const me={phase:'listen',browser};
   if(!browser){try{me.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}catch(e){return toast('The microphone isn\'t allowed for this page');}
     try{me.ctx=new (window.AudioContext||window.webkitAudioContext)();me.an=me.ctx.createAnalyser();me.an.fftSize=1024;me.ctx.createMediaStreamSource(me.stream).connect(me.an);}catch(e){}
-    if((set.hearEngine||'local')==='local')hearAsk(null).catch(()=>{});}
+    if(earsFirst())hearAsk(null).catch(()=>{});}
   hf=me;try{if(navigator.wakeLock)hfLock=await navigator.wakeLock.request('screen');}catch(e){}
   if(!drawerOpen){drawerOpen=true;blMemLoad();}renderDrawer();toast('Talking out loud. Just speak; pause when you\'re done.',4000);hfLoop(me);}
 function hfStop(){const me=hf;if(!me)return;hf=null;me.cancel=true;try{if(me.rec&&me.rec.state!=='inactive')me.rec.stop();}catch(e){}try{me.sr&&me.sr.abort();}catch(e){}
@@ -1443,7 +1444,7 @@ function hfHear(me){return new Promise((res,rej)=>{
     if(!buf){if(now-start>15000)me.sendNow();return;}
     me.an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const rms=Math.sqrt(s/buf.length);frames++;hfLevel(rms);
     if(frames<=6){noise+=rms/6;return;}
-    const thr=Math.max(0.02,noise*2.6);
+    const thr=Math.max(0.012,Math.min(0.08,noise*2.6));
     if(rms>thr){loudFor+=50;lastLoud=now;if(!spoke&&loudFor>=200){spoke=true;hfSet('heard');}}else if(!spoke)loudFor=Math.max(0,loudFor-25);
     if(spoke&&now-lastLoud>pause){try{r.stop();}catch(e){}}
     else if(!spoke&&now-start>30000){try{r.stop();}catch(e){}}
@@ -1498,39 +1499,58 @@ async function dAsk(q,model){if(dBusy)return '';model=model||set.model||models()
 
 // ── Voice: on-device Whisper first (as in Bloodink), then Groq, then the browser ──
 const HEAR_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
-let hearW=null,hearModelLoaded='',hearSeq=0,hearWait=new Map(),rec=null;
+let hearW=null,hearModelLoaded='',hearSeq=0,hearWait=new Map(),rec=null,hearBeat=0;
+function hearReset(msg){if(hearW){try{hearW.terminate();}catch(e){}}hearW=null;hearModelLoaded='';const err=new Error(msg||'on-device listening stopped');hearWait.forEach(o=>o.rej(err));hearWait.clear();}
 function hearWorker(){
   const model=set.hearModel||'onnx-community/whisper-base.en';
   if(hearW&&hearModelLoaded===model)return hearW;
-  if(hearW)hearW.terminate();
+  if(hearW)hearReset('the ears changed');
   const code=`let asr=null,am='';async function load(m){if(asr&&am===m)return asr;const T=await import(${JSON.stringify(HEAR_LIB)});try{T.env.allowLocalModels=false;}catch(e){}asr=await T.pipeline('automatic-speech-recognition',m,{dtype:'q8',device:'wasm',progress_callback:x=>{if(x&&x.status==='progress')postMessage({type:'progress',loaded:x.loaded,total:x.total,file:x.file});}});am=m;return asr;}
 let chain=Promise.resolve();onmessage=e=>{const d=e.data;chain=chain.then(async()=>{try{const a=await load(d.model);if(!d.audio){postMessage({id:d.id,type:'ready'});return;}const long=d.audio.length>16000*29;const o=await a(d.audio,long?{chunk_length_s:30,stride_length_s:5}:{});postMessage({id:d.id,type:'text',text:String((o&&o.text)||'')});}catch(err){postMessage({id:d.id,type:'error',message:String(err&&err.message||err)});}});};`;
   hearW=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})),{type:'module'});hearModelLoaded=model;
   const files={};
-  hearW.onmessage=e=>{const d=e.data;if(d.type==='progress'){if(d.file&&d.total){files[d.file]=[d.loaded||0,d.total];let l=0,t=0;for(const k in files){l+=files[k][0];t+=files[k][1];}if(t>5e6){const p=Math.floor(l/t*100);if(p%10===0)toast(`Getting the ears ready: ${p}% (first time only)`,3000);}}return;}
+  hearW.onmessage=e=>{const d=e.data;hearBeat=Date.now();if(d.type==='progress'){if(d.file&&d.total){files[d.file]=[d.loaded||0,d.total];let l=0,t=0;for(const k in files){l+=files[k][0];t+=files[k][1];}if(t>5e6){const p=Math.floor(l/t*100);if(p%10===0)toast(`Getting the ears ready: ${p}% (first time only)`,3000);}}return;}
     const o=hearWait.get(d.id);if(!o)return;hearWait.delete(d.id);d.type==='error'?o.rej(new Error(d.message)):o.res(d.text||'');};
-  hearW.onerror=e=>{hearWait.forEach(o=>o.rej(new Error('on-device listening stopped')));hearWait.clear();hearW=null;};
+  hearW.onerror=e=>{hearReset('on-device listening stopped in this browser');};
   return hearW;
 }
-function hearAsk(audio){return new Promise((res,rej)=>{let w;try{w=hearWorker();}catch(e){return rej(e);}const id=++hearSeq;hearWait.set(id,{res,rej});audio?w.postMessage({id,model:hearModelLoaded,audio},[audio.buffer]):w.postMessage({id,model:hearModelLoaded});});}
+function hearAsk(audio,limit){return new Promise((res,rej)=>{let w;try{w=hearWorker();}catch(e){return rej(e);}const id=++hearSeq;hearBeat=Date.now();
+  let dog=null;const done=f=>v=>{clearInterval(dog);f(v);};hearWait.set(id,{res:done(res),rej:done(rej)});
+  // Gives up when the download stalls for 90 seconds, or writing down this clip takes far longer than it should
+  dog=setInterval(()=>{if(!hearWait.has(id))return clearInterval(dog);const quiet=Date.now()-hearBeat;
+    if(quiet>(limit||90000))hearReset(limit?'on-device listening took too long':'the ears didn\'t finish downloading');},1000);
+  audio?w.postMessage({id,model:hearModelLoaded,audio},[audio.buffer]):w.postMessage({id,model:hearModelLoaded});});}
 async function to16k(blob){const buf=await blob.arrayBuffer();const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const ctx=new OAC(1,16000,16000);const ab=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej);});const a=ab.getChannelData(0);if(ab.numberOfChannels===1)return new Float32Array(a);const b=ab.getChannelData(1),o=new Float32Array(a.length);for(let i=0;i<a.length;i++)o[i]=(a[i]+b[i])/2;return o;}
 function clean(t){t=String(t||'').replace(/\[[^\]]*\]/g,' ').replace(/\s+/g,' ').trim();return /^(you\.?|thank you\.?|\.+)$/i.test(t)?'':t;}
+async function groqHear(blob){
+  let last=null;for(const model of['whisper-large-v3-turbo','whisper-large-v3']){
+    const fd=new FormData();fd.append('file',blob,'voice.'+(blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm'));fd.append('model',model);fd.append('language','en');
+    let r;try{r=await fetch('https://api.groq.com/openai/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key('groqKey')},body:fd});}catch(e){last=new Error('Groq couldn\'t be reached');continue;}
+    if(r.ok)return clean((await r.json()).text);
+    let why='';try{why=((await r.json()).error||{}).message||'';}catch(e){}
+    last=new Error(r.status===401?'Groq says the key isn\'t right; check it in Settings':r.status===429?'Groq says too many tries for now; wait a minute':'Groq '+r.status+(why?': '+why.slice(0,80):''));
+    if(r.status===401||r.status===429)break;}
+  throw last||new Error('Groq didn\'t answer');}
+async function localHear(blob){const a=await to16k(blob);const secs=a.length/16000;return clean(await hearAsk(a,Math.max(45000,secs*6000)));}
 async function transcribe(blob){
-  const engine=set.hearEngine||'local';
-  if(engine==='local'){try{return clean(await hearAsk(await to16k(blob)));}catch(e){if(!key('groqKey')||!navigator.onLine)throw e;toast('On-device listening had a problem, so Groq is hearing this one',5000);}}
-  if(!key('groqKey'))throw new Error('add a Groq key in Settings, or switch to on-device listening');
-  if(!navigator.onLine)throw new Error('Groq needs the internet; on-device listening works offline');
-  const fd=new FormData();fd.append('file',blob,'voice.'+(blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm'));fd.append('model','whisper-large-v3');
-  const r=await fetch('https://api.groq.com/openai/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key('groqKey')},body:fd});if(!r.ok)throw new Error('Groq '+r.status);return clean((await r.json()).text);
+  const engine=set.hearEngine||'auto',online=navigator.onLine,groq=!!key('groqKey');
+  if(engine==='browser')throw new Error('pick another way of hearing in Settings for the mic');
+  if((engine==='auto'||engine==='groq')&&groq&&online){try{return await groqHear(blob);}catch(e){if(engine==='groq')throw e;toast(e.message+', so this device is listening instead',5000);}}
+  if(engine==='groq'){if(!groq)throw new Error('add a Groq key in Settings, or pick Fastest');throw new Error('Groq needs the internet; pick Fastest so this device can listen offline');}
+  try{return await localHear(blob);}
+  catch(e){if(engine==='local'&&groq&&online){toast('On-device listening had a problem, so Groq is hearing this one',5000);return await groqHear(blob);}
+    throw new Error(e.message+(groq?'':'. A Groq key in Settings makes hearing fast and steady'));}
 }
+function earsFirst(){const e=set.hearEngine||'auto';return e==='local'||(e==='auto'&&!(key('groqKey')&&navigator.onLine));}
 function pickMime(){return ['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';}
 async function micInto(fieldId,btn){
   if(rec){rec.stop();return;}
-  if((set.hearEngine||'local')==='browser')return browserListen(fieldId,btn);
+  if((set.hearEngine||'auto')==='browser')return browserListen(fieldId,btn);
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}catch(e){return toast('The microphone isn\'t allowed for this page');}
-  if((set.hearEngine||'local')==='local')hearAsk(null).catch(()=>{});
+  if(earsFirst())hearAsk(null).catch(()=>{});
   const mime=pickMime();const parts=[];rec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
   rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data);};
+  rec.onerror=()=>{stream.getTracks().forEach(t=>t.stop());btn.classList.remove('rec');btn.classList.remove('on');rec=null;toast('The recording stopped; tap the mic to try again',5000);};
   rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());btn.classList.remove('rec');btn.classList.remove('on');rec=null;
     const blob=new Blob(parts,{type:parts[0]?.type||mime||'audio/webm'});if(blob.size<1500)return;toast('Listening back…',20000);
     try{const t=await transcribe(blob);const f=document.getElementById(fieldId);if(f&&t){f.value=(f.value?f.value.replace(/\s*$/,' '):'')+t;f.dispatchEvent(new Event('input'));}toast(t?'Got it':'I didn\'t catch any words',2500);}catch(e){toast('Couldn\'t hear that: '+e.message,6000);}};
@@ -1551,7 +1571,7 @@ function settingsView(){
   <div class="label">OpenRouter models to choose from, one per line</div><textarea id="s_orModels" style="min-height:60px" placeholder="openai/gpt-4o-2024-11-20">${esc(set.orModels||'')}</textarea>
   <div class="label">Featherless models to choose from, one per line</div><textarea id="s_featherlessModels" style="min-height:60px" placeholder="the model's name on Featherless">${esc(set.featherlessModels||'')}</textarea>
   <small class="m">These, your Azure deployments and the models saved in Bloodink all show in the model list when you talk with Bloodink.</small></div>
-  <div class="box"><h3>How it hears you</h3><select class="f" id="s_hearEngine"><option value="local">On this device (free, works offline)</option><option value="groq">Groq (needs internet)</option><option value="browser">The browser's own listening</option></select>
+  <div class="box"><h3>How it hears you</h3><select class="f" id="s_hearEngine"><option value="auto">Fastest: Groq when online, this device when not</option><option value="local">On this device only (free, works offline, slower)</option><option value="groq">Groq only (needs internet)</option><option value="browser">The browser's own listening</option></select>
   <div class="label">How well it hears (on this device)</div><select class="f" id="s_hearModel"><option value="onnx-community/whisper-tiny.en">Quick (about 40 MB)</option><option value="onnx-community/whisper-base.en">Clear (about 77 MB, best for phones)</option><option value="onnx-community/whisper-small.en">Closest (about 250 MB)</option></select>
   <div class="row"><button class="btn ghost" onclick="prepEars()">⬇ Get the ears ready now</button></div><small class="m">Downloads once per device so speaking works even offline.</small></div>
   <div class="box"><h3>How it reads to you</h3><select class="f" id="s_readEngine"><option value="device">This device's own voice (works offline)</option><option value="azure">Azure voice (online; uses your Azure Speech key)</option><option value="fish">Your Fish voices (online; the same ones as Bloodink)</option></select>
@@ -1658,7 +1678,7 @@ async function start(){
   setTimeout(appCheck,4000);setInterval(appCheck,15*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')appCheck();});
 }
 // ── Updates: when a newer Corpus Mundi is online, a bar asks her to tap, then the page reloads with it ──
-const APP_V='2026-12-20.3';
+const APP_V='2026-12-20.4';
 async function appCheck(){if(!navigator.onLine)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V){const b=document.getElementById('updBar');if(b)b.hidden=false;}}catch(e){}}
 async function appUpdate(){const b=document.getElementById('updBar');if(b)b.textContent='Updating…';try{saveMine();}catch(e){}
   try{const reg=await navigator.serviceWorker.getRegistration();if(reg){await reg.update();const w=reg.installing||reg.waiting;if(w&&w.state!=='activated')await new Promise(res=>{const t=setTimeout(res,6000);w.addEventListener('statechange',()=>{if(w.state==='activated'){clearTimeout(t);res();}});});}}catch(e){}
