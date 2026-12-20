@@ -1,0 +1,748 @@
+{
+"version": 1,
+"builtAt": "2026-12-20",
+"sections": [
+{
+"id": "human",
+"title": "Human",
+"intro": "Faces, bodies, minds and the logic underneath feeling. Every entry here is a tool for writing people (and Weavers) whose reactions feel true."
+},
+{
+"id": "nature",
+"title": "Nature",
+"intro": "Land, trees, water, weather and animals, read the way Tristan Gooley reads them: every shape is a clue to sun, wind, water and life."
+},
+{
+"id": "sky",
+"title": "Sky and stars",
+"intro": "The sky as a clock, a compass and a mood: light, twilight, the moon, the stars and the rarer things that glow."
+},
+{
+"id": "societies",
+"title": "Societies",
+"intro": "How groups hold power, family, wealth and the sacred. Religion lives here because practice is communal (rites, laws, kin, calendars); the inner experience of spirit sits in Metaphysical, and either can move."
+},
+{
+"id": "metaphysical",
+"title": "Metaphysical",
+"intro": "Ideas of spirit, energy and the unseen, held as traditions and practices: what people believe, where it comes from, and what it can lend a world."
+},
+{
+"id": "bookshelf",
+"title": "Bookshelf",
+"intro": "The books behind each side of the encyclopedia, with what each one gives your writing. Add a row whenever you buy, borrow or hear of one."
+},
+{
+"id": "history",
+"title": "World history",
+"intro": "History and power told from everywhere, not from Europe looking out. Empires, trade winds, cities and the routes between them."
+},
+{
+"id": "textiles",
+"title": "Textiles and weaving",
+"intro": "Real weaving, dyeing and knotting traditions, and the spiders some peoples say taught them. A shelf for the Weavers."
+},
+{
+"id": "myth",
+"title": "Myth and monsters",
+"intro": "Monsters, tricksters and the stories under stories, from every part of the world."
+},
+{
+"id": "food",
+"title": "Food and hunger",
+"intro": "How people eat together, what hunger does to a body and mind, and the foods that crossed oceans."
+},
+{
+"id": "music",
+"title": "Music",
+"intro": "Rhythm, scales and songs from everywhere, and what sound does to feeling."
+},
+{
+"id": "magic",
+"title": "Folk magic",
+"intro": "Everyday magic and ritual from many traditions: protection, binding, healing and the people who keep it. Living traditions, described with respect."
+}
+],
+"entries": [
+{
+"id": "human-faces-where-each-feeling-lives",
+"section": "human",
+"title": "Faces: where each feeling lives",
+"body": "Seven expressions are recognized across most cultures studied (Ekman and Friesen): anger, fear, sadness, disgust, contempt, surprise and happiness. Contempt has the thinnest evidence of the seven. Each one is a set of muscles, coded as action units (AU) in the Facial Action Coding System.\n\n| Feeling | Brows and forehead | Eyes and lids | Mouth, nose, chin | Muscles (FACS) |\n| --- | --- | --- | --- | --- |\n| Anger | Pulled down and together, a vertical crease between them | Upper lid raised into a glare, lower lid tensed | Lips pressed thin or squared open; jaw set | AU 4+5+7+23 |\n| Fear | Raised and pulled together, so the forehead wrinkles only in the middle | Whites show above the iris; lower lid tense | Lips stretched sideways toward the ears; jaw may drop | AU 1+2+4+5+7+20+26 |\n| Sadness | Inner corners lifted, making a slanted “roof” over the eyes | Upper lids droop, gaze drops | Lip corners pulled down; chin may pucker | AU 1+4+15 |\n| Disgust | Lowered | Narrowed by the raised cheeks | Nose wrinkles, upper lip lifts, chin pushes up | AU 9+15+17 |\n| Contempt | Often neutral | Often neutral | ONE lip corner tightens and lifts: the only one-sided expression | AU 12+14, one side |\n| Surprise | Raised high and curved; long horizontal forehead lines | Wide open, whites above the iris | Jaw drops loose, lips part | AU 1+2+5+26 |\n| Happiness | Neutral | Cheeks lift and crow’s feet form; lower lid bunches | Lip corners pull up and back | AU 6+12 |\n\nSources: [Facial Action Coding System](https://en.wikipedia.org/wiki/Facial_Action_Coding_System) (AU table and emotion codes); Ekman and Friesen, *Unmasking the Face*.\n\n### Real or performed\n\n- **The smile with the eyes.** A felt smile (the Duchenne smile) adds the muscle ringing the eye (orbicularis oculi), which lifts the cheek and creases the outer corners. A polite smile uses only the mouth (zygomatic major). See [Duchenne smile](https://en.wikipedia.org/wiki/Duchenne_smile).\n- **The hard-to-fake muscles.** The inner-brow lift of sadness and the stacked brow of fear are hard for most people to make on purpose. When they appear, they are usually felt.\n- **Timing.** Performed expressions tend to start too fast, hold too long and drop all at once. Felt ones swell and fade.\n- **Asymmetry.** A deliberate expression is often stronger on one side; contempt is the exception, since it is one-sided when felt.\n\n### Microexpressions\n\nA microexpression is the true feeling flashing across the face before the person masks it, usually under half a second. Haggard and Isaacs first saw them in 1966 in slowed psychotherapy film; Ekman made them famous. See [Microexpression](https://en.wikipedia.org/wiki/Microexpression).\n\nThe science is more humble than the TV version. Most people catch lies at about chance (around 54%). In one study only 2% of coded expressions were microexpressions, and they showed up as often in truth-tellers as liars. A flash tells you a feeling passed through, not why. David Matsumoto’s phrase: it means there is more to the story.\n\n### Annie Särnblad’s everyday face glossary\n\nSärnblad (*The Facial Expressions Glossary* and *Diary of a Human Lie Detector*) names expressions by what they mean in a live conversation. Five from her [Entrepreneur piece](https://entrepreneur.com/living/how-to-read-expressions-to-tell-when-someones-lying/457638):\n\n- **The NO face:** dislike. Wrinkles beside the nose, upper lip pulled up, deep shadows by the nostrils, often a one-sided twitch.\n- **Holding back:** wanting to speak but deciding not now. A bulge under the lower lip, held longer than a flash.\n- **The YES face (joy):** cheeks rise into “smile bags” under the eyes.\n- **Oh crap (fear):** one mouth corner pulls diagonally toward the shoulder, sometimes with a sharp in-breath through the teeth.\n- **Maybe:** both lip corners pulled down, lips closed, often a shrug. Not disbelief: not yet convinced.\n\n### Faces beyond one culture\n\n- **Display rules.** Cultures teach when to show, soften, mask or amplify a feeling (Ekman and Friesen; David Matsumoto’s work). A face that “shows nothing” may be showing respect, safety or strategy.\n- **Where people look.** Studies of East Asian and Western viewers found East Asian viewers read more from the eyes and Western viewers more from the mouth. Expressions read through a lens.\n- **The other side of the debate.** Lisa Feldman Barrett argues faces are not fixed readouts of emotion: people scowl in anger only some of the time, and context does much of the reading. Use the table as tendencies, never a decoder ring.\n- **Writing note:** for Weavers, ask which of these muscles they even have. A face built differently leaks differently.",
+"order": 0,
+"seed": true,
+"pictures": [
+"Facial expression",
+"Smile",
+"Guillaume Duchenne de Boulogne",
+"Laughter"
+]
+},
+{
+"id": "human-the-body",
+"section": "human",
+"title": "The body",
+"body": "The body’s oldest reactions come from the same survival circuit: **freeze, flight, fight** (Joe Navarro, *What Every BODY Is Saying*). Freeze comes first because stillness hides prey.\n\n- **Freeze:** breath held or shallow, limbs locked, arms pulled in, the whole body goes quiet.\n- **Flight:** blocking and distancing. Leaning away, turning the torso, rubbing the eyes, putting objects between self and threat.\n- **Fight:** chest out, invading space, stare, a jaw set hard. In daily life, more often argument and insult.\n- **The feet tell first.** Navarro calls the feet the most honest part of the body: they turn toward what we want and away from what we want to leave, while the face is busy performing.\n- **Pacifiers:** self-soothing after stress. Touching the neck, covering the dip at the base of the throat, stroking the forearms, smoothing the thighs, exhaling with puffed cheeks.\n- **Gravity-defying = good.** Rising on the toes, lifted chin, arms that float. Feeling bad pulls the body down.\n\nEkman and Friesen sort gestures into five families:\n\n| Family | What it is | Example |\n| --- | --- | --- |\n| Emblems | A gesture with a set meaning, like a word | A nod, a thumbs-up (meanings vary by culture) |\n| Illustrators | Gestures that draw the speech | Hands sizing a fish |\n| Regulators | Gestures that steer a conversation | Raised finger to cut in |\n| Adaptors | Self-touch or object fiddling, often stress | Picking at a nail, twisting a ring |\n| Affect displays | Feeling shown in face and posture | Slumped shoulders |\n\n**Baseline first** (Greg Hartley). Before reading a change, learn how this person normally sits, blinks, speaks and moves. A tell only means something as a change from their own baseline.",
+"order": 1,
+"seed": true,
+"pictures": [
+"Body language",
+"Gesture",
+"Mudra",
+"Proxemics"
+]
+},
+{
+"id": "human-emotional-logic-why-people-feel-what-they-feel",
+"section": "human",
+"title": "Emotional logic: why people feel what they feel",
+"body": "Emotions follow a private logic. The feeling is the mind’s verdict on what a moment means for me. Richard Lazarus called each verdict a core relational theme:\n\n| Feeling | The verdict underneath |\n| --- | --- |\n| Anger | A demeaning offense against me or mine |\n| Anxiety | An uncertain threat to who I am |\n| Fright | A sudden, concrete danger |\n| Guilt | I broke a rule I hold |\n| Shame | I failed to be who I’m meant to be |\n| Sadness | I lost something that won’t come back |\n| Envy | I want what they have |\n| Jealousy | Someone threatens a bond I need |\n| Pride | I made something of myself, and can take credit |\n| Relief | Something bad has eased |\n| Hope | I fear the worst but yearn for better |\n| Compassion | Another’s suffering moves me to help |\n\nSource: Richard Lazarus, *Emotion and Adaptation* (1991).\n\n**How to use it:** the same event lands differently depending on which verdict a person reaches. A forgotten birthday can be anger (“you disrespected me”), shame (“I’m not worth remembering”) or sadness (“we’ve lost what we had”). Each reaction tells you what that person believes about themselves.\n\n### The stories from childhood\n\nSchema therapy (Jeffrey Young) maps the lasting beliefs children form when a core need goes unmet. These give you granular emotional logic, not one single wound. Each person can carry several.\n\n| Need that went unmet | Beliefs that can grow from it |\n| --- | --- |\n| Safe, steady connection | Abandonment (“people leave”), Mistrust (“people hurt you”), Emotional deprivation (“no one will meet my needs”), Defectiveness (“if they knew me they’d recoil”), Social isolation (“I don’t belong”) |\n| Competence and autonomy | Dependence, Vulnerability to harm (“disaster is always near”), Enmeshment (“I don’t know who I am apart from them”), Failure |\n| Realistic limits | Entitlement, Insufficient self-control |\n| Free expression of needs | Subjugation (“my needs don’t count”), Self-sacrifice, Approval-seeking |\n| Play and spontaneity | Pessimism, Emotional inhibition, Unrelenting standards, Punitiveness (“mistakes deserve punishment”) |\n\nPeople cope with a belief in three ways: **surrender** (live it out: choose people who leave), **avoid** it (never get close enough to be left) or **overcompensate** (leave first, or cling). Two people with the same belief can look opposite.\n\n### What pleases whom\n\nThe same logic runs in reverse: people glow when a moment answers their old hunger. Someone whose need for recognition went unmet lights up at being *seen specifically*. Someone raised in chaos is moved by small, reliable things. Someone who had to earn love may distrust unearned kindness at first.\n\n### Shame and its shields\n\nBrené Brown (*Daring Greatly*, *Atlas of the Heart*), drawing on Linda Hartling, describes three shame shields: **moving away** (withdrawing, hiding, going silent), **moving toward** (people-pleasing, appeasing) and **moving against** (aggression, shaming others first). Shame says “I am bad”; guilt says “I did something bad.”\n\n*Atlas of the Heart* maps 87 emotions and experiences in 13 groups, from “places we go when things are uncertain” to “places we go when we’re hurting.” Use it to name the exact feeling before writing a beat.\n\n### Defense mechanisms\n\nGeorge Vaillant ranked defenses by maturity:\n\n- **Least mature:** denial, distortion, delusional projection.\n- **Immature:** projection, acting out, passive aggression, fantasy.\n- **Neurotic:** repression, displacement, intellectualization, reaction formation (acting the opposite of the feeling).\n- **Mature:** humor, sublimation (turning pain into work or art), suppression (choosing to set a feeling aside for now), anticipation, altruism.",
+"order": 2,
+"seed": true,
+"pictures": [
+"Emotion",
+"Attachment theory",
+"Griot",
+"Mask"
+]
+},
+{
+"id": "human-bonds-and-groups",
+"section": "human",
+"title": "Bonds and groups",
+"body": "- **Attachment** (Bowlby, Ainsworth): secure, anxious (seeks closeness, fears loss), avoidant (keeps distance, self-relies), disorganized (wants closeness and fears it at once).\n- **Status and belonging:** people protect standing and membership fiercely; a public slight often hurts more than a private one.\n- **In-group and out-group:** people judge their own group as varied and an outside group as all the same.\n- **Face** (Erving Goffman; Brown and Levinson): everyone guards a public self-image. Much politeness exists to protect each other’s face.\n- **High- and low-context cultures** (Edward T. Hall): in high-context cultures much meaning lives in what is unsaid, in relationship and setting; in low-context cultures it lives in explicit words.",
+"order": 3,
+"seed": true,
+"pictures": [
+"Ubuntu philosophy",
+"Kinship",
+"Extended family",
+"Dance"
+]
+},
+{
+"id": "nature-reading-the-land-like-gooley",
+"section": "nature",
+"title": "Reading the land like Gooley",
+"body": "Gooley, “the Sherlock Holmes of nature,” learned natural navigation from the Dayak in Borneo and the Tuareg in the Sahara, and tested Viking methods at sea ([Tristan Gooley](https://en.wikipedia.org/wiki/Tristan_Gooley)). His core idea: nothing grows or forms by accident; sun, wind and water leave signatures.\n\n- **The smile path.** Footpaths curve where walkers swing around an obstacle or each other. Gooley named it.\n- **Light is food.** In the Northern Hemisphere, the south side of anything gets the most sun. Plants, lichens and trees lean, thicken and flower toward it. Flip it in the Southern Hemisphere.\n- **Never trust one clue.** Moss on “the north side” really means moss on the shaded, damp side. Gooley stacks several clues before trusting a direction.",
+"order": 0,
+"seed": true,
+"pictures": [
+"Natural navigation",
+"Lichen",
+"Animal track"
+]
+},
+{
+"id": "nature-trees",
+"section": "nature",
+"title": "Trees",
+"body": "- **The tick effect.** On an open-grown tree, branches on the sunny south side grow out more horizontally; on the shaded north side they reach more steeply upward. From the side, the outline looks like a tick mark.\n- **Wind sculpting.** Exposed trees lean and comb away from the prevailing wind, with the windward side stunted. In Britain that wind is mostly from the southwest.\n- **Heavier south.** Trunks and canopies are often fuller on the sunny side.\n- **Lichen colors.** Bright orange *Xanthoria* lichen loves sun and nitrogen: it thrives on sunny faces and where birds perch and drop.\n- **Ancient woodland signs.** In Britain, carpets of bluebells and wood anemones suggest woodland that has stood for centuries. Nettles mean rich, phosphate-heavy soil, often where people or animals once lived.",
+"order": 1,
+"seed": true,
+"pictures": [
+"Hyacinthoides non-scripta",
+"Krummholz",
+"Xanthoria parietina",
+"Adansonia digitata"
+]
+},
+{
+"id": "nature-water",
+"section": "nature",
+"title": "Water",
+"body": "From Gooley’s *How to Read Water* (2017):\n\n- **Puddles linger on the shaded side** of a path or track, which is north-facing in the Northern Hemisphere.\n- **White horses** (whitecaps) start to appear at around force 4, a moderate breeze.\n- **Waves bend around land.** Islands and headlands refract waves, so swells cross and pile up in their lee. Pacific navigators read this.\n- **Color tells depth and life.** Deep open ocean looks deep blue because it is nearly empty of life; green water is rich with plankton; brown carries sediment.\n- **Pacific wayfinding.** Marshall Islands navigators made stick charts mapping swell patterns around islands, and Micronesian navigators used *etak*, imagining a reference island moving past the canoe.",
+"order": 2,
+"seed": true,
+"pictures": [
+"Ocean",
+"Wind wave",
+"Marshall Islands stick chart",
+"Bioluminescence"
+]
+},
+{
+"id": "nature-weather",
+"section": "nature",
+"title": "Weather",
+"body": "From Gooley’s *The Secret World of Weather* (2022) and general meteorology:\n\n- **Halo around the sun or moon.** A ring of about 22 degrees means thin, high ice cloud (cirrostratus), which often runs ahead of a warm front and rain.\n- **Contrails.** Short-lived trails mean dry upper air; long, spreading trails mean moist upper air and possible change.\n- **Cumulus clouds** build over land on sunny days as warm air rises; they flatten or melt by evening.\n- **Red sky at night** often means clear air to the west where weather usually comes from in the mid-latitudes; red sky at morning can mean moisture arriving.\n- **Snow and wind.** Inuit travelers read *sastrugi*, the hard ridges wind carves into snow, as a compass.",
+"order": 3,
+"seed": true,
+"pictures": [
+"22° halo",
+"Cumulus cloud",
+"Contrail",
+"Sastrugi"
+]
+},
+{
+"id": "nature-animals",
+"section": "nature",
+"title": "Animals",
+"body": "- **Alarm calls.** Birds use sharp alarm calls when a predator moves through. Gooley calls the moving wave of silence and alarm a “disturbance ripple” you can track.\n- **The dawn chorus** builds in a rough order by species, the earliest singers first.\n- **Ant hills.** In Britain, yellow meadow ant mounds often have their gentler, sunnier slope toward the south-southeast.",
+"order": 4,
+"seed": true,
+"pictures": [
+"Dawn chorus (birds)",
+"Murmuration",
+"Formica rufa",
+"Alarm signal"
+]
+},
+{
+"id": "nature-spiders-and-silk-for-weaver-worldbuilding",
+"section": "nature",
+"title": "Spiders and silk (for Weaver worldbuilding)",
+"body": "- **Many silks, one body.** Orb weavers can make several silk types from different glands: strong dragline silk for frames and safety lines, stretchy spiral capture silk, and sticky glue droplets.\n- **Recycling.** Many orb weavers eat their old web each day and reuse the protein to spin a new one.\n- **Hearing through legs.** Spiders feel vibration through slit sensilla near their leg joints and sense air movement with fine hairs called trichobothria. A web is an extension of the body’s senses.\n- **Eyes.** Most spiders have eight eyes; jumping spiders have sharp forward eyes and see color well.\n- **Ballooning.** Young spiders sail on silk threads, and a 2018 study (Morley and Robert) showed the Earth’s electric field can lift them even without wind.",
+"order": 5,
+"seed": true,
+"pictures": [
+"Spider web",
+"Spider silk",
+"Ballooning (spider)",
+"Jumping spider"
+]
+},
+{
+"id": "sky-twilight-and-light",
+"section": "sky",
+"title": "Twilight and light",
+"body": "| Stage | Sun below the horizon | What it looks like |\n| --- | --- | --- |\n| Civil twilight | 0 to 6 degrees | Enough light to read outdoors; brightest planets appear |\n| Nautical twilight | 6 to 12 degrees | Horizon still visible at sea; sky deepens to blue |\n| Astronomical twilight | 12 to 18 degrees | Faint glow; only past 18 degrees is the sky fully dark |\n\nSource: [Twilight](https://en.wikipedia.org/wiki/Twilight).\n\n- **The blue hour** (*l’heure bleue*): the deep, even blue of twilight that painters and photographers chase.\n- **Earth’s shadow and the Belt of Venus.** Opposite a setting sun, a dark blue-grey band (our planet’s own shadow) rises from the horizon with a pink band above it.\n- **Crepuscular rays** fan out from a hidden sun through gaps in cloud; **anticrepuscular rays** seem to converge again on the opposite horizon.\n- **The green flash:** a brief green rim on the sun’s last sliver at a clean, flat horizon.",
+"order": 0,
+"seed": true,
+"pictures": [
+"Twilight",
+"Belt of Venus",
+"Crepuscular rays",
+"Green flash"
+]
+},
+{
+"id": "sky-the-moon",
+"section": "sky",
+"title": "The moon",
+"body": "- **Which side is lit.** The lit side always faces the sun. In the Northern Hemisphere a waxing moon is lit on the right; in the Southern Hemisphere on the left.\n- **Rising times.** A full moon rises around sunset; moonrise comes about 50 minutes later each day.\n- **Crescent horns** point away from the sun, so a crescent is a rough compass at dusk or dawn.\n- **Earthshine:** the faint glow on the dark part of a crescent moon is sunlight bounced off Earth.",
+"order": 1,
+"seed": true,
+"pictures": [
+"Moon",
+"Lunar phase",
+"Earthshine"
+]
+},
+{
+"id": "sky-stars",
+"section": "sky",
+"title": "Stars",
+"body": "- **Polaris** sits almost exactly over the north pole, and its height above the horizon equals your latitude.\n- **The Southern Cross** and its two pointer stars lead the eye toward the south celestial pole, which has no bright star.\n- **Stars rise about four minutes earlier each night**, which is why the night sky turns through the seasons.\n- **Planets shine steadier** than stars, which twinkle more near the horizon.\n- **Night eyes.** Full dark adaptation takes 20 to 30 minutes; faint stars show better when you look slightly to one side of them (averted vision).\n\n### Star lore beyond the West\n\n- **The Pleiades** are Matariki in Māori tradition, whose rising marks the new year; in Japan they are Subaru.\n- **The Emu in the Sky** of Aboriginal Australian astronomy is a dark constellation drawn from the dust lanes of the Milky Way, not its stars.\n- **Polynesian navigators** steered by “star houses” of rising and setting points on the horizon.",
+"order": 2,
+"seed": true,
+"pictures": [
+"Pleiades",
+"Emu in the sky",
+"Crux",
+"Milky Way"
+]
+},
+{
+"id": "sky-rarer-lights",
+"section": "sky",
+"title": "Rarer lights",
+"body": "- **Rainbows** form opposite the sun, in a circle about 42 degrees wide around the point opposite it, red on the outside. A fainter second bow sits outside with colors reversed, and the sky between them is darker (Alexander’s band).\n- **Halos and sun dogs.** Ice crystals make a 22-degree ring; bright “sun dogs” sit either side of a low sun at the same distance.\n- **Aurora.** Green light comes from oxygen about 100 to 250 km up; rarer red comes from oxygen higher still.\n- **Zodiacal light** is a faint cone of light along the sun’s path after dusk or before dawn, sunlight scattered by dust in the solar system.\n- **Airglow:** the night sky itself faintly glows, often green, from chemical reactions high in the atmosphere.",
+"order": 3,
+"seed": true,
+"pictures": [
+"Aurora",
+"Rainbow",
+"Sun dog",
+"Zodiacal light"
+]
+},
+{
+"id": "societies-power-and-politics",
+"section": "societies",
+"title": "Power and politics",
+"body": "- **Three kinds of authority** (Max Weber): **traditional** (“it has always been so”: kings, elders), **charismatic** (followers believe in one extraordinary person) and **legal-rational** (offices and rules, not persons). Charisma is unstable: when the founder dies, it must turn into tradition or law, a moment ripe for succession crises.\n- **Scales of society** (Elman Service): bands, tribes, chiefdoms, states. Useful as a sketch, though anthropologists now stress that societies move between forms.\n- **Hidden transcripts** (James C. Scott): the powerless keep a private story about the powerful, shown only offstage. “Weapons of the weak” are foot-dragging, gossip, feigned ignorance and sabotage.\n- **Seasonal politics** (David Graeber and David Wengrow, *The Dawn of Everything*): some peoples, like the Inuit and Plains nations, changed their whole political order by season, strict in one and loose in another.",
+"order": 0,
+"seed": true,
+"pictures": [
+"Göbekli Tepe",
+"Great Zimbabwe",
+"Benin Bronzes"
+]
+},
+{
+"id": "societies-kinship-and-family",
+"section": "societies",
+"title": "Kinship and family",
+"body": "- **Descent:** patrilineal (through fathers), matrilineal (through mothers), or bilateral (both).\n- **Matrilineal is not matriarchal.** Descent through women does not by itself mean women rule. Living matrilineal peoples include the Minangkabau of Sumatra, the Akan of Ghana and the Mosuo of southwest China. Peggy Reeves Sanday calls the Minangkabau a matriarchy in her own sense: a society centered on maternal symbols and values. Useful for building the Weavers’ female-led order.\n- **Where couples live:** with his family (patrilocal), hers (matrilocal), or apart. Among the Mosuo, partners often do not marry or share a home.",
+"order": 1,
+"seed": true,
+"pictures": [
+"Minangkabau people",
+"Rumah gadang",
+"Mosuo",
+"Kente cloth"
+]
+},
+{
+"id": "societies-gift-debt-and-honor",
+"section": "societies",
+"title": "Gift, debt and honor",
+"body": "- **The gift** (Marcel Mauss): gifts create obligation to receive and to give back. Refusing a gift can be an insult or a declaration of hostility.\n- **Potlatch:** Pacific Northwest nations (such as the Kwakwaka’wakw) held feasts of lavish giving that built rank and marked births, deaths and titles. Canada banned it from 1885 to 1951.\n- **The kula ring:** Trobriand Islanders circulated shell necklaces and armbands in opposite directions across islands, for prestige rather than use (Bronisław Malinowski).\n- **Honor and shame cultures** weigh public standing and family reputation heavily; guilt cultures lean more on private conscience.",
+"order": 2,
+"seed": true,
+"pictures": [
+"Potlatch",
+"Kula ring",
+"Totem pole"
+]
+},
+{
+"id": "societies-ritual-and-the-sacred",
+"section": "societies",
+"title": "Ritual and the sacred",
+"body": "- **Rites of passage** (Arnold van Gennep): **separation** from the old self, a **liminal** in-between and **incorporation** into the new. Victor Turner saw the liminal stage as dangerous, sacred and full of *communitas*, the raw bond between those passing through together.\n- **Sacred and profane** (Émile Durkheim): every religion separates the set-apart from the ordinary. Mixing them is pollution.\n- **Purity and danger** (Mary Douglas): “dirt is matter out of place.” Taboos guard the edges of a group’s categories, so whatever crosses edges (blood, corpses, hybrids) carries power and danger.\n\n### Practices worth knowing\n\n| Tradition | Core practice | Notes for writing |\n| --- | --- | --- |\n| Ancestor veneration (West Africa, China, many others) | Offerings, libation, keeping the dead in family life | The dead stay members of the household |\n| Yorùbá religion and Ifá | Devotion to the Òrìṣà; divination through Ifá verses | Destiny (*orí*) chosen before birth |\n| Haitian Vodou | Service to the lwa through song, drum, possession | Spirits “mount” devotees |\n| Hoodoo / rootwork | African American folk magic: roots, oils, candles, Psalms | A practice, not a religion; lives inside Christianity for many |\n| Islam | Five pillars: faith, prayer, charity, fasting, pilgrimage | Daily prayer shapes the rhythm of time |\n| Hinduism | Puja (offering worship), festivals, pilgrimage | Gods present in images and places |\n| Buddhism | Meditation, precepts, merit-making | Attachment as the root of suffering |",
+"order": 3,
+"seed": true,
+"pictures": [
+"Rite of passage",
+"Ancestor veneration",
+"Haitian Vodou",
+"Egungun"
+]
+},
+{
+"id": "metaphysical-big-frames",
+"section": "metaphysical",
+"title": "Big frames",
+"body": "- **Animism:** the world is full of persons, only some of them human. Rivers, trees, stones and animals have spirit and agency. Found across Indigenous traditions worldwide, and close kin to “everything is alive.”\n- **Emanation** (Neoplatonism, Plotinus): all things pour out from the One in descending levels, and the soul longs to climb back.\n- **Gnosticism:** the material world was made by a lesser, flawed maker; hidden knowledge (*gnosis*) frees the divine spark trapped in matter.\n- **Hermeticism:** “as above, so below.” The cosmos mirrors the person; the seven principles of *The Kybalion* (1908) are a modern restatement.\n- **Kabbalah:** the Tree of Life maps ten *sefirot*, the qualities through which the infinite becomes the world.",
+"order": 0,
+"seed": true,
+"pictures": [
+"Animism",
+"Hermeticism",
+"Tree of life (Kabbalah)",
+"Ouroboros"
+]
+},
+{
+"id": "metaphysical-energy-and-the-body",
+"section": "metaphysical",
+"title": "Energy and the body",
+"body": "- **Qi and meridians** (Chinese tradition): life force moving through channels, balanced by yin and yang.\n- **Prana and the chakras** (Indian yogic and Tantric traditions): wheels of energy along the spine. The familiar seven-chakra, rainbow-colored system took shape in the West in the 20th century, largely through John Woodroffe’s *The Serpent Power* (1919) and later New Age writers.\n- **The Akashic records:** a Theosophical idea (Helena Blavatsky, A. P. Sinnett, Rudolf Steiner) of a cosmic memory of every soul and event.",
+"order": 1,
+"seed": true,
+"pictures": [
+"Qi",
+"Chakra",
+"Prana"
+]
+},
+{
+"id": "metaphysical-divination-and-practice",
+"section": "metaphysical",
+"title": "Divination and practice",
+"body": "- **Tarot** began as a 15th-century Italian card game; its use for divination grew from the late 18th century (Antoine Court de Gébelin, 1781).\n- **Ifá:** Yorùbá divination by a *babaláwo* casting palm nuts or a divining chain, read through a vast oral corpus of verses.\n- **Astrology:** reading meaning from the positions of sun, moon and planets; a practice of meaning, not a physical science.\n- **Dreams:** treated as messages from ancestors, gods or the deep self in many cultures.",
+"order": 2,
+"seed": true,
+"pictures": [
+"Tarot",
+"Ifá",
+"Astrology",
+"I Ching"
+]
+},
+{
+"id": "metaphysical-rootwork-and-conjure",
+"section": "metaphysical",
+"title": "Rootwork and conjure",
+"body": "- **Hoodoo** grew in the American South from Central and West African practice meeting Indigenous plant lore and European folk magic. Its tools: roots and herbs, oils, candles, mojo bags, footprints and dirt, Psalms.\n- **Spiritual cleansing:** baths, smoke, salt and egg cleanses (*limpia* in Mexican *curanderismo*).",
+"order": 3,
+"seed": true,
+"pictures": [
+"Hoodoo (spirituality)",
+"Limpia",
+"Mojo (African-American culture)"
+]
+},
+{
+"id": "bookshelf-faces-and-bodies",
+"section": "bookshelf",
+"title": "Faces and bodies",
+"body": "| Book | Author | What it gives you | Shelf |\n| --- | --- | --- | --- |\n| *The Facial Expressions Glossary* (2023) | Annie Särnblad | 30+ expressions with photo tests ([listing](https://pastforward.org/products/the-facial-expressions-glossary-business-version-9798988381914)) | Own (check which edition) |\n| *Diary of a Human Lie Detector: Facial Expressions in Love, Lust and Lies* (2023) | Annie Särnblad | Her memoir, with the original glossary | Own? |\n| *Unmasking the Face* | Paul Ekman and Wallace Friesen | The classic photo guide to the seven expressions | To read |\n| *Emotions Revealed* | Paul Ekman | Triggers and faces of each emotion | To read |\n| *What Every BODY Is Saying* | Joe Navarro | Freeze, flight, fight; feet; pacifiers | To read |\n| *The Dictionary of Body Language* | Joe Navarro | A-to-Z of 400+ behaviors, perfect for beats | To read |\n| *The Body Language Handbook* | Greg Hartley and Maryann Karinch | Baselines, gestures, reading the whole person | To read |\n| *How to Spot a Liar* | Greg Hartley and Maryann Karinch | An army interrogator’s method for stress and deception | To read |",
+"order": 0,
+"seed": true,
+"pictures": [
+"Library",
+"Codex"
+]
+},
+{
+"id": "bookshelf-emotional-logic-and-the-mind",
+"section": "bookshelf",
+"title": "Emotional logic and the mind",
+"body": "| Book | Author | What it gives you | Shelf |\n| --- | --- | --- | --- |\n| *Atlas of the Heart* | Brené Brown | 87 emotions and experiences, precisely named | To read |\n| *How Emotions Are Made* | Lisa Feldman Barrett | Emotions as constructed, context-shaped predictions | To read |\n| *The Language of Emotions* | Karla McLaren | What each emotion is for and the question it asks | To read |\n| *The Emotional Wound Thesaurus* | Angela Ackerman and Becca Puglisi | Wounds, the beliefs and behaviors they leave | To read |\n| *The Emotion Thesaurus* | Angela Ackerman and Becca Puglisi | Body cues and thoughts for 130+ emotions | To read |\n| *Reinventing Your Life* | Jeffrey Young and Janet Klosko | The childhood “lifetraps” (schemas), plainly told | To read |\n| *Emotion and Adaptation* | Richard Lazarus | The verdict behind each emotion (scholarly) | To read |\n| *My Grandmother’s Hands* | Resmaa Menakem | Racialized trauma held in the body | To read |\n| *Black Feminist Thought* | Patricia Hill Collins | Knowledge and power from Black women’s lives | To read |\n| *The Presentation of Self in Everyday Life* | Erving Goffman | Life as performance; front stage and back stage | To read |",
+"order": 1,
+"seed": true,
+"pictures": [
+"Illuminated manuscript",
+"Timbuktu Manuscripts"
+]
+},
+{
+"id": "bookshelf-nature-and-sky",
+"section": "bookshelf",
+"title": "Nature and sky",
+"body": "| Book | Author | What it gives you | Shelf |\n| --- | --- | --- | --- |\n| *The Natural Navigator* (2011) | Tristan Gooley | Finding direction from sun, stars, plants, land | To read |\n| *The Walker’s Guide to Outdoor Clues and Signs* (2014) | Tristan Gooley | The fullest field guide to reading the land | To read |\n| *How to Read Water* (2017) | Tristan Gooley | Puddles to the open sea | To read |\n| *The Secret World of Weather* (2022) | Tristan Gooley | Small local weather you can read | To read |\n| *How to Read a Tree* (2023) | Tristan Gooley | Shapes, scars and signs in trees | To read |\n| *An Immense World* | Ed Yong | How animals sense the world, spiders included | To read |\n| *Braiding Sweetgrass* | Robin Wall Kimmerer | Plants as kin, Indigenous science | To read |\n| *Entangled Life* | Merlin Sheldrake | Fungi and the hidden networks under forests | To read |",
+"order": 2,
+"seed": true,
+"pictures": [
+"Herbarium",
+"Book of Hours"
+]
+},
+{
+"id": "bookshelf-societies-and-the-sacred",
+"section": "bookshelf",
+"title": "Societies and the sacred",
+"body": "| Book | Author | What it gives you | Shelf |\n| --- | --- | --- | --- |\n| *The Dawn of Everything* | David Graeber and David Wengrow | How varied human political orders have been | To read |\n| *The Gift* | Marcel Mauss | Obligation, exchange and honor | To read |\n| *Domination and the Arts of Resistance* | James C. Scott | Hidden transcripts of the powerless | To read |\n| *Purity and Danger* | Mary Douglas | Taboo, pollution and the edges of categories | To read |\n| *Mules and Men* | Zora Neale Hurston | Hoodoo and Southern folklore, from the inside | To read |\n| *Tell My Horse* | Zora Neale Hurston | Vodou in Haiti and Jamaica | To read |\n| *Black Magic* | Yvonne Chireau | History of African American conjure | To read |\n| *Of Water and the Spirit* | Malidomé Patrice Somé | A Dagara initiation, ritual from within | To read |\n\nAuthor check: Annie Särnblad confirmed as the microexpressions author you heard ([Entrepreneur](https://entrepreneur.com/living/how-to-read-expressions-to-tell-when-someones-lying/457638)).",
+"order": 3,
+"seed": true,
+"pictures": [
+"Library of Alexandria",
+"House of Wisdom"
+]
+},
+{
+"id": "lorenz-nature",
+"section": "nature",
+"title": "Konrad Lorenz: instinct, imprinting and ritual",
+"body": "Konrad Lorenz (1903–1989) was an Austrian zoologist who raised geese, jackdaws and dogs in his own house and watched them the way a novelist watches people. He shared the 1973 Nobel Prize with Niko Tinbergen and Karl von Frisch for founding ethology, the study of behaviour in the animal's own life. What he saw in people is in [[What Lorenz saw in people]].\n\n### Imprinting\n- A greylag gosling follows the first moving thing it sees in its first day or two, and treats it as its mother from then on. Lorenz's goslings followed him in a line across the meadow.\n- The window is short (a **sensitive period**). Miss it and the bond doesn't form the same way.\n- Some birds imprint on the kind of creature they will later court. Geese and jackdaws he hand-raised later courted him, bringing him worms.\n\n### Fixed action patterns\n- An inborn movement that runs to the end once it starts. A goose that sees an egg outside the nest rolls it back with her bill, and keeps making the rolling motion even if the egg is taken away mid-roll.\n- A **sign stimulus** sets it off: a simple cue, not the whole thing. Tinbergen's male sticklebacks attacked any lump with a red underside, and ignored a perfect model without one.\n- Lorenz pictured motivation as pressure building in a tank (the \"hydraulic model\"): the longer an act goes unused, the less it takes to set it off, until it can fire at nothing at all (**vacuum activity**). Scientists later dropped the tank idea, but the image is a gift to fiction.\n\n### Ritual and display\n- Over generations, ordinary movements (preening, feeding, the start of an attack) turn into signals. Lorenz called this **ritualization**.\n- Greylag pairs perform a **triumph ceremony**: the gander makes a mock attack toward a rival, then turns back to his mate, and both call together with necks stretched. He argued the bond itself grew out of aggression turned aside.\n- Fights within a species are mostly display, so both sides usually walk away. Animals with deadly weapons (wolves, ravens) tend to have strong inhibitions against using them on their own kind.\n\n### What to hold loosely\n- Some of his examples have been questioned: the famous image of a beaten wolf offering its throat is disputed by later wolf researchers.\n- He joined the Nazi party in 1938 and wrote about \"domestication\" ruining humans in eugenic terms. He later said he regretted it. The observations of geese hold up; the politics don't.\n\n### For the Weavers\nA Weaver hatchling's first-seen face, a spinning movement that finishes even when the prey is gone, threat displays that let two males settle rank without a death, a pair bond built from aggression turned aside: Lorenz is a field guide to instinct with a heartbeat.",
+"order": 6,
+"seed": true,
+"pictures": [
+"Konrad Lorenz",
+"Greylag goose",
+"Imprinting (psychology)",
+"Three-spined stickleback"
+]
+},
+{
+"id": "lorenz-human",
+"section": "human",
+"title": "What Lorenz saw in people",
+"body": "Lorenz believed that watching animals shows us the old machinery under human behaviour. The animal side of this is in [[Konrad Lorenz: instinct, imprinting and ritual]].\n\n### Early bonds\n- John Bowlby built **attachment theory** partly on imprinting and ethology: a baby is built to stay near one protector, and what happens in the early years shapes how later love feels. Unlike goslings, children keep learning; early patterns lean, they don't lock.\n- Lorenz's **baby schema** (Kindchenschema, 1943): a large head, big eyes low in the face, round cheeks and a small chin pull at our care, in babies, puppies, cartoon creatures and some adult faces.\n\n### Aggression and its rituals\n- In *On Aggression* (1963) he argued that aggression within a species has jobs: spacing out territory, settling rank, protecting young. Most of it is ritual, meant to end before anyone is hurt.\n- His darkest point: humans evolved without claws or fangs, so our inhibitions against killing are weak. Weapons, and above all distance, outran them. It is easier to drop a bomb than to strangle someone.\n- He wrote about **militant enthusiasm**: the shiver down the spine and the raised hair when a crowd rallies to a cause. It is old group defence, and it switches off judgement.\n- Critics say he treated aggression as a pressure that must come out. Most researchers now see human aggression as a response to threat, frustration, shame and learning, which matters for how characters escalate.\n\n### Appeasement and display in people\n- His student Irenäus Eibl-Eibesfeldt filmed people across many cultures and found shared signals: a quick **eyebrow flash** in greeting, a smile, lowering the head or body to show no threat, offering food.\n- Display: chest out, chin up, a held stare, taking up space, a voice that drops. Appeasement: smaller body, eyes down, a soft laugh, self-touch. Body detail for this is in [[The body]].\n- Erik Erikson's idea of **pseudo-speciation**, which Lorenz took up: groups treat outsiders almost as another species, which loosens the brakes on cruelty.\n\n### For your writing\nAsk what ritual a fight is trying to be, and what happens when one side stops following the script. Ask which bond in the story grew out of a threat turned aside.",
+"order": 7,
+"seed": true,
+"pictures": [
+"Baby schema",
+"Irenäus Eibl-Eibesfeldt",
+"Attachment theory"
+]
+},
+{
+"id": "lorenz-books",
+"section": "bookshelf",
+"title": "Konrad Lorenz's books",
+"body": "Konrad Lorenz wrote about animals with love and humour, and about people with unease. Ideas from these books are in [[Konrad Lorenz: instinct, imprinting and ritual]] and [[What Lorenz saw in people]].\n\n| Book | First published | What it gives you |\n| --- | --- | --- |\n| King Solomon's Ring | 1949 (English 1952) | Life with jackdaws, geese, water shrews and fish in his own house; the best way into how animals feel and signal |\n| Man Meets Dog | 1950 (English 1954) | How dogs bond with people, read us and test rank; loyalty from the dog's side |\n| On Aggression | 1963 (English 1966) | Aggression, ritual fighting, the pair bond grown from aggression, and what it means for humans |\n| Here Am I – Where Are You? | 1988 (English 1991) | A late, close study of greylag geese: pairing, grief, jealousy and rank |\n\nHe shared the 1973 Nobel Prize for founding ethology. Read him alongside newer work, since some of his explanations, and his politics in the 1930s and 40s, haven't held up.",
+"order": 8,
+"seed": true,
+"pictures": [
+"Konrad Lorenz",
+"King Solomon's Ring (book)"
+]
+},
+{
+"id": "history-empires-of-the-sahel--ghana--mali--songhai",
+"section": "history",
+"title": "Empires of the Sahel: Ghana, Mali, Songhai",
+"body": "For a thousand years the great powers of West Africa grew rich on one trade: gold from the south crossing the Sahara by camel, salt from the desert coming back.\n\n- **Ghana (Wagadu)**, from around 300 to the 1100s, sat between the gold fields and the desert routes and taxed both directions.\n- **Mali** was founded by Sundiata Keita around 1235. His story, the *Epic of Sundiata*, is still performed by griots, the hereditary keepers of history, praise and genealogy.\n- **Mansa Musa** of Mali made the pilgrimage to Mecca in 1324 with so much gold that its price in Cairo fell for years. European maps afterward drew him on his throne holding a gold nugget.\n- **Timbuktu** became a city of scholars. Families there still keep hundreds of thousands of manuscripts on law, astronomy, medicine and poetry, and in 2012 librarians smuggled many out to save them from militants.\n- **Songhai** under Sunni Ali and Askia Muhammad became the largest of the three, until a Moroccan army with guns defeated it at Tondibi in 1591.\n\nFor worldbuilding: history kept in living voices rather than archives, a ruler whose generosity shook a foreign economy, a city whose wealth is its books.",
+"pictures": [
+"Mansa Musa",
+"Timbuktu",
+"Djinguereber Mosque",
+"Griot"
+],
+"order": 9,
+"seed": true
+},
+{
+"id": "history-the-swahili-coast-and-the-indian-ocean-world",
+"section": "history",
+"title": "The Swahili coast and the Indian Ocean world",
+"body": "Along the East African coast, from Somalia to Mozambique, city-states such as Kilwa, Mombasa, Lamu and Zanzibar grew rich on the monsoon.\n\n- The monsoon winds blow one way for half the year and the other way for the other half, so ships could sail to Arabia, India and back on a schedule. The whole Indian Ocean was one trading world centuries before Europeans arrived.\n- Swahili is a Bantu language with many Arabic, Persian and later Portuguese and English words: a coast where peoples met, married and traded.\n- Builders made houses and mosques of coral stone. Ibn Battuta visited Kilwa in 1331 and called it one of the most beautiful cities in the world.\n- Inland, **Great Zimbabwe** (around 1100–1450) built huge dry-stone walls without mortar and sent gold to the coast.\n- The Chinese admiral Zheng He's fleet reached Malindi, and a giraffe sent from there arrived in China in 1414, where it was taken for a qilin, a creature of good omen.\n- The Portuguese arrived after 1498 and sacked Kilwa in 1505.\n\nFor worldbuilding: a people whose year is set by the wind, a language made at a meeting place, a creature mistaken for a sacred beast.",
+"pictures": [
+"Swahili coast",
+"Kilwa Kisiwani",
+"Great Zimbabwe",
+"Dhow"
+],
+"order": 10,
+"seed": true
+},
+{
+"id": "history-the-mughals",
+"section": "history",
+"title": "The Mughals",
+"body": "The Mughal Empire ruled most of the Indian subcontinent from 1526 until it faded under British power in the 1800s.\n\n- **Babur**, descended from both Timur and Genghis Khan, won it at the battle of Panipat in 1526 and wrote a frank memoir, the *Baburnama*, full of gardens, fruit and regret.\n- **Akbar** (ruled 1556–1605) ruled a Hindu majority as a Muslim emperor and held debates among Muslims, Hindus, Jains, Zoroastrians and Christians. His policy was *sulh-i kul*, \"peace with all\".\n- **Shah Jahan** built the Taj Mahal as a tomb for his wife Mumtaz Mahal, who died giving birth to their fourteenth child in 1631.\n- **Aurangzeb** expanded the empire to its widest and spent decades at war in the Deccan; after him it broke apart.\n- At its height Mughal India produced around a quarter of the world's goods, especially cotton cloth, which is how textiles connect it to [[Weaving traditions and spider teachers]].\n- The British East India Company, a private company with its own army, took control piece by piece, and the last emperor was exiled after the 1857 uprising.\n\nFor worldbuilding: a ruler who governs by holding many faiths in one room, grief that becomes architecture, a trading company that quietly becomes a state.",
+"pictures": [
+"Akbar",
+"Taj Mahal",
+"Fatehpur Sikri",
+"Baburnama"
+],
+"order": 11,
+"seed": true
+},
+{
+"id": "history-the-americas-before-contact",
+"section": "history",
+"title": "The Americas before contact",
+"body": "When Europeans arrived, the Americas held tens of millions of people, great cities and states with their own writing, roads and law.\n\n- **Tenochtitlan**, the Mexica (Aztec) capital, stood on an island in Lake Texcoco with perhaps 200,000 people, causeways, aqueducts and floating farm plots called *chinampas*.\n- The **Inca** state, Tawantinsuyu, ran the length of the Andes on roughly 40,000 km of roads, with relay runners, storehouses and records kept on knotted cords (see [[Khipu: knots that keep records]]).\n- The **Maya** wrote in a full script, used a symbol for zero and tracked Venus and eclipses with great accuracy.\n- **Cahokia**, near today's St. Louis, was a city of mounds that peaked around 1050–1200; its largest earthwork, Monks Mound, covers about 6 hectares at its base.\n- The **Haudenosaunee** (Iroquois) Confederacy united five, later six, nations under the Great Law of Peace, with clan mothers who chose and could remove chiefs.\n- In the Amazon, people built raised fields, earthworks and dark, fertile soil (*terra preta*) that still grows crops today.\n\nAfter 1492, smallpox and other diseases killed most of the population, often before Europeans were even seen, which is why the land later looked \"empty\" to settlers.",
+"pictures": [
+"Tenochtitlan",
+"Machu Picchu",
+"Cahokia",
+"Haudenosaunee"
+],
+"order": 12,
+"seed": true
+},
+{
+"id": "history-power--routes-and-borders--thinking-about-geopolitics",
+"section": "history",
+"title": "Power, routes and borders: thinking about geopolitics",
+"body": "Geopolitics asks how land, water, resources and distance shape what states can do.\n\n- **Chokepoints**: narrow passages that much of the world's trade must pass through, like the Strait of Malacca, the Strait of Hormuz and Bab-el-Mandeb. Whoever can close one has leverage over everyone downstream.\n- **Routes outlast empires**: the Silk Roads, the trans-Saharan caravans and the monsoon sea lanes were used by one power after another.\n- **Drawn borders**: at the Berlin Conference of 1884–85, European powers divided Africa among themselves with almost no Africans present. Many of today's borders cut through peoples and join rivals.\n- **Rivers and water**: dams upstream (on the Nile, the Mekong, the Indus) give one country power over another's harvest.\n- **Resources and curses**: oil, gold or rare minerals can make a state rich while leaving its people poor and its rulers needing no consent.\n\nFor worldbuilding: ask where the Eighth Sphere's chokepoints are, who drew its borders and for whom, and which route has outlived every ruler who claimed it.",
+"pictures": [
+"Strait of Malacca",
+"Silk Road",
+"Berlin Conference",
+"Strait of Hormuz"
+],
+"order": 13,
+"seed": true
+},
+{
+"id": "textiles-kente-and-adinkra",
+"section": "textiles",
+"title": "Kente and Adinkra",
+"body": "Kente is the strip-woven cloth of the Asante and Ewe peoples of Ghana and Togo.\n\n- Weavers, traditionally men, work on narrow horizontal looms and make strips about four inches wide, then sew many strips edge to edge into one cloth.\n- Every pattern has a name, and many carry a proverb or record an event. Colours carry meaning too: gold for wealth and status, green for growth, black for maturity and the ancestors, red for blood and struggle, blue for peace.\n- Asante tradition tells that two hunters learned to weave by watching a spider spin its web, the spider **Ananse**, who also appears in [[Tricksters]].\n- **Adinkra** cloth is stamped with symbols carved from calabash and dipped in a dye made from tree bark. Each symbol is a proverb: *Sankofa*, a bird looking back, means \"go back and fetch it\", return to the past to move forward; *Gye Nyame*, \"except God\", stands for supreme power. It was first worn for mourning.\n\nFor the Weavers: a cloth that is also a library of sayings, colours that state who you are, a people who say a spider taught them.",
+"pictures": [
+"Kente cloth",
+"Adinkra symbols",
+"Asante people",
+"Strip weaving"
+],
+"order": 14,
+"seed": true
+},
+{
+"id": "textiles-indigo",
+"section": "textiles",
+"title": "Indigo",
+"body": "Indigo is the oldest and most widespread blue dye in the world, from India, West Africa and Japan to the Americas.\n\n- It doesn't dissolve in water, so dyers ferment it in a vat until it changes form. Cloth comes out of the vat **yellow-green and turns blue in the air** as the dye takes back oxygen: the colour appears before your eyes.\n- Each dip adds depth, so the darkest blues take many dips and many days.\n- In **Yorubaland** (Nigeria), women dyers make *adire*, resist-dyed cloth with patterns made by tying, stitching or painting starch before dyeing. The dye pits of **Kano**, Kofar Mata, have been in use since the 1400s.\n- Tuareg men of the Sahara wear indigo veils pounded with dye so deep it rubs onto the skin, giving them the name \"the blue people\".\n- In Japan, *aizome* indigo and *shibori* tie-dye coloured working clothes; indigo was thought to repel insects and snakes.\n- Indigo has a cruel history too: it was grown by enslaved people in South Carolina, and Bengal farmers rose against British planters in the Indigo Revolt of 1859.\n\nFor the Weavers: a colour born from rot and breath, a craft held by women's hands, a dye that stains the wearer's skin.",
+"pictures": [
+"Indigo dye",
+"Adire",
+"Kano dye pits",
+"Shibori"
+],
+"order": 15,
+"seed": true
+},
+{
+"id": "textiles-khipu--knots-that-keep-records",
+"section": "textiles",
+"title": "Khipu: knots that keep records",
+"body": "The Inca and earlier Andean peoples kept records on **khipu**, bundles of knotted cords of cotton or llama and alpaca fibre.\n\n- A khipu has one main cord with many pendant cords hanging from it, sometimes hundreds, and smaller cords hanging from those.\n- Knots stand for numbers in tens: the type of knot and its position along the cord show units, tens, hundreds. Colour, twist direction and how a cord is attached also carry meaning.\n- Trained keepers, the *khipukamayuq*, read them aloud, and they tracked censuses, tribute, storehouses and calendars across the empire.\n- Some scholars believe khipu also recorded stories, names and histories. That part hasn't been fully read yet, so khipu are one of the world's last undeciphered writing systems.\n- Spanish clergy burned many as idolatrous; about a thousand survive.\n\nFor the Weavers: a written language you hold in your hands and read by touch, knots that count the debts of a whole people, a record that only trained fingers can read.",
+"pictures": [
+"Quipu",
+"Inca Empire",
+"Inca road system"
+],
+"order": 16,
+"seed": true
+},
+{
+"id": "textiles-weaving-traditions-and-spider-teachers",
+"section": "textiles",
+"title": "Weaving traditions and spider teachers",
+"body": "Weaving is one of humanity's oldest technologies, and several peoples say they learned it from a spider.\n\n- **Diné (Navajo)** tradition holds that Spider Woman taught the people to weave, and Spider Man built the first loom. Weavers have sometimes left a small line running out through the border of a rug so the weaver's spirit isn't trapped in the work.\n- **Andean** weaving goes back thousands of years; the Paracas textiles of Peru (around 800 BCE–100 CE) are still brilliant after two millennia in the desert.\n- **Ikat**, from Indonesia (Sumba, Flores) to Central Asia and Guatemala, dyes the threads in patterns *before* weaving, so the design appears blurred, as if seen through heat.\n- **Maya** women weave the *huipil*, a blouse whose patterns tell which village and family a woman belongs to.\n- In the Greek story, **Arachne** out-wove the goddess Athena and was turned into a spider.\n- Before looms there was spinning: the drop spindle twists fibre into thread, and in many places women spun constantly while walking, talking and minding children.\n\nFor the Weavers: a craft taught by spiders, a design that blurs on purpose, a garment that says where you come from.",
+"pictures": [
+"Navajo weaving",
+"Ikat",
+"Huipil",
+"Spinning (textiles)"
+],
+"order": 17,
+"seed": true
+},
+{
+"id": "myth-monsters-around-the-world",
+"section": "myth",
+"title": "Monsters around the world",
+"body": "Monsters gather a culture's fears into one body. A few of many:\n\n- **Jorōgumo** (Japan): a spider that takes the shape of a beautiful woman and lures travellers to her web. **Tsuchigumo**, \"earth spider\", was a name for huge spider monsters and also for peoples who refused the emperor's rule.\n- **Asanbosam** (Akan, Ghana): a forest creature that hangs from trees by iron hooks for feet and snatches passers-by.\n- **Adze** (Ewe, Ghana and Togo): a vampire spirit that travels as a firefly and drinks blood.\n- **Rakshasa** (South Asia): shape-shifting flesh-eating demons of the epics, some of them noble.\n- **Aswang** (Philippines): a shape-shifter who looks human by day; tales of it differ from island to island.\n- **La Llorona** (Mexico): the weeping woman who searches the rivers for the children she lost.\n- **Bunyip** (Aboriginal Australia): a creature of billabongs and swamps, with many shapes in many nations' stories.\n- **Taniwha** (Māori): powerful beings of rivers and the sea that can guard a people or devour them.\n- **Wendigo** (Algonquian peoples, including Cree and Ojibwe): a being of winter, starvation and greed whose hunger grows with every meal. It is part of living spiritual traditions, so tread carefully when borrowing it.\n\nFor the Weavers: notice how many monsters are hunger, beauty used as a lure, or a creature that is human by day.",
+"pictures": [
+"Jorōgumo",
+"Rakshasa",
+"La Llorona",
+"Taniwha"
+],
+"order": 18,
+"seed": true
+},
+{
+"id": "myth-tricksters",
+"section": "myth",
+"title": "Tricksters",
+"body": "Tricksters break rules, cross boundaries and carry messages between worlds. They are rarely simply good or evil.\n\n- **Anansi** (Akan, Ghana): the spider who bought all the world's stories from the sky god Nyame by capturing a python, a leopard, hornets and a fairy. Stories are still called *Anansesem*, \"spider stories\". Anansi travelled with enslaved Africans to the Caribbean and the Americas.\n- **Èṣù / Eshu** (Yoruba): the messenger at the crossroads who carries offerings to the other deities. Missionaries wrongly equated him with the devil; he is the keeper of choices and consequences.\n- **Br'er Rabbit** (African American): the small, quick hare who outwits stronger animals, descended from hare tales in West and Central Africa.\n- **Coyote** and **Raven** (many Native nations of North America): creators, fools and thieves who bring light, fire or death into the world.\n- **Sun Wukong** (China): the Monkey King of *Journey to the West*, who storms heaven.\n- **Loki** (Norse): the gods' kin and their undoing.\n\nFor the Weavers: a spider who owns all stories, a crossroads where every choice is witnessed, the weaker one who wins by wit.",
+"pictures": [
+"Anansi",
+"Eshu",
+"Sun Wukong",
+"Coyote (mythology)"
+],
+"order": 19,
+"seed": true
+},
+{
+"id": "myth-how-myths-work",
+"section": "myth",
+"title": "How myths work",
+"body": "Myths and folktales share patterns across the world, which makes them useful scaffolding for a new world.\n\n- **Origin and flood stories** appear on every continent: a world made from a body, an egg, a word or the sea; a flood sent to remake people.\n- Folklorists sorted tales into types (the Aarne–Thompson–Uther index), such as \"the animal bridegroom\" or \"the girl who went to the house of the witch\".\n- Vladimir Propp found that Russian wonder tales move through the same 31 steps in the same order: a lack, a departure, a test, a helper, a magic gift, a return.\n- **Thresholds** (doorways, crossroads, riverbanks, dusk) are where the strange happens, because they belong to neither side.\n- Monsters often guard what a society fears losing or fears in itself: women's power, hunger, the forest, the dead, the stranger.\n- Many stories are told to teach a taboo, and they work because the punishment is vivid.\n\nFor your writing: ask what lack starts a story in the Eighth Sphere, which thresholds are dangerous, and what a Weaver mother tells her hatchlings to keep them away from the edge.",
+"pictures": [
+"Folklore",
+"Flood myth",
+"Vladimir Propp",
+"Crossroads (mythology)"
+],
+"order": 20,
+"seed": true
+},
+{
+"id": "food-eating-together",
+"section": "food",
+"title": "Eating together",
+"body": "Sharing food is one of the oldest ways people make and mark a bond.\n\n- In **Ethiopia and Eritrea**, a meal is shared from one wide platter of *injera*. Feeding someone a bite with your hand, *gursha*, shows love and respect; the bigger the bite, the deeper the feeling.\n- In **Senegal**, *thieboudienne* is eaten from one large bowl, each person eating from the part in front of them; the host pushes the best pieces toward guests.\n- Across much of the Middle East and Central Asia, once you have shared **bread and salt** with someone, you owe them protection. In Pashtunwali, the Pashtun code, hospitality (*melmastia*) is owed even to an enemy.\n- In many cultures elders eat first or are served first, and children learn rank at the table.\n- Refusing food can be an insult, and accepting it can be a promise.\n- Fasting together builds a bond too: Muslims break the Ramadan fast at sunset with *iftar*, often with dates and water first.\n\nFor the Weavers: who feeds whom, by hand or not, who eats first, and what is owed once two people have shared a meal.",
+"pictures": [
+"Injera",
+"Thieboudienne",
+"Iftar",
+"Bread and salt"
+],
+"order": 21,
+"seed": true
+},
+{
+"id": "food-hunger--what-it-does-to-a-body-and-mind",
+"section": "food",
+"title": "Hunger: what it does to a body and mind",
+"body": "Hunger reshapes thought long before it reshapes the body.\n\n- Within hours, falling blood sugar brings irritability, poor focus and a short temper. The stomach releases **ghrelin**, a hormone that sharpens the urge to eat.\n- After about a day the body uses up its stored sugar (glycogen) and turns to fat, making ketones; later it starts breaking down muscle.\n- In the **Minnesota Starvation Experiment** (1944–45), 36 volunteer men lived on about half their usual food for six months. They grew obsessed with food: they read cookbooks, collected recipes, stretched meals out for hours and dreamed of eating. They became depressed, irritable and withdrawn, lost interest in sex and friends, and some kept overeating long after the study ended.\n- People who have lived through famine often keep habits for life: hoarding, eating every crumb, fear when the cupboard is low.\n- Famines are usually caused by politics as much as weather. The Irish Great Hunger (1845–52) and the Bengal famine of 1943 happened while food was still leaving the country.\n\nFor the Weavers: hunger as a slow narrowing of the world, thought circling one need, the lasting marks of lack long after the feast.",
+"pictures": [
+"Minnesota Starvation Experiment",
+"Great Famine (Ireland)",
+"Ghrelin"
+],
+"order": 22,
+"seed": true
+},
+{
+"id": "food-foods-that-crossed-oceans",
+"section": "food",
+"title": "Foods that crossed oceans",
+"body": "Many foods we think of as belonging to one place travelled there, carried by trade, empire and enslaved people.\n\n- After 1492, **chilies** went from the Americas to India, Thailand, Korea, China and Africa, and within a century became central to those cuisines.\n- **Maize, cassava and peanuts** from the Americas became staples across Africa.\n- Enslaved West Africans brought rice-growing knowledge to the Carolinas, and their skill built the wealth of the plantations that enslaved them.\n- **Okra, black-eyed peas, sesame and watermelon** came from Africa to the Americas. The word *gumbo* comes from a Bantu word for okra.\n- **Sugar** moved from New Guinea to India, Persia, the Mediterranean and finally the Caribbean, where it was grown on plantations built on slavery.\n- **Coffee** came from Ethiopia, through Yemen, to the rest of the world.\n\nFor worldbuilding: every food carries a route, and often a wound. What did the Eighth Sphere's peoples carry with them when they crossed?",
+"pictures": [
+"Columbian exchange",
+"Gumbo",
+"Carolina Gold rice",
+"Coffee"
+],
+"order": 23,
+"seed": true
+},
+{
+"id": "music-rhythm-and-the-body",
+"section": "music",
+"title": "Rhythm and the body",
+"body": "Rhythm is felt in the body before it is understood.\n\n- People's movements naturally lock onto a beat, called **entrainment**. Footsteps, breathing and even heartbeats can drift toward a rhythm.\n- West African drumming layers several rhythms at once (**polyrhythm**), for example three beats against two, held together by a repeating bell pattern that everyone listens to.\n- **Call and response**, one voice and many answering, runs from West African song through spirituals, gospel, blues and hip-hop.\n- Yoruba **talking drums** (*dùndún*) squeeze to change pitch, copying the rise and fall of a tonal language so the drum can speak names and proverbs.\n- Work songs set the pace of shared labour: rowing, hauling, pounding grain, cutting cane.\n- A groove that makes you want to move tends to have some syncopation, beats that land just off where you expect them.\n\nFor the Weavers: a rhythm felt through the legs and the web, a call that expects an answer, a drum that can say a name.",
+"pictures": [
+"Talking drum",
+"Polyrhythm",
+"Call and response (music)",
+"Djembe"
+],
+"order": 24,
+"seed": true
+},
+{
+"id": "music-scales-and-sounds-from-everywhere",
+"section": "music",
+"title": "Scales and sounds from everywhere",
+"body": "Music around the world divides pitch, time and voice in different ways.\n\n- **Indian raga**: each raga is a set of notes plus rules for movement and mood; many are linked to a time of day or season.\n- **Arabic and Turkish maqam** use intervals between the Western notes, sometimes called quarter tones, which give a sliding, yearning colour.\n- **Indonesian gamelan** is an ensemble of bronze gongs and metallophones tuned in two scale systems, *slendro* and *pelog*; parts interlock like a woven pattern.\n- **Pentatonic** five-note scales appear from China to West Africa to Scotland.\n- The **kora**, a 21-string harp-lute of the Mande griots, accompanies the singing of history (see [[Empires of the Sahel: Ghana, Mali, Songhai]]).\n- **Blue notes** in the blues, bent pitches between major and minor, carry West African vocal traditions into American music.\n- **Throat singing**: Tuvan *khoomei* sings two or more pitches at once; Inuit *katajjaq* is a breathing game between two women, face to face, until one laughs or runs out of breath.\n\nFor worldbuilding: what scale does the Eighth Sphere sing in, and what instrument would a body with eight legs play?",
+"pictures": [
+"Raga",
+"Gamelan",
+"Kora (instrument)",
+"Tuvan throat singing"
+],
+"order": 25,
+"seed": true
+},
+{
+"id": "music-what-music-does-to-feeling",
+"section": "music",
+"title": "What music does to feeling",
+"body": "Music moves feeling through the body in ways that are partly shared by all people and partly learned.\n\n- **Chills** (frisson) when music swells come with a release of dopamine, the same reward chemical involved in food and love. Researchers found it rising even in the moment *before* a favourite passage.\n- Across many societies, people can tell a **lullaby**, a dance song and a healing song apart even in an unfamiliar language: lullabies are slow, soft and smooth everywhere.\n- Whether a minor key sounds sad is partly learned; not every culture hears it that way.\n- **Laments** exist all over the world: Irish keening (*caoineadh*), Yoruba praise and mourning poetry, the dirges of Greek village women. Grief is often given to women to voice for the whole community.\n- Singing together synchronises breathing and heart rate, and makes people feel closer and trust each other more.\n\nFor your writing: what song a Weaver mother sings, what sound means grief in the Eighth Sphere, and who is allowed to wail.",
+"pictures": [
+"Lullaby",
+"Keening",
+"Frisson"
+],
+"order": 26,
+"seed": true
+},
+{
+"id": "magic-what-folk-magic-is",
+"section": "magic",
+"title": "What folk magic is",
+"body": "Folk magic is the practical, everyday magic of ordinary people: for protection, love, luck, healing, justice and harm.\n\n- The anthropologist James Frazer sorted it into two ideas, now dated but still useful: **like affects like** (a doll for a person) and **what touched stays connected** (hair, nails, clothing, footprints).\n- Common materials worldwide: salt, iron, water, fire, blood, hair, herbs, thread and knots, names and words.\n- **Knots bind.** Spells across Europe, the Middle East and Africa tie up a person, an illness or a wind. Sámi and Finnish sorcerers were said to sell sailors winds tied in knotted cords: untie one for a breeze, three for a storm.\n- **Names hold power**: in many traditions a true name is hidden, and knowing it gives power over its owner.\n- Magic is often worked at **thresholds and crossroads**, and at dawn, dusk or midnight.\n- Much folk magic is defensive, meant to return harm to its sender.\n\nFor the Weavers: knots that bind, a true name kept secret, threads that stay connected to whoever touched them.",
+"pictures": [
+"Folk magic",
+"Sympathetic magic",
+"Knot magic",
+"Charm (amulet)"
+],
+"order": 27,
+"seed": true
+},
+{
+"id": "magic-protection-around-the-world",
+"section": "magic",
+"title": "Protection around the world",
+"body": "Almost every culture has ways to turn away harm, especially the envious look.\n\n- **The evil eye**: the belief that envy, even unspoken, can harm. Defences include the blue glass *nazar* (Turkey, Greece), the **hamsa** hand (North Africa and the Middle East, among Muslims and Jews), a red string on the wrist, and *mal de ojo* cures in Latin America, such as passing an egg over the body.\n- **Bottle trees**: in the African American South, blue bottles on tree branches catch wandering spirits. The practice has roots in Kongo traditions.\n- **Haint blue**: porch ceilings painted pale blue in the Gullah Geechee Lowcountry to keep spirits (*haints*) from crossing.\n- **Iron**: horseshoes over doors, iron nails or knives against fairies and spirits in Europe, the Middle East and beyond.\n- **Fu talismans** (China): paper charms written in red ink to protect a house or person.\n- **Sak yant** (Thailand, Cambodia): sacred tattoos blessed by monks to protect the wearer.\n\nFor the Weavers: what colour turns away harm in the Eighth Sphere, and what do they hang at the edge of a web?",
+"pictures": [
+"Nazar (amulet)",
+"Hamsa",
+"Bottle tree",
+"Sak Yant"
+],
+"order": 28,
+"seed": true
+},
+{
+"id": "magic-keepers-of-ritual",
+"section": "magic",
+"title": "Keepers of ritual",
+"body": "Most communities have people who stand between this world and the other.\n\n- **Shaman**: the word comes from the Evenki people of Siberia, for a healer who travels in trance to the spirit world. It is now used loosely for many different roles.\n- **Sangoma** (Southern Africa): healers called by the ancestors, often through illness, who train for years and diagnose by divination.\n- **Babalawo** (Yoruba): priests of Ifá who read the patterns of palm nuts or a divining chain to find a person's path (see the Metaphysical side).\n- **Curandera / curandero** (Latin America): folk healers who use herbs, prayers and the *limpia*, a spiritual cleansing.\n- **Mudang** (Korea): mostly women shamans who perform the *gut*, a ritual of drumming, dancing and speaking for the dead.\n- **Miko** (Japan): women attendants of Shinto shrines, once spirit mediums.\n- **Rootworkers and conjure doctors** (African American South): see [[Rootwork and conjure]].\n\nThese are living traditions. Write their people as full humans with training, doubt, rivalry and humour, not as mystical props.",
+"pictures": [
+"Sangoma",
+"Mudang",
+"Curandero",
+"Shamanism"
+],
+"order": 29,
+"seed": true
+}
+]
+}

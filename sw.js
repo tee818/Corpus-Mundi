@@ -1,0 +1,16 @@
+// Keeps Corpus Mundi opening with no internet: the page, its entries and icon are
+// saved on the device, and fonts, pictures and the listening library are kept once seen.
+// Calls to AI services and Firebase always go live.
+const CACHE='enc-v5',MEDIA='enc-media-v1';
+const SHELL=['./','index.html','entries.json','manifest.json','icon.svg'];
+const KEEP=['cdn.jsdelivr.net','www.gstatic.com','fonts.googleapis.com','fonts.gstatic.com','upload.wikimedia.org'];
+const FRESH=['en.wikipedia.org','commons.wikimedia.org'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==MEDIA&&k.startsWith('enc-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+function put(name,req,res){if(res&&(res.ok||res.type==='opaque')){const c=res.clone();caches.open(name).then(x=>x.put(req,c));}return res;}
+self.addEventListener('fetch',e=>{
+  const req=e.request;if(req.method!=='GET')return;const u=new URL(req.url);
+  if(u.origin===location.origin){e.respondWith(fetch(req).then(r=>put(CACHE,req,r)).catch(()=>caches.match(req,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))));return;}
+  if(KEEP.includes(u.hostname)){e.respondWith(caches.match(req).then(hit=>hit||fetch(req).then(r=>put(MEDIA,req,r))));return;}
+  if(FRESH.includes(u.hostname)&&!u.searchParams.has('gsrsearch')){e.respondWith(fetch(req).then(r=>put(MEDIA,req,r)).catch(()=>caches.match(req)));}
+});

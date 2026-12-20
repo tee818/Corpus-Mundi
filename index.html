@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Corpus Mundi</title>
+<meta name="theme-color" content="#0e0b12">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0b12;--ink:#16111d;--panel:#1b1523;--panel2:#241c2f;--line:#3d3048;--gold:#d8b25e;--gold2:#f0d79a;--goldd:#8a6d32;--text:#efe6d2;--muted:#b9ac93;--violet:#a58ce0;--danger:#e08a7f;--r:6px;
+--serif:"EB Garamond","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--caps:"Cinzel","Trajan Pro","Iowan Old Style",Georgia,serif}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--text);font:18px/1.62 var(--serif);min-height:100vh;
+background:radial-gradient(ellipse 90% 60% at 50% -10%,rgba(216,178,94,.10),transparent 60%),radial-gradient(ellipse 70% 50% at 100% 100%,rgba(120,80,170,.10),transparent 60%),var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;z-index:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--gold2);text-decoration-color:var(--goldd);text-underline-offset:3px}
+::selection{background:rgba(216,178,94,.35)}
+header{position:sticky;top:0;z-index:5;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 8px;background:linear-gradient(var(--bg) 78%,rgba(14,11,18,.85) 92%,transparent);backdrop-filter:blur(6px)}
+.top{display:flex;align-items:center;gap:12px;max-width:900px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;white-space:nowrap;font-family:var(--caps);font-size:21px;letter-spacing:.14em;color:var(--gold2);text-shadow:0 0 18px rgba(216,178,94,.25)}
+.brand b{font-weight:700;color:var(--gold)}
+.brand svg{width:30px;height:30px;flex:none}
+.search{flex:1;display:flex;gap:4px;align-items:center;background:rgba(27,21,35,.9);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 16px;min-width:0;transition:border-color .2s}
+.search:focus-within{border-color:var(--goldd)}
+.search input{flex:1;background:none;border:0;outline:0;min-width:0;font-style:italic}
+.icon{background:none;border:0;cursor:pointer;font-size:17px;padding:6px 8px;border-radius:999px;color:var(--gold)}
+.icon:hover{background:var(--panel2)}
+.icon.on{background:var(--danger);color:#1a0d0b}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none;max-width:900px;margin:0 auto}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 10px;cursor:pointer;font-family:var(--caps);font-size:12.5px;letter-spacing:.08em;color:var(--muted);transition:all .2s}
+.tab svg{width:18px;height:18px}
+.tab:hover{color:var(--gold2);border-color:var(--goldd)}
+.tab.on{background:linear-gradient(180deg,#e3c174,#b88f3f);color:#1c1406;border-color:var(--gold)}
+.tab.on svg *{stroke:#1c1406}
+main{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:8px 18px 140px}
+.status{font-size:14px;color:var(--muted);margin:4px 0 14px;font-style:italic}
+.status .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7fcf8a;margin-right:7px;vertical-align:middle;box-shadow:0 0 8px #7fcf8a}
+.status .dot.off{background:#e0a86a;box-shadow:0 0 8px #e0a86a}
+/* title page */
+.titlepage{text-align:center;padding:26px 8px 10px}
+.titlepage .seal{width:96px;height:96px;margin:0 auto 6px;display:block;filter:drop-shadow(0 0 18px rgba(216,178,94,.25))}
+.titlepage h1{font-family:var(--caps);font-weight:500;letter-spacing:.22em;font-size:clamp(30px,7vw,46px);margin:4px 0 2px;color:var(--gold2)}
+.titlepage p{color:var(--muted);font-style:italic;max-width:520px;margin:6px auto 0}
+.rule{display:flex;align-items:center;gap:12px;color:var(--goldd);margin:18px auto;max-width:420px}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--goldd),transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:14px 0}
+.card{position:relative;background:linear-gradient(180deg,rgba(36,28,47,.85),rgba(22,17,29,.95));border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin:12px 0;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;box-shadow:inset 0 0 0 1px rgba(216,178,94,.04)}
+.grid .card{margin:0}
+.card::before,.card::after{content:"";position:absolute;width:14px;height:14px;border-color:var(--goldd);border-style:solid;opacity:.7}
+.card::before{top:6px;left:6px;border-width:1px 0 0 1px}
+.card::after{bottom:6px;right:6px;border-width:0 1px 1px 0}
+.card:hover{transform:translateY(-2px);border-color:var(--goldd);box-shadow:0 10px 30px -14px rgba(216,178,94,.35)}
+.card h3{margin:0 0 4px;font-weight:500;font-size:20px;color:var(--gold2)}
+.card p{margin:0;color:var(--muted);font-size:15.5px}
+.sidecard{text-align:center;padding:22px 18px 18px}
+.sidecard .emb{width:64px;height:64px;margin:0 auto 8px;display:block}
+.sidecard h3{font-family:var(--caps);letter-spacing:.12em;font-size:17px}
+.sidecard .count{display:block;margin-top:8px;font-family:var(--caps);font-size:11px;letter-spacing:.16em;color:var(--goldd)}
+.badge{font-family:var(--caps);font-size:10px;letter-spacing:.1em;border:1px solid var(--violet);color:var(--violet);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle}
+article h1{font-family:var(--caps);font-weight:500;letter-spacing:.08em;font-size:clamp(25px,5.5vw,34px);line-height:1.2;margin:10px 0 8px;color:var(--gold2)}
+.secthead{text-align:center;padding:10px 0 4px}
+.secthead .emb{width:76px;height:76px;display:block;margin:0 auto}
+article h2{font-family:var(--caps);font-weight:500;letter-spacing:.06em;font-size:21px;margin:30px 0 8px;color:var(--gold);padding-bottom:6px;border-bottom:1px solid rgba(138,109,50,.5)}
+article h3{font-weight:500;font-style:italic;font-size:20px;margin:22px 0 6px;color:var(--gold2)}
+article p{margin:10px 0}
+article ul,article ol{padding-left:1.3em}
+article li{margin:4px 0}
+article li::marker{color:var(--gold)}
+article b{color:#fff3d6;font-weight:500}
+.illum>p:first-of-type::first-letter{float:left;font-family:var(--caps);font-size:3.4em;line-height:.9;padding:6px 10px 2px 0;color:var(--gold);text-shadow:0 0 14px rgba(216,178,94,.35)}
+.tablewrap{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:var(--r);background:rgba(22,17,29,.6)}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{padding:9px 12px;border-bottom:1px solid rgba(61,48,72,.8);text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{background:rgba(216,178,94,.10);font-family:var(--caps);font-weight:500;font-size:12px;letter-spacing:.1em;color:var(--gold)}
+.notes{margin-top:34px;padding-top:6px}
+.notes h2{font-family:var(--caps);font-weight:500;letter-spacing:.1em;color:var(--gold);font-size:19px;margin:0 0 6px}
+.note{background:rgba(36,28,47,.7);border-left:2px solid var(--gold);border-radius:0 var(--r) var(--r) 0;padding:10px 14px;margin:10px 0;white-space:pre-wrap;font-style:italic}
+.note small{display:block;color:var(--muted);font-size:13px;margin-top:4px;font-style:normal}
+.note .del{float:right;background:none;border:0;color:var(--muted);cursor:pointer}
+textarea,input.f,select.f{width:100%;background:rgba(14,11,18,.7);border:1px solid var(--line);border-radius:var(--r);padding:11px 13px;outline:0;transition:border-color .2s}
+textarea:focus,input.f:focus,select.f:focus{border-color:var(--goldd)}
+textarea{min-height:100px;resize:vertical}
+.row{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.btn{background:linear-gradient(180deg,#e3c174,#b88f3f);color:#1c1406;border:0;border-radius:999px;padding:9px 20px;cursor:pointer;font-family:var(--caps);font-size:13px;letter-spacing:.08em;box-shadow:0 4px 18px -8px rgba(216,178,94,.6)}
+.btn:disabled{opacity:.6}
+.btn.ghost{background:none;color:var(--gold2);border:1px solid var(--goldd);box-shadow:none}
+.btn.danger{background:none;color:var(--danger);border:1px solid var(--danger);box-shadow:none}
+.mic{width:46px;height:46px;border-radius:50%;border:1px solid var(--goldd);background:var(--panel);cursor:pointer;font-size:18px}
+.mic.rec{background:var(--danger);border-color:var(--danger);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(224,138,127,.22)}}
+.chat .msg{border-radius:var(--r);padding:12px 16px;margin:12px 0}
+.chat .me{background:rgba(165,140,224,.12);border:1px solid rgba(165,140,224,.3);margin-left:14%;white-space:pre-wrap}
+.chat .it{background:rgba(27,21,35,.9);border:1px solid var(--line);margin-right:6%}
+.chat .src{font-size:13px;color:var(--muted);margin-top:8px;font-style:italic}
+.label{font-family:var(--caps);font-size:11.5px;letter-spacing:.12em;color:var(--goldd);margin:16px 0 6px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:#2a2036;border:1px solid var(--goldd);color:var(--gold2);padding:10px 18px;border-radius:999px;font-size:15px;z-index:20;max-width:90vw;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.box{background:rgba(27,21,35,.85);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:14px 0}
+.box h3{margin:0 0 6px;font-family:var(--caps);font-weight:500;letter-spacing:.08em;font-size:15px;color:var(--gold)}
+small.m{color:var(--muted);font-size:14px;display:block;margin-top:6px;line-height:1.5}
+.back{background:none;border:0;color:var(--gold);cursor:pointer;padding:0;margin:6px 0;font-family:var(--caps);font-size:12px;letter-spacing:.12em}
+mark{background:rgba(216,178,94,.3);color:inherit;border-radius:2px}
+.intro{color:var(--muted);font-style:italic;text-align:center;max-width:620px;margin:0 auto}
+h2.shelf{font-family:var(--caps);font-weight:500;letter-spacing:.12em;color:var(--gold);font-size:17px;text-align:center;margin:30px 0 4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.chip{background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--muted);font-size:15px}
+.chip.on{border-color:var(--gold);color:var(--gold2);background:rgba(216,178,94,.12)}
+.srcline{font-style:italic;color:var(--violet);margin:0 0 6px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:12px 0 18px}
+.gallery:has(figure:only-child){grid-template-columns:1fr}
+figure.pic{margin:0;background:rgba(14,11,18,.6);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;position:relative}
+figure.pic img{display:block;width:100%;height:200px;object-fit:cover;filter:saturate(.95) contrast(1.02)}
+.gallery:has(figure:only-child) figure.pic img{height:auto;max-height:420px}
+figure.pic figcaption{padding:8px 34px 8px 10px;font-size:14px;color:var(--gold2);line-height:1.35}
+figure.pic .cr{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+figure.pic .cr a{color:var(--muted)}
+.picx{position:absolute;right:6px;bottom:6px;background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px}
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:10px 0}
+.pick{position:relative;padding:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;cursor:pointer;background:none;aspect-ratio:1}
+.pick img{width:100%;height:100%;object-fit:cover;display:block}
+.pick span{position:absolute;right:4px;bottom:4px;background:var(--gold);color:#1c1406;border-radius:50%;width:22px;height:22px;font-size:15px;line-height:22px}
+.msgact{margin-top:6px;text-align:right}.msgact .del{float:none;font-size:13px;color:var(--muted);background:none;border:0;cursor:pointer}
+.readbtn.on{background:rgba(216,178,94,.18)}
+.note .del{margin-left:6px}
+/* ── each side wears its own world ── */
+body[data-side] .tones{display:none}
+body[data-side=human]{--gold:#e0a36a;--gold2:#f6d3ad;--goldd:#9a6337;--bg:#130c0a;--line:#4a3226;--panel:#1f1410;--panel2:#2b1c15;--violet:#e8a0a0;
+background:radial-gradient(ellipse 60% 40% at 15% 0%,rgba(255,176,92,.20),transparent 70%),radial-gradient(ellipse 50% 35% at 90% 10%,rgba(255,150,80,.12),transparent 70%),radial-gradient(ellipse 80% 60% at 50% 110%,rgba(120,50,30,.35),transparent 70%),#130c0a;background-attachment:fixed}
+body[data-side=human] header::after{content:"";display:block;height:4px;max-width:900px;margin:8px auto 0;border-radius:4px;background:linear-gradient(90deg,#f6d9c0,#eac09a,#d49a6a,#b5774b,#8d5633,#6a3d22,#4a2915,#2f1a0d)}
+body[data-side=nature]{--gold:#b9d27a;--gold2:#e2efbe;--goldd:#5f7a3a;--bg:#0a120d;--line:#2c4430;--panel:#112016;--panel2:#183021;--violet:#8fd0c8;
+background:radial-gradient(ellipse 70% 45% at 50% -5%,rgba(150,210,190,.16),transparent 70%),radial-gradient(ellipse 60% 50% at 0% 100%,rgba(60,110,50,.30),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%237fae6a' stroke-opacity='.10' stroke-width='1.2'%3E%3Cpath d='M20 100c10-30 30-40 50-45-20 12-30 25-50 45z'/%3E%3Cpath d='M20 100c22-10 38-25 50-45'/%3E%3Cpath d='M80 40c6-14 18-20 30-22-12 7-18 14-30 22z'/%3E%3C/g%3E%3C/svg%3E"),#0a120d;background-attachment:fixed}
+body[data-side=sky]{--gold:#cfd8ff;--gold2:#eef1ff;--goldd:#6b77b8;--bg:#060816;--line:#25295a;--panel:#0c1030;--panel2:#141a44;--violet:#b9a2ff;
+background:radial-gradient(1px 1px at 10% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 15%,#fff,transparent),radial-gradient(1px 1px at 70% 50%,#ddf,transparent),radial-gradient(1px 1px at 85% 25%,#fff,transparent),radial-gradient(1.5px 1.5px at 92% 80%,#fff,transparent),radial-gradient(1px 1px at 20% 90%,#ccf,transparent),radial-gradient(1px 1px at 45% 45%,#fff,transparent),radial-gradient(ellipse 120% 40% at 50% 120%,rgba(90,60,160,.35),transparent 70%),radial-gradient(ellipse 30% 60% at 70% 40%,rgba(130,150,255,.08),transparent 70%),#060816;background-size:300px 300px,250px 250px,400px 400px,350px 350px,280px 280px,500px 500px,320px 320px,260px 260px,100% 100%,100% 100%,100% 100%;background-attachment:fixed}
+body[data-side=societies]{--gold:#d9b27a;--gold2:#f1dcb5;--goldd:#8a6a3e;--bg:#15100a;--line:#4a3a26;--panel:#211910;--panel2:#2c2216;--violet:#c9a07a;
+background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(200,160,100,.10),transparent 70%),repeating-linear-gradient(0deg,rgba(217,178,122,.05) 0 1px,transparent 1px 80px),repeating-linear-gradient(90deg,rgba(217,178,122,.05) 0 1px,transparent 1px 80px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cg fill='none' stroke='%23d9b27a' stroke-opacity='.08'%3E%3Ccircle cx='300' cy='300' r='50'/%3E%3Cpath d='M300 240v120M240 300h120M265 265l70 70M335 265l-70 70'/%3E%3Cpath d='M300 250l8 50-8 50-8-50z' fill='%23d9b27a' fill-opacity='.06'/%3E%3C/g%3E%3C/svg%3E"),#15100a;background-attachment:fixed}
+body[data-side=metaphysical]{--gold:#e7b96b;--gold2:#f7dfb0;--goldd:#8a6aa8;--bg:#0d0912;--line:#3b2c4e;--panel:#171022;--panel2:#20172f;--violet:#c6a6ff;
+background:radial-gradient(ellipse 25% 35% at 50% 105%,rgba(255,190,90,.25),transparent 70%),radial-gradient(ellipse 60% 30% at 30% 60%,rgba(170,140,220,.10),transparent 70%),radial-gradient(ellipse 50% 25% at 75% 35%,rgba(170,140,220,.08),transparent 70%),radial-gradient(ellipse 70% 20% at 50% 15%,rgba(200,180,240,.06),transparent 70%),#0d0912;background-attachment:fixed}
+body[data-side=bookshelf]{--gold:#d8b25e;--gold2:#f0d79a;--goldd:#7d5a30;--bg:#140d08;--line:#4a3220;--panel:#1f150d;--panel2:#2b1d12;
+background:linear-gradient(180deg,rgba(20,13,8,.0),rgba(20,13,8,.92) 70%),repeating-linear-gradient(90deg,#3a2414 0 18px,#5a1f1a 18px 30px,#2d3a24 30px 44px,#4a3418 44px 58px,#1f2a3a 58px 70px,#3a2414 70px 86px,#6b4a1e 86px 96px,#2a1810 96px 112px),#140d08;background-size:100% 100%,112px 100%;background-attachment:fixed}
+body[data-side=bookshelf] main{background:rgba(20,13,8,.55);border-radius:8px}
+body[data-side=history]{--gold:#d6b36a;--gold2:#f0dca6;--goldd:#8c6f3a;--bg:#071413;--line:#1f4440;--panel:#0d211f;--panel2:#132e2b;--violet:#8fcfc3;
+background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(120,200,185,.14),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg fill='none' stroke='%23c9a45c' stroke-opacity='.09'%3E%3Ccircle cx='100' cy='100' r='90'/%3E%3Cellipse cx='100' cy='100' rx='40' ry='90'/%3E%3Cpath d='M10 100h180M100 10v180M22 55h156M22 145h156'/%3E%3C/g%3E%3C/svg%3E"),#071413}
+body[data-side=textiles]{--gold:#e6c46a;--gold2:#f7e4a8;--goldd:#9c7a2e;--bg:#0a0d1f;--line:#26305c;--panel:#10163a;--panel2:#182050;--violet:#8fa8ff;
+background:radial-gradient(ellipse 70% 45% at 50% -5%,rgba(90,120,230,.18),transparent 70%),repeating-linear-gradient(45deg,rgba(150,170,255,.05) 0 2px,transparent 2px 10px),repeating-linear-gradient(-45deg,rgba(150,170,255,.05) 0 2px,transparent 2px 10px),#0a0d1f}
+body[data-side=textiles] header::after{content:"";display:block;height:6px;max-width:900px;margin:8px auto 0;border-radius:2px;background:repeating-linear-gradient(90deg,#e0b43a 0 18px,#1e7a3c 18px 26px,#b5321f 26px 32px,#111 32px 36px,#e0b43a 36px 44px,#1f3e9a 44px 50px)}
+body[data-side=myth]{--gold:#e8844f;--gold2:#ffc9a3;--goldd:#9c3e1e;--bg:#110707;--line:#4a1f17;--panel:#1d0d0b;--panel2:#2a1210;--violet:#ff9a7a;
+background:radial-gradient(ellipse 60% 40% at 50% 105%,rgba(230,90,40,.22),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='24'%3E%3Cpath d='M0 24a20 20 0 0 1 40 0M-20 12a20 20 0 0 1 40 0M20 12a20 20 0 0 1 40 0' fill='none' stroke='%23e8844f' stroke-opacity='.08'/%3E%3C/svg%3E"),#110707}
+body[data-side=food]{--gold:#f0b13c;--gold2:#ffe0a0;--goldd:#a0662a;--bg:#170d07;--line:#53321c;--panel:#24150c;--panel2:#321d10;--violet:#e98d5a;
+background:radial-gradient(ellipse 70% 50% at 50% -10%,rgba(240,170,60,.20),transparent 70%),radial-gradient(ellipse 60% 40% at 100% 100%,rgba(170,80,40,.22),transparent 70%),#170d07}
+body[data-side=music]{--gold:#e7b0e0;--gold2:#f8dcf4;--goldd:#8d4f86;--bg:#12081a;--line:#3d2452;--panel:#1c0f28;--panel2:#271536;--violet:#d2a0ff;
+background:repeating-radial-gradient(circle at 50% 0%,rgba(230,170,230,.06) 0 1px,transparent 1px 34px),radial-gradient(ellipse 70% 50% at 50% -10%,rgba(200,120,220,.18),transparent 70%),#12081a}
+body[data-side=magic]{--gold:#c9d98a;--gold2:#e9f2c4;--goldd:#5d7340;--bg:#08110c;--line:#21402e;--panel:#0e1d15;--panel2:#15291e;--violet:#9fd8e6;
+background:radial-gradient(ellipse 70% 45% at 50% -5%,rgba(150,215,230,.16),transparent 70%),radial-gradient(circle at 15% 80%,rgba(120,190,210,.08),transparent 30%),#08110c}
+body[data-side=eighth]{--gold:#d9dbe6;--gold2:#ffffff;--goldd:#8e2236;--bg:#070609;--line:#3a2a33;--panel:#120d12;--panel2:#1b131b;--violet:#e0405e;
+background:radial-gradient(ellipse 60% 45% at 50% -10%,rgba(224,64,94,.14),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='none' stroke='%23d9dbe6' stroke-opacity='.07'%3E%3Cpath d='M120 0v240M0 120h240M0 0l240 240M240 0L0 240'/%3E%3Cpolygon points='120,40 177,63 200,120 177,177 120,200 63,177 40,120 63,63'/%3E%3Cpolygon points='120,80 148,92 160,120 148,148 120,160 92,148 80,120 92,92'/%3E%3C/g%3E%3C/svg%3E"),#070609}
+body[data-look=deep]{--gold:#7fe6e0;--gold2:#d4fffb;--goldd:#2f7f8c;--bg:#01060d;--line:#123344;--panel:#04121d;--panel2:#071b2a;--violet:#6ad7ff;
+background:radial-gradient(circle at 20% 30%,rgba(90,230,220,.10),transparent 8%),radial-gradient(circle at 75% 60%,rgba(110,180,255,.10),transparent 6%),radial-gradient(circle at 55% 85%,rgba(90,230,200,.09),transparent 5%),radial-gradient(circle at 85% 15%,rgba(150,120,255,.08),transparent 5%),linear-gradient(180deg,#03182a 0%,#020b16 40%,#000306 100%)}
+body[data-look=ember]{--gold:#ffb070;--gold2:#ffe1c2;--goldd:#a3401c;--bg:#100605;--line:#4a1d12;--panel:#1c0c08;--panel2:#28110b;--violet:#ff7a4a;background:radial-gradient(ellipse 70% 45% at 50% 110%,rgba(255,110,40,.25),transparent 70%),#100605}
+body[data-look=mist]{--gold:#dfe6ea;--gold2:#ffffff;--goldd:#7d8b94;--bg:#0d1013;--line:#2f383f;--panel:#151a1e;--panel2:#1d2429;--violet:#b9cdd8;background:radial-gradient(ellipse 90% 40% at 50% 0%,rgba(220,230,235,.12),transparent 70%),radial-gradient(ellipse 90% 40% at 50% 100%,rgba(220,230,235,.08),transparent 70%),#0d1013}
+body[data-look=stone]{--gold:#cbbfa8;--gold2:#eee5d2;--goldd:#7a6e5a;--bg:#0f0e0c;--line:#3a362f;--panel:#1a1815;--panel2:#24211d;--violet:#b8ab92;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 46px),#0f0e0c}
+.look-deep{background:linear-gradient(180deg,#05243a,#020a14)!important;border-color:#1d5a6a!important}
+.look-ember{background:linear-gradient(180deg,#2a1009,#140605)!important}.look-mist{background:linear-gradient(180deg,#1f262b,#11161a)!important}.look-stone{background:linear-gradient(180deg,#24211d,#141210)!important}
+.addpeople{border-style:dashed!important;opacity:.85}.worldintro{border-color:var(--violet)}
+.inspires{margin:18px 0;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.inspires h2{font-family:var(--caps);font-size:14px;letter-spacing:.14em;color:var(--violet);margin:0 0 8px}.inspires a{display:inline-block;margin:0 12px 6px 0}.ilink .del{position:static;margin-left:2px}
+@media (max-width:560px){body{font-size:17px}.brand span{display:none}.brand svg{width:34px;height:34px}main{padding:6px 14px 140px}.grid{grid-template-columns:1fr 1fr;gap:10px}.sidecard{padding:16px 10px 14px}.sidecard .emb{width:48px;height:48px}.sidecard h3{font-size:14px}.sidecard p{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="seal" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round"><circle cx="32" cy="32" r="29"/><circle cx="32" cy="32" r="24" stroke-opacity=".55"/><ellipse cx="32" cy="32" rx="11" ry="24"/><path d="M8 32h48M12 20h40M12 44h40"/><path d="M32 3v6M32 55v6M3 32h6M55 32h6" stroke-width="1.2"/><circle cx="32" cy="32" r="3" fill="#a58ce0" stroke="none"/></g>
+<g id="e-human" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 32c7-11 15-16 24-16s17 5 24 16c-7 11-15 16-24 16S15 43 8 32z"/><circle cx="32" cy="32" r="8"/><circle cx="32" cy="32" r="2.5" fill="#d8b25e"/><path d="M20 12c4-3 8-4 12-4s8 1 12 4M22 54c3 2 6 2.5 10 2.5s7-.5 10-2.5" stroke-opacity=".6"/></g>
+<g id="e-nature" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 56V26"/><path d="M32 40c-8 0-14-5-16-13 8 0 14 5 16 13zM32 32c8 0 14-5 16-13-8 0-14 5-16 13zM32 26c-4-4-4-11 0-16 4 5 4 12 0 16z"/><path d="M14 56c6-2 12-2 18 0s12 2 18 0" stroke-opacity=".6"/></g>
+<g id="e-sky" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M38 12a20 20 0 1 0 14 34A17 17 0 0 1 38 12z"/><path d="M46 16l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#d8b25e"/><circle cx="54" cy="34" r="1.3" fill="#d8b25e"/><circle cx="12" cy="14" r="1.3" fill="#d8b25e"/><circle cx="20" cy="54" r="1" fill="#d8b25e"/></g>
+<g id="e-societies" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="22" stroke-opacity=".5"/><circle cx="32" cy="12" r="3.5"/><circle cx="51" cy="26" r="3.5"/><circle cx="44" cy="48" r="3.5"/><circle cx="20" cy="48" r="3.5"/><circle cx="13" cy="26" r="3.5"/><path d="M32 40c-4-3-5-7-2-12 1 3 3 3 3 0 4 3 5 8 2 12" fill="#d8b25e" fill-opacity=".25"/></g>
+<g id="e-metaphysical" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8l22 38H10z"/><path d="M32 56L10 18h44z" stroke-opacity=".55"/><circle cx="32" cy="32" r="5"/><circle cx="32" cy="32" r="1.6" fill="#a58ce0" stroke="none"/></g>
+<g id="e-bookshelf" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 18c-6-4-14-5-22-4v34c8-1 16 0 22 4 6-4 14-5 22-4V14c-8-1-16 0-22 4zM32 18v34"/><path d="M16 22c4 0 8 1 11 2.5M16 29c4 0 8 1 11 2.5M37 24.5c3-1.5 7-2.5 11-2.5M37 31.5c3-1.5 7-2.5 11-2.5" stroke-opacity=".6"/><path d="M44 10v10l2.5-2 2.5 2V10" fill="#a58ce0" fill-opacity=".5"/></g>
+<g id="e-history" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h28M18 56h28M21 8c0 14 22 14 22 24S21 42 21 56M43 8c0 14-22 14-22 24s22 10 22 24"/><path d="M27 50c2-3 8-3 10 0z" fill="#d8b25e"/><circle cx="32" cy="30" r="1.4" fill="#d8b25e"/></g>
+<g id="e-textiles" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="40" height="40" rx="2"/><path d="M20 12v40M28 12v40M36 12v40M44 12v40" stroke-opacity=".5"/><path d="M12 20c4-2 4 2 8 0s4 2 8 0 4 2 8 0 4 2 8 0 4 2 8 0M12 30c4 2 4-2 8 0s4-2 8 0 4-2 8 0 4-2 8 0 4-2 8 0M12 40c4-2 4 2 8 0s4 2 8 0 4 2 8 0 4 2 8 0 4 2 8 0"/></g>
+<g id="e-myth" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 10c12 0 20 8 20 18s-9 16-20 16-14 6-10 12"/><path d="M32 10c-12 0-20 8-20 18 0 6 4 10 9 10"/><path d="M48 18l6-4M50 24l7 0"/><circle cx="44" cy="20" r="1.6" fill="#d8b25e"/><path d="M22 56c-6-2-8-8-4-12"/></g>
+<g id="e-food" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 32h48c0 13-11 22-24 22S8 45 8 32z"/><path d="M22 54h20"/><path d="M24 26c-2-4 2-6 0-10M32 26c-2-4 2-6 0-10M40 26c-2-4 2-6 0-10" stroke-opacity=".7"/></g>
+<g id="e-music" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="32" cy="20" rx="16" ry="6"/><path d="M16 20v24c0 3 7 6 16 6s16-3 16-6V20"/><path d="M16 26l32 18M48 26L16 44" stroke-opacity=".5"/><path d="M40 6l-6 10M50 8l-10 9"/></g>
+<g id="e-magic" fill="none" stroke="#d8b25e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 10c10 0 14 10 6 16S22 34 22 42s6 12 10 12 10-4 10-12-8-10-16-16S22 10 32 10z"/><circle cx="32" cy="32" r="22" stroke-opacity=".4"/><circle cx="32" cy="10" r="1.6" fill="#d8b25e"/></g>
+<g id="e-eighth" fill="none" stroke="#d8b25e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 4l5 17 17-5-12 13 13 12-17-4-6 17-5-17-17 5 12-13L9 17l17 4z"/><circle cx="32" cy="32" r="18" stroke-opacity=".45"/><circle cx="32" cy="32" r="10" stroke-opacity=".45"/><path d="M32 14v36M14 32h36M19 19l26 26M45 19L19 45" stroke-opacity=".35"/><circle cx="32" cy="32" r="2.4" fill="#e0405e" stroke="none"/></g>
+</defs></svg>
+<header>
+  <div class="top">
+    <div class="brand" onclick="go('home')" title="Home"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#seal"/></svg><span>Corpus <b>Mundi</b></span></div>
+    <div class="search"><input id="q" placeholder="Search everything…" oninput="onSearch()" autocomplete="off"><button class="icon" title="Speak a search" onclick="micInto('q',this)">🎙️</button></div>
+    <button class="icon" title="Settings" onclick="go('settings')">⚙︎</button>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</header>
+<main id="view"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+// ───────────────────────────────────────────────────────────────────────────
+// Corpus Mundi, T's encyclopedia. One page, offline first. The researched entries come with
+// the app (entries.json) and are kept on this device by the service worker.
+// Everything T adds (notes, new entries, edits) lives on this device under
+// enc_v1, and copies to her own Firebase when it's set up and online.
+// Keys: read-only from Bloodink's saved settings on this same site, or her own.
+// ───────────────────────────────────────────────────────────────────────────
+const LS_MINE='enc_v1', LS_SET='enc_settings', BL_SET='bloodink_v4_settings';
+let SEED={sections:[],entries:[]};
+let mine=loadJSON(LS_MINE,{notes:[],entries:[],edits:[],images:[],memories:[],peoples:[],links:[]});['peoples','links'].forEach(k=>{if(!mine[k])mine[k]=[];});
+let set=loadJSON(LS_SET,{useBloodink:true,model:'',who:'codex',readEngine:'device',readRate:1,autoRemember:true,hearEngine:'local',hearModel:'onnx-community/whisper-base.en'});
+let route={name:'home'}, chat=[];
+function loadJSON(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v?{...d,...v}:d;}catch(e){return d;}}
+function saveMine(){localStorage.setItem(LS_MINE,JSON.stringify(mine));syncSoon();}
+function saveSet(){localStorage.setItem(LS_SET,JSON.stringify(set));}
+function bl(){try{return JSON.parse(localStorage.getItem(BL_SET)||'{}')||{};}catch(e){return {};}}
+// A key from her own settings here first, else Bloodink's (never written back to Bloodink)
+function key(k){if(set[k])return set[k];if(set.useBloodink){const b=bl();if(b[k])return b[k];}return '';}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(t,ms=3500){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',ms);}
+function when(t){try{return new Date(t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});}catch(e){return '';}}
+
+// ── Data views ────────────────────────────────────────────────────────────
+function live(arr){return arr.filter(x=>!x.deleted);}
+function allEntries(){
+  const edits=Object.fromEntries(live(mine.edits).map(e=>[e.id,e]));
+  const seed=SEED.entries.map(e=>edits[e.id]?{...e,body:edits[e.id].body,edited:edits[e.id].at}:e);
+  return seed.concat(live(mine.entries).map(e=>({...e,mine:true})));
+}
+function entry(id){return allEntries().find(e=>e.id===id);}
+function notesFor(id){return live(mine.notes).filter(n=>n.entry===id).sort((a,b)=>a.at-b.at);}
+function sectionTitle(id){return (SEED.sections.find(s=>s.id===id)||{}).title||id;}
+
+// ── Markdown (the small set the encyclopedia uses) ─────────────────────────
+function inline(s){
+  s=esc(s);
+  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(m,t,u)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`);
+  s=s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g,'$1<i>$2</i>');
+  return s;
+}
+function md(src){
+  const L=String(src||'').replace(/\r/g,'').split('\n');let h='',i=0;
+  while(i<L.length){
+    const l=L[i];
+    if(!l.trim()){i++;continue;}
+    let m;
+    if((m=l.match(/^(#{1,4})\s+(.*)/))){const n=Math.min(3,m[1].length+1);h+=`<h${n}>${inline(m[2])}</h${n}>`;i++;continue;}
+    if(l.trim().startsWith('|')){const rows=[];while(i<L.length&&L[i].trim().startsWith('|')){rows.push(L[i].trim());i++;}
+      const cells=r=>r.replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+      const body=rows.filter(r=>!/^\|[\s:|-]+\|$/.test(r));
+      h+='<div class="tablewrap"><table>'+body.map((r,k)=>'<tr>'+cells(r).map(c=>k?`<td>${inline(c)}</td>`:`<th>${inline(c)}</th>`).join('')+'</tr>').join('')+'</table></div>';continue;}
+    if(/^\s*[-*]\s+/.test(l)){h+='<ul>';while(i<L.length&&/^\s*[-*]\s+/.test(L[i])){h+=`<li>${inline(L[i].replace(/^\s*[-*]\s+/,''))}</li>`;i++;}h+='</ul>';continue;}
+    if(/^\s*\d+\.\s+/.test(l)){h+='<ol>';while(i<L.length&&/^\s*\d+\.\s+/.test(L[i])){h+=`<li>${inline(L[i].replace(/^\s*\d+\.\s+/,''))}</li>`;i++;}h+='</ol>';continue;}
+    const p=[];while(i<L.length&&L[i].trim()&&!/^(#|\||\s*[-*]\s|\s*\d+\.\s)/.test(L[i])){p.push(L[i]);i++;}
+    h+=`<p>${inline(p.join(' '))}</p>`;
+  }
+  return h;
+}
+
+// ── Routing and screens ───────────────────────────────────────────────────
+const SIDES=['human','nature','sky','societies','metaphysical','bookshelf','history','textiles','myth','food','music','magic','eighth'];
+function emb(id,cls='emb'){return `<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true"><use href="#${SIDES.includes(id)?'e-'+id:'seal'}"/></svg>`;}
+function go(name,arg){stopReading();route={name,arg};if(name!=='search')document.getElementById('q').value='';render();window.scrollTo(0,0);}
+function renderTabs(){
+  const t=[['home','Home','seal'],...SEED.sections.map(s=>['section:'+s.id,s.title,'e-'+s.id]),['ask','Ask','seal'],['memories','Memories','seal'],['add','＋ Add','']];
+  const cur=route.name==='people'?'section:eighth':route.name==='section'?'section:'+route.arg:route.name==='entry'?'section:'+(entry(route.arg)||{}).section:route.name;
+  document.getElementById('tabs').innerHTML=t.map(([k,l,ic])=>`<button class="tab ${k===cur?'on':''}" onclick="${k.startsWith('section:')?`go('section','${k.slice(8)}')`:`go('${k}')`}">${ic&&k.startsWith('section:')?`<svg viewBox="0 0 64 64"><use href="#${ic}"/></svg>`:''}${esc(l)}</button>`).join('');
+}
+function sideOf(){const r=route;if(r.name==='people')return 'eighth';if(r.name==='section')return r.arg;if(r.name==='entry')return (entry(r.arg)||{}).section;return 'codex';}
+function statusLine(){
+  const on=navigator.onLine,fb=fbReady();
+  return `<div class="status"><span class="dot ${on?'':'off'}"></span>${on?'Online':'Offline: everything you\'ve saved still opens'}${fb?(syncState?` · ${esc(syncState)}`:''):' · kept on this device'}</div>`;
+}
+function render(){
+  renderTabs();document.body.dataset.side=sideOf()||'codex';document.body.dataset.look=lookOf();const v=document.getElementById('view');const r=route;
+  if(r.name==='home')v.innerHTML=homeView();
+  else if(r.name==='section')v.innerHTML=sectionView(r.arg);
+  else if(r.name==='entry'){v.innerHTML=entryView(r.arg);loadPics(r.arg);}
+  else if(r.name==='people')v.innerHTML=peopleView(r.arg);
+  else if(r.name==='search')v.innerHTML=searchView(r.arg);
+  else if(r.name==='ask')v.innerHTML=askView();
+  else if(r.name==='memories')v.innerHTML=memoriesView();
+  else if(r.name==='add')v.innerHTML=addView(r.arg);
+  else if(r.name==='settings'){v.innerHTML=settingsView();['hearEngine','hearModel','readEngine'].forEach(k=>{const el=document.getElementById('s_'+k);if(el&&el.options)el.value=set[k]||el.options[0].value;});fillVoices();}
+}
+function homeView(){
+  const recent=live(mine.notes).sort((a,b)=>b.at-a.at).slice(0,4);
+  const yours=live(mine.entries).sort((a,b)=>b.at-a.at).slice(0,4);
+  return `<div class="titlepage"><svg class="seal" viewBox="0 0 64 64"><use href="#seal"/></svg><h1>CORPUS MUNDI</h1><p>The body of the world, studied alive, for the Eighth Sphere and every story after it.</p></div><div class="rule">✦</div>`+statusLine()+
+  `<div class="grid">`+SEED.sections.map(s=>{const n=allEntries().filter(e=>e.section===s.id).length;return `<div class="card sidecard side-${s.id}" onclick="go('section','${s.id}')">${emb(s.id)}<h3>${esc(s.title)}</h3><p>${esc(s.intro).slice(0,110)}${s.intro.length>110?'…':''}</p><span class="count">${n} ENTRIES</span></div>`;}).join('')+`</div>`+
+  `<div class="row" style="justify-content:center"><button class="btn" onclick="go('add')">＋ Something I noticed or was taught</button></div>`+
+  (yours.length?`<h2 class="shelf">Your own entries</h2>`+yours.map(e=>`<div class="card" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}</h3><p>${esc(sourceLine(e)||sectionTitle(e.section))}</p></div>`).join(''):'')+
+  (recent.length?`<h2 class="shelf">Your latest notes</h2>`+recent.map(n=>{const e=entry(n.entry);return `<div class="card" onclick="go('entry','${n.entry}')"><p>${esc(e?e.title:'')}</p><div style="margin-top:4px;font-style:italic">${esc(n.text).slice(0,180)}</div></div>`;}).join(''):'');
+}
+function sectionView(id){
+  if(id==='eighth')return eighthView();
+  const s=SEED.sections.find(x=>x.id===id);if(!s)return '<p>That side isn\'t here.</p>';
+  const es=allEntries().filter(e=>e.section===id);
+  return `<div class="secthead">${emb(id)}</div><article class="illum" style="text-align:center"><h1>${esc(s.title)}</h1></article><div class="intro">${md(s.intro)}</div><div class="rule">✦</div>`+
+  es.map(e=>{const n=notesFor(e.id).length;return `<div class="card" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}${e.mine?'<span class="badge">yours</span>':''}${n?`<span class="badge">${n} note${n>1?'s':''}</span>`:''}</h3><p>${e.mine&&sourceLine(e)?esc(sourceLine(e))+' · ':''}${esc(plain(e.body)).slice(0,150)}…</p></div>`;}).join('')+
+  `<div class="row"><button class="btn ghost" onclick="go('add','${id}')">＋ New entry in ${esc(s.title)}</button></div>`;
+}
+function plain(t){return String(t||'').replace(/\[\[([^\]]+)\]\]/g,'$1').replace(/[#*|\[\]()_]/g,' ').replace(/\s+/g,' ').trim();}
+function sourceLine(e){if(!e||!e.source)return '';const k={observation:'My own observation',teacher:'Taught by my teacher',book:'From a book',other:'From'}[e.source.kind]||'From';return k+(e.source.detail?(e.source.kind==='other'?' ':': ')+e.source.detail:'')+(e.source.date?' · '+e.source.date:'');}
+function entryView(id){
+  const e=entry(id);if(!e)return '<p>That entry isn\'t here.</p>';
+  const ns=notesFor(id);
+  const pp=e.section==='eighth'&&e.people&&people(e.people);
+  return `<button class="back" onclick="${pp?`go('people','${pp.id}')`:`go('section','${e.section}')`}">‹ ${esc(pp?pp.name:sectionTitle(e.section))}</button>
+  <article class="illum" id="entryText"><h1>${esc(e.title)}</h1>${e.mine&&sourceLine(e)?`<p class="srcline">${esc(sourceLine(e))}</p>`:''}<div class="row" style="margin:4px 0 6px">${readBtn('entryText')}</div><div id="pics"></div>${md(e.body)}</article>
+  <div class="row"><button class="btn ghost" onclick="editEntry('${id}')">✎ Edit</button><button class="btn ghost" onclick="picPanel('${id}')">❦ Add a picture</button>${e.mine?`<button class="btn danger" onclick="delEntry('${id}')">Delete</button>`:''}${e.edited&&!e.mine?`<button class="btn ghost" onclick="undoEdit('${id}')">Back to the original</button>`:''}</div>
+  <div id="editBox"></div>${inspiresBlock(id)}
+  <div class="notes"><h2>My notes</h2>
+  ${ns.map(n=>`<div class="note" id="n_${n.id}"><button class="del" title="Delete note" onclick="delNote('${n.id}')">✕</button><button class="del" title="Read aloud" onclick="readText(notesText('${n.id}'),this)">🔊</button>${linkify(esc(n.text))}<small>${when(n.at)}</small></div>`).join('')||'<p style="color:var(--muted);font-style:italic">Nothing yet. Type or speak a note.</p>'}
+  <textarea id="noteText" placeholder="A note, a quote, something you noticed…"></textarea>
+  <div class="row"><button class="mic" title="Speak your note" onclick="micInto('noteText',this)">🎙️</button><button class="btn" onclick="addNote('${id}')">Save note</button></div></div>`;
+}
+function notesText(nid){const n=mine.notes.find(x=>x.id===nid);return n?n.text:'';}
+function searchView(q){
+  const terms=tokens(q);if(!terms.length)return homeView();
+  const hits=rank(q,30);
+  const nh=live(mine.notes).filter(n=>terms.some(t=>n.text.toLowerCase().includes(t)));
+  const mh=live(mine.memories).filter(n=>terms.some(t=>n.text.toLowerCase().includes(t)));
+  return statusLine()+`<p style="color:var(--muted);font-style:italic">${hits.length} entr${hits.length===1?'y':'ies'}${nh.length?`, ${nh.length} note${nh.length>1?'s':''}`:''}${mh.length?`, ${mh.length} memor${mh.length>1?'ies':'y'}`:''} for "${esc(q)}"</p>`+
+  hits.map(({e})=>`<div class="card" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}</h3><p>${esc(sectionTitle(e.section))}${e.mine&&sourceLine(e)?' · '+esc(sourceLine(e)):''} · ${snippet(e.body,terms)}</p></div>`).join('')+
+  nh.map(n=>{const e=entry(n.entry);return `<div class="card" onclick="go('entry','${n.entry}')"><h3>Note on ${esc(e?e.title:'')}</h3><p>${snippet(n.text,terms)}</p></div>`;}).join('')+
+  mh.map(m=>`<div class="card" onclick="go('memories')"><h3>Memory</h3><p>${snippet(m.text,terms)}</p></div>`).join('');
+}
+function snippet(text,terms){const t=plain(text);const lo=t.toLowerCase();let at=Math.max(0,Math.min(...terms.map(x=>{const i=lo.indexOf(x);return i<0?1e9:i;})));if(at>1e8)at=0;let s=esc(t.slice(Math.max(0,at-60),at+140));terms.forEach(x=>{s=s.replace(new RegExp('('+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>');});return (at>60?'…':'')+s+'…';}
+let searchT=null;function onSearch(){clearTimeout(searchT);searchT=setTimeout(()=>{const q=document.getElementById('q').value;route={name:q.trim()?'search':'home',arg:q};renderTabs();document.body.dataset.side='codex';document.getElementById('view').innerHTML=q.trim()?searchView(q):homeView();},150);}
+const STOP=new Set('the a an and or of to in on for is are was were be it its this that with as at by from what how why who which do does did i me my you your about into than then them they their can could would should'.split(' '));
+function tokens(q){return String(q||'').toLowerCase().split(/[^a-z0-9\u00c0-\u024f]+/).filter(t=>t.length>2&&!STOP.has(t));}
+function rank(q,n){const terms=tokens(q);if(!terms.length)return [];
+  return allEntries().map(e=>{const T=e.title.toLowerCase(),B=(e.body+' '+sourceLine(e)).toLowerCase(),N=notesFor(e.id).map(x=>x.text).join(' ').toLowerCase();let s=0;terms.forEach(t=>{if(T.includes(t))s+=6;const c=B.split(t).length-1;s+=Math.min(c,8);if(N.includes(t))s+=3;});return {e,s};}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,n);}
+// [[Entry title]] links to another entry
+function linkify(h){return h.replace(/\[\[([^\]]+)\]\]/g,(m,t)=>{const T=t.replace(/&amp;/g,'&').toLowerCase().trim();const e=allEntries().find(x=>x.title.toLowerCase()===T)||allEntries().find(x=>x.title.toLowerCase().includes(T));return e?`<a href="#" onclick="go('entry','${e.id}');return false">${t}</a>`:`<i>${t}</i>`;});}
+
+// ── Adding and editing ─────────────────────────────────────────────────────
+function addNote(id){const el=document.getElementById('noteText');const t=el.value.trim();if(!t)return toast('Write or speak something first');mine.notes.push({id:uid(),entry:id,text:t,at:Date.now()});saveMine();render();toast('Saved to your notes');}
+function delNote(nid){if(!confirm('Delete this note?'))return;const n=mine.notes.find(x=>x.id===nid);if(n){n.deleted=true;n.at=Date.now();n.text='';}saveMine();render();}
+function addView(sec){
+  sec=sec||'';
+  return `<article><h1>A new entry</h1></article><p style="color:var(--muted);font-style:italic;margin-top:0">Something you noticed yourself, something your teacher taught you, or something from a book. Type it or speak it.</p>
+  <div class="label">Where it came from</div><div class="chips" id="srcKind">${[['observation','My own observation'],['teacher','My teacher'],['book','A book'],['other','Somewhere else']].map(([k,l],i)=>`<button class="chip ${i===0?'on':''}" data-k="${k}" onclick="pickSrc(this)">${l}</button>`).join('')}</div>
+  <input class="f" id="srcDetail" placeholder="Where and when you saw it (optional)" style="margin-top:8px">
+  <div class="label">Which side</div><select class="f" id="newSec">${SEED.sections.filter(s=>s.id!=='eighth').map(s=>`<option value="${s.id}" ${s.id===sec?'selected':''}>${esc(s.title)}</option>`).join('')}</select>
+  <div class="label">Title</div><div class="row" style="margin:0"><input class="f" id="newTitle" placeholder="e.g. How crows mob a hawk, or What my teacher said about grief" style="flex:1"><button class="mic" onclick="micInto('newTitle',this)">🎙️</button></div>
+  <div class="label">What you know</div><textarea id="newBody" style="min-height:200px" placeholder="Write it however it comes. Link another entry with [[its title]]."></textarea>
+  <div class="row"><button class="mic" title="Speak it" onclick="micInto('newBody',this)">🎙️</button><button class="btn" onclick="saveNew()">Save entry</button></div>
+  <div class="box"><h3>Add a book</h3><small class="m">Goes on your Bookshelf as its own entry, with room for your reading notes.</small>
+  <input class="f" id="bkTitle" placeholder="Title" style="margin-top:8px"><input class="f" id="bkAuthor" placeholder="Author" style="margin-top:8px"><textarea id="bkWhy" placeholder="What it gives your writing, and whether you own it"></textarea><div class="row"><button class="mic" onclick="micInto('bkWhy',this)">🎙️</button><button class="btn" onclick="saveBook()">Add to my shelf</button></div></div>`;
+}
+const SRC_PH={observation:'Where and when you saw it (optional)',teacher:'Your teacher\'s name, and when (optional)',book:'Book title and author',other:'Where it came from'};
+function pickSrc(b){document.querySelectorAll('#srcKind .chip').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('srcDetail').placeholder=SRC_PH[b.dataset.k];}
+function saveNew(){const sec=document.getElementById('newSec').value,t=document.getElementById('newTitle').value.trim(),b=document.getElementById('newBody').value.trim();if(!t)return toast('Give it a title');
+  const kind=(document.querySelector('#srcKind .chip.on')||{dataset:{k:'observation'}}).dataset.k,detail=document.getElementById('srcDetail').value.trim();
+  const id='mine-'+uid();mine.entries.push({id,section:sec,title:t,body:b,at:Date.now(),source:{kind,detail,date:new Date().toISOString().slice(0,10)}});saveMine();go('entry',id);toast('Added to '+sectionTitle(sec));}
+function saveBook(){const t=document.getElementById('bkTitle').value.trim(),a=document.getElementById('bkAuthor').value.trim(),w=document.getElementById('bkWhy').value.trim();if(!t)return toast('Give the book a title');const id='mine-'+uid();mine.entries.push({id,section:'bookshelf',title:t+(a?' — '+a:''),body:`**${t}**${a?' by '+a:''}\n\n${w}`,at:Date.now(),book:{title:t,author:a},source:{kind:'book',detail:t+(a?' by '+a:'')}});saveMine();go('entry',id);toast('On your shelf');}
+function editEntry(id){const e=entry(id);document.getElementById('editBox').innerHTML=`<div class="box"><h3>Edit</h3>${e.mine?`<input class="f" id="edTitle" value="${esc(e.title)}" style="margin-bottom:8px">`:''}<textarea id="edBody" style="min-height:260px">${esc(e.body)}</textarea><div class="row"><button class="mic" onclick="micInto('edBody',this)">🎙️</button><button class="btn" onclick="saveEdit('${id}')">Save</button><button class="btn ghost" onclick="render()">Cancel</button></div>${e.mine?'':'<small class="m">Your version replaces the original here; you can always go back to the original.</small>'}</div>`;document.getElementById('edBody').focus();}
+function saveEdit(id){const b=document.getElementById('edBody').value;const me=mine.entries.find(x=>x.id===id);if(me){me.body=b;const t=document.getElementById('edTitle');if(t&&t.value.trim())me.title=t.value.trim();me.at=Date.now();}else{const x=mine.edits.find(x=>x.id===id);if(x){x.body=b;x.at=Date.now();x.deleted=false;}else mine.edits.push({id,body:b,at:Date.now()});}saveMine();render();toast('Saved');}
+function undoEdit(id){if(!confirm('Go back to the original text? Your notes stay.'))return;const x=mine.edits.find(x=>x.id===id);if(x){x.deleted=true;x.at=Date.now();x.body='';}saveMine();render();}
+function delEntry(id){if(!confirm('Delete this entry? Its notes go too.'))return;const e=mine.entries.find(x=>x.id===id);if(e){const sec=e.section,pid=e.people;e.deleted=true;e.at=Date.now();e.body='';mine.notes.filter(n=>n.entry===id).forEach(n=>{n.deleted=true;n.at=Date.now();n.text='';});(mine.links||[]).filter(l=>l.from===id||l.to===id).forEach(l=>{l.deleted=true;l.at=Date.now();});saveMine();if(pid&&people(pid))go('people',pid);else go('section',sec);}}
+
+// ── Pictures: free-to-use images from Wikipedia and Wikimedia Commons, with credit ──
+const PIC_CACHE='enc_pics';let picMeta=loadJSON(PIC_CACHE,{});
+function savePicMeta(){try{localStorage.setItem(PIC_CACHE,JSON.stringify(picMeta));}catch(e){}}
+function fileFromThumb(u){const m=String(u).match(/\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/]+)/);return m?decodeURIComponent(m[1]):'';}
+function stripTags(h){const d=document.createElement('div');d.innerHTML=String(h||'');return (d.textContent||'').replace(/\s+/g,' ').trim();}
+async function wikiPic(title){
+  if(picMeta['w:'+title])return picMeta['w:'+title];
+  const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_')));if(!r.ok)return null;
+  const d=await r.json();const th=d.thumbnail&&d.thumbnail.source;if(!th)return (picMeta['w:'+title]={none:1});
+  const file=fileFromThumb(th);if(!file)return (picMeta['w:'+title]={none:1}); // only Commons-hosted, freely licensed pictures
+  const src=th.replace(/\/(\d+)px-/,'/800px-');
+  let credit='',lic='';
+  try{const q=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist|LicenseShortName&titles='+encodeURIComponent('File:'+file));const j=await q.json();const p=Object.values(j.query.pages)[0];const m=p.imageinfo[0].extmetadata;credit=stripTags(m.Artist&&m.Artist.value);lic=stripTags(m.LicenseShortName&&m.LicenseShortName.value);}catch(e){}
+  const o={src,page:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file),caption:d.title,credit,lic};picMeta['w:'+title]=o;savePicMeta();return o;
+}
+function picsFor(id){const e=entry(id)||{};const hidden=new Set(live(mine.images).filter(x=>x.entry===id&&x.hide).map(x=>x.hide));return {seed:(e.pictures||[]).filter(t=>!hidden.has(t)),own:live(mine.images).filter(x=>x.entry===id&&!x.hide)};}
+function figure(p,hideKey,ownId){
+  const cr=[p.credit,p.lic].filter(Boolean).join(' · ');
+  return `<figure class="pic"><img src="${esc(p.src)}" alt="${esc(p.caption||'')}" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${esc(p.caption||'')}${cr||p.page?`<span class="cr">${p.page?`<a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(cr||'Source')}</a>`:esc(cr)}</span>`:''}<button class="picx" title="Take this picture off" onclick="${ownId?`delPic('${ownId}')`:`hidePic('${route.arg}','${esc(hideKey).replace(/'/g,'&#39;')}')`}">✕</button></figcaption></figure>`;
+}
+async function loadPics(id){
+  const box=document.getElementById('pics');if(!box)return;const {seed,own}=picsFor(id);
+  let html=own.map(p=>figure(p,'',p.id)).join('');box.innerHTML=html?`<div class="gallery">${html}</div>`:'';
+  for(const t of seed){let p=null;try{p=await wikiPic(t);}catch(e){}if(route.name!=='entry'||route.arg!==id)return;if(p&&!p.none){html+=figure(p,t);box.innerHTML=`<div class="gallery">${html}</div>`;}}
+}
+function hidePic(id,t){mine.images.push({id:uid(),entry:id,hide:t,at:Date.now()});saveMine();render();}
+function delPic(pid){const p=mine.images.find(x=>x.id===pid);if(p){p.deleted=true;p.at=Date.now();p.src='';}saveMine();render();}
+function picPanel(id){document.getElementById('editBox').innerHTML=`<div class="box"><h3>Add a picture</h3>
+  <small class="m">Find a free-to-use picture on Wikimedia Commons (credit is kept with it), paste a picture's web address, or add one of your own.</small>
+  <div class="row"><input class="f" id="picQ" placeholder="e.g. jellyfish, Adinkra symbols, laughing woman" style="flex:1" onkeydown="if(event.key==='Enter')findPics('${id}')"><button class="btn" onclick="findPics('${id}')">Find</button></div>
+  <div id="picResults" class="pickgrid"></div>
+  <div class="row"><input class="f" id="picUrl" placeholder="https://… a picture's address" style="flex:1"><button class="btn ghost" onclick="addPicUrl('${id}')">Add</button></div>
+  <input class="f" id="picCap" placeholder="A caption for your picture (optional)" style="margin-top:10px">
+  <div class="row"><label class="btn ghost">📷 Take a photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="addPicFile('${id}',event)"></label><label class="btn ghost">⬆ From my device<input type="file" accept="image/*" style="display:none" onchange="addPicFile('${id}',event)"></label></div><small class="m">Your own photos stay on this device and open offline. They don't copy to your other devices yet, because your Firebase space is too small for pictures.</small></div>`;document.getElementById('picQ').focus();}
+let found=[];
+async function findPics(id){const q=document.getElementById('picQ').value.trim();if(!q)return;if(!navigator.onLine)return toast('Finding pictures needs the internet');const box=document.getElementById('picResults');box.innerHTML='<p style="color:var(--muted)">Looking…</p>';
+  try{const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=18&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+'&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800&iiextmetadatafilter=Artist|LicenseShortName';
+    const j=await (await fetch(u)).json();found=Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).map(p=>{const i=p.imageinfo[0],m=i.extmetadata||{};return {src:i.thumburl||i.url,page:i.descriptionurl,caption:p.title.replace(/^File:/,'').replace(/\.[a-z]+$/i,'').replace(/_/g,' '),credit:stripTags(m.Artist&&m.Artist.value),lic:stripTags(m.LicenseShortName&&m.LicenseShortName.value)};});
+    box.innerHTML=found.length?found.map((p,i)=>`<button class="pick" onclick="addFound('${id}',${i})" title="${esc(p.caption)}"><img src="${esc(p.src)}" loading="lazy" alt=""><span>＋</span></button>`).join(''):'<p style="color:var(--muted)">Nothing came up. Try other words.</p>';
+  }catch(e){box.innerHTML='<p style="color:var(--muted)">Couldn\'t reach Wikimedia just now.</p>';}}
+function addFound(id,i){const p=found[i];if(!p)return;mine.images.push({id:uid(),entry:id,...p,at:Date.now()});saveMine();render();toast('Picture added');}
+function addPicUrl(id){const u=document.getElementById('picUrl').value.trim();if(!/^https:\/\//i.test(u))return toast('Paste an address that starts with https://');mine.images.push({id:uid(),entry:id,src:u,caption:(document.getElementById('picCap')||{}).value||'',credit:'Added by you',at:Date.now()});saveMine();render();}
+async function addPicFile(id,ev){const f=ev.target.files[0];if(!f)return;try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f);});const s=Math.min(1,1100/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);mine.images.push({id:uid(),entry:id,src:c.toDataURL('image/jpeg',.8),caption:(document.getElementById('picCap')||{}).value||'',credit:'Your picture',local:true,at:Date.now()});saveMine();render();toast('Picture added');}catch(e){toast('Couldn\'t add that picture: '+(e.message||'it may be too big'));}}
+
+// ── Reading aloud: the device's own voice (works offline), or Azure's voice from Bloodink when online ──
+let reading=null,readAudio=null;
+function readBtn(elId){return `<button class="btn ghost readbtn" onclick="readEl('${elId}',this)">🔊 Read to me</button>`;}
+function readEl(elId,btn){const el=document.getElementById(elId);if(!el)return;const c=el.cloneNode(true);c.querySelectorAll('button,figure,.row').forEach(x=>x.remove());readText(c.innerText,btn);}
+function stopReading(){try{speechSynthesis.cancel();}catch(e){}if(readAudio){readAudio.pause();readAudio=null;}if(reading&&reading.btn){reading.btn.classList.remove('on');if(reading.label)reading.btn.innerHTML=reading.label;}reading=null;}
+async function readText(text,btn){
+  if(reading&&reading.btn===btn){stopReading();return;}stopReading();
+  text=String(text||'').replace(/\s+/g,' ').trim();if(!text)return;
+  reading={btn,label:btn?btn.innerHTML:''};if(btn){btn.classList.add('on');if(btn.classList.contains('readbtn'))btn.innerHTML='■ Stop';}
+  const azure=(set.readEngine==='azure')&&key('voiceKey')&&key('voiceRegion')&&navigator.onLine;
+  if(azure){try{await readAzure(text);return;}catch(e){toast('The Azure voice didn\'t answer, so your device is reading',4000);}}
+  if(!('speechSynthesis' in window)){stopReading();return toast('This device has no built-in voice');}
+  const parts=text.match(/[^.!?]+[.!?]*\s*/g)||[text];const vs=speechSynthesis.getVoices();const v=vs.find(x=>x.name===(set.deviceVoice||bl().deviceVoice));const me=reading;
+  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);if(v)u.voice=v;u.rate=Number(set.readRate||1);if(i===parts.length-1)u.onend=()=>{if(reading===me)stopReading();};speechSynthesis.speak(u);});
+}
+function xmlEsc(s){return s.replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));}
+async function readAzure(text){
+  const me=reading;const voice=key('voiceName')||'en-US-AvaMultilingualNeural';const chunks=[];let cur='';
+  (text.match(/[^.!?]+[.!?]*\s*/g)||[text]).forEach(s=>{if((cur+s).length>1800){chunks.push(cur);cur='';}cur+=s;});if(cur)chunks.push(cur);
+  for(const ch of chunks){if(reading!==me)return;
+    const r=await fetch(`https://${encodeURIComponent(key('voiceRegion'))}.tts.speech.microsoft.com/cognitiveservices/v1`,{method:'POST',headers:{'Ocp-Apim-Subscription-Key':key('voiceKey'),'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3'},body:`<speak version="1.0" xml:lang="en-US"><voice name="${xmlEsc(voice)}"><prosody rate="${Math.round((Number(set.readRate||1)-1)*100)}%">${xmlEsc(ch)}</prosody></voice></speak>`});
+    if(!r.ok)throw new Error('Azure '+r.status);const url=URL.createObjectURL(await r.blob());
+    await new Promise((res,rej)=>{if(reading!==me)return res();readAudio=new Audio(url);readAudio.onended=res;readAudio.onerror=rej;readAudio.play().catch(rej);});}
+  if(reading===me)stopReading();
+}
+function fillVoices(){const sel=document.getElementById('s_deviceVoice');if(!sel||!('speechSynthesis' in window))return;const draw=()=>{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));sel.innerHTML='<option value="">Pick automatically</option>'+vs.map(v=>`<option ${v.name===set.deviceVoice?'selected':''}>${esc(v.name)}</option>`).join('');};draw();speechSynthesis.onvoiceschanged=draw;}
+
+// ── Memories: what you tell it and what you're studying, kept on this device ──
+function memoriesView(){
+  const ms=live(mine.memories).sort((a,b)=>b.at-a.at);
+  return `<article><h1>Memories</h1></article><p style="color:var(--muted);font-style:italic;margin-top:0">What Corpus Mundi remembers about you and your studies. It uses these when you ask or talk with Bloodink here. Change or remove anything.</p>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${set.autoRemember!==false?'checked':''} onchange="set.autoRemember=this.checked;saveSet()"> Remember things from our talks by itself</label>
+  <textarea id="memText" placeholder="Something to remember, e.g. I'm studying how grief shows in the shoulders"></textarea>
+  <div class="row"><button class="mic" onclick="micInto('memText',this)">🎙️</button><button class="btn" onclick="addMem()">Remember this</button></div>
+  ${ms.map(m=>`<div class="note"><button class="del" onclick="delMem('${m.id}')" title="Forget">✕</button><button class="del" onclick="editMem('${m.id}')" title="Change">✎</button><span id="m_${m.id}">${esc(m.text)}</span><small>${when(m.at)}${m.from?' · '+esc(m.from):''}</small></div>`).join('')||'<p style="color:var(--muted)">Nothing remembered yet.</p>'}`;
+}
+function addMem(text,from){const t=(text||document.getElementById('memText').value).trim();if(!t)return;mine.memories.push({id:uid(),text:t,at:Date.now(),from:from||'You'});saveMine();if(route.name==='memories')render();toast('Remembered');}
+function delMem(id){const m=mine.memories.find(x=>x.id===id);if(m){m.deleted=true;m.text='';m.at=Date.now();}saveMine();render();}
+function editMem(id){const m=mine.memories.find(x=>x.id===id);const t=prompt('Change this memory',m.text);if(t===null)return;if(!t.trim())return delMem(id);m.text=t.trim();m.at=Date.now();saveMine();render();}
+function memoryBlock(){const ms=live(mine.memories).sort((a,b)=>b.at-a.at).slice(0,60);return ms.length?'[WHAT YOU REMEMBER ABOUT T AND HER STUDIES]\n'+ms.map(m=>'- '+m.text).join('\n')+'\n[END]\n\n':'';}
+async function rememberFrom(q,a,t){
+  if(set.autoRemember===false)return;
+  try{const known=live(mine.memories).map(m=>'- '+m.text).join('\n').slice(-3000);
+    const r=await fetch(t.url,{method:'POST',headers:t.headers,body:JSON.stringify({model:t.model,max_tokens:200,temperature:.2,messages:[{role:'system',content:'You keep short memories for T\'s study encyclopedia. From her last message only, list at most 2 lasting facts worth remembering about her, her stories, or what she is studying, one per line starting with "- ". Use her own words where you can. Never record health, money, or other people\'s private matters. If nothing is worth keeping, or it is already known, reply NONE.\n\nAlready known:\n'+(known||'(nothing)')},{role:'user',content:q}]})});
+    if(!r.ok)return;const d=await r.json();const out=(d.choices?.[0]?.message?.content||'').trim();if(!out||/^none/i.test(out))return;
+    out.split('\n').map(l=>l.replace(/^[-*\s]+/,'').trim()).filter(l=>l&&l.length<240).slice(0,2).forEach(l=>addMem(l,t.who==='bloodink'?'Talk with Bloodink':'Ask'));
+  }catch(e){}
+}
+
+// ── Ask, or talk with Bloodink, inside Corpus Mundi ─────────────────────────
+// Bloodink's own saved memories on this device (read only): pinned ones, plus any whose words come up
+function blMemories(q){let st={};try{st=JSON.parse(localStorage.getItem('bloodink_v4')||'{}')||{};}catch(e){}const ms=Array.isArray(st.memories)?st.memories:[];if(!ms.length)return '';
+  const lo=String(q).toLowerCase();const pick=ms.filter(m=>m.pinned||m.priority==='high'||(m.keywords||[]).some(k=>k&&lo.includes(String(k).toLowerCase()))||(m.name&&lo.includes(String(m.name).toLowerCase()))).slice(0,30);
+  return pick.length?'[MEMORIES]\n'+pick.map(m=>`- ${m.name}: ${m.content}`).join('\n')+'\n\n':'';}
+function models(){
+  const b=bl(),out=[];
+  const cur=set.model||b.model;if(cur)out.push(cur);
+  String(key('azureDeployments')||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(d=>out.push('azure:'+d));
+  String(key('featherlessModels')||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(m=>{if(key('featherlessKey'))out.push('featherless:'+m);});
+  ['deepseek/deepseek-chat','moonshotai/kimi-k2','openai/gpt-4o'].forEach(m=>out.push(m));
+  return [...new Set(out)];
+}
+function askView(){
+  const ms=models(),who=set.who||'codex',hasBl=!!bl().systemPrompt;
+  return `<article><h1>${who==='bloodink'?'Talk with Bloodink':'Ask'}</h1></article>
+  <div class="chips"><button class="chip ${who==='codex'?'on':''}" onclick="set.who='codex';saveSet();render()">Ask the Corpus</button><button class="chip ${who==='bloodink'?'on':''}" onclick="set.who='bloodink';saveSet();render()">Talk with Bloodink</button></div>
+  <p style="color:var(--muted);font-style:italic">${who==='bloodink'?(hasBl?'Bloodink, as you set them up, with your encyclopedia and memories open in front of them. This talk stays in Corpus Mundi and doesn\'t appear in Bloodink\'s own chats yet.':'Open Bloodink on this device once, and they can talk with you here.'):'Ask about anything in your encyclopedia. It answers from your entries, notes and memories first, and says so when it reaches beyond them.'} Needs the internet.</p>
+  <div class="label">Model</div><select class="f" id="askModel" onchange="set.model=this.value;saveSet()">${ms.map(m=>`<option ${m===(set.model||ms[0])?'selected':''}>${esc(m)}</option>`).join('')}</select>
+  <div class="chat" id="chat">${chat.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'it'}" id="c_${i}">${m.role==='user'?esc(m.content):md(m.content)}${m.src?`<div class="src">From: ${m.src.map(s=>`<a href="#" onclick="go('entry','${s.id}');return false">${esc(s.title)}</a>`).join(', ')}</div>`:''}<div class="msgact">${m.role!=='user'?`<button class="del" onclick="readText(chat[${i}].content,this)" title="Read aloud">🔊</button>`:`<button class="del" onclick="addMem(chat[${i}].content,'You')" title="Remember this">✦ remember</button>`}</div></div>`).join('')}</div>
+  <textarea id="askText" placeholder="${who==='bloodink'?'Say anything…':'e.g. What does fear do to the eyebrows? Which childhood belief makes someone leave first?'}"></textarea>
+  <div class="row"><button class="mic" onclick="micInto('askText',this)">🎙️</button><button class="btn" id="askBtn" onclick="ask()">${who==='bloodink'?'Send':'Ask'}</button>${chat.length?'<button class="btn ghost" onclick="chat=[];render()">Clear</button>':''}</div>`;
+}
+function target(model){
+  if(model.startsWith('azure:')){let base='';try{base=new URL(String(key('azureEndpoint')).trim()).origin;}catch(e){}if(!base||!key('azureKey'))throw new Error('Azure isn\'t set up on this device yet');return {url:base+'/openai/v1/chat/completions',model:model.slice(6),headers:{'Content-Type':'application/json','api-key':key('azureKey')}};}
+  if(model.startsWith('featherless:')){if(!key('featherlessKey'))throw new Error('Featherless isn\'t set up on this device yet');return {url:'https://api.featherless.ai/v1/chat/completions',model:model.slice(12),headers:{'Content-Type':'application/json','Authorization':'Bearer '+key('featherlessKey')}};}
+  if(!key('apiKey'))throw new Error('Add your OpenRouter key in Settings (or open Bloodink once on this device)');
+  return {url:'https://openrouter.ai/api/v1/chat/completions',model,headers:{'Content-Type':'application/json','Authorization':'Bearer '+key('apiKey'),'HTTP-Referer':location.origin,'X-Title':'Corpus Mundi'}};
+}
+async function ask(){
+  const el=document.getElementById('askText');const q=el.value.trim();if(!q)return;
+  if(!navigator.onLine)return toast('Talking needs the internet. Search and reading aloud still work offline.');
+  const model=document.getElementById('askModel').value;let t;try{t=target(model);}catch(e){return toast(e.message,6000);}
+  const who=set.who||'codex';t.who=who;
+  const hits=rank(q+' '+chat.filter(m=>m.role==='user').slice(-2).map(m=>m.content).join(' '),5);let budget=14000,ctx='';const src=[];
+  for(const {e} of hits){const notes=notesFor(e.id).map(n=>'- '+n.text).join('\n');const block=`### ${e.title} (${sectionTitle(e.section)}${e.mine&&sourceLine(e)?'; '+sourceLine(e):''})\n${e.body}${notes?'\n\nHer notes:\n'+notes:''}\n\n`;if(block.length>budget)continue;budget-=block.length;ctx+=block;src.push({id:e.id,title:e.title});}
+  const facts=memoryBlock()+`[ENCYCLOPEDIA ENTRIES THAT MATCHED]\n${ctx||'(none matched this)'}[END]`;
+  const sys=who==='bloodink'&&bl().systemPrompt
+    ? bl().systemPrompt+'\n\n'+blMemories(q+' '+chat.slice(-4).map(m=>m.content).join(' '))+`---\nRight now T is talking with you from inside Corpus Mundi, her study encyclopedia. You can draw on what it holds below. Stay fully yourself; use the entries only where they help.\n\n`+facts
+    : `You are the voice of Corpus Mundi, T's own encyclopedia, which she keeps for writing dark fantasy (the Threads of Fate books, partly set in the Eighth Sphere, a Weaver world) and for understanding people and the real world. Talk with her warmly and plainly, like a well-read friend. Answer from the entries below first. When you go beyond them, say so in a few words. Never invent sources. If she asks about her own story's canon and the entries don't settle it, ask her rather than inventing.\n\n`+facts;
+  chat.push({role:'user',content:q});el.value='';render();
+  const btn=document.getElementById('askBtn');btn.disabled=true;btn.textContent='…';
+  try{
+    const body={model:t.model,messages:[{role:'system',content:sys},...chat.map(m=>({role:m.role,content:m.content}))],max_tokens:1800,temperature:who==='bloodink'?Number(bl().temperature||.9):.7};
+    const r=await fetch(t.url,{method:'POST',headers:t.headers,body:JSON.stringify(body)});
+    if(!r.ok){let m='';try{m=(await r.json()).error?.message||'';}catch(e){}throw new Error(r.status+(m?' — '+m:''));}
+    const d=await r.json();const a=d.choices?.[0]?.message?.content||'(no answer came back)';
+    chat.push({role:'assistant',content:a,src:src.length?src:null});rememberFrom(q,a,t);
+  }catch(e){chat.push({role:'assistant',content:'That didn\'t go through: '+e.message});}
+  render();
+}
+
+// ── Voice: on-device Whisper first (as in Bloodink), then Groq, then the browser ──
+const HEAR_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+let hearW=null,hearModelLoaded='',hearSeq=0,hearWait=new Map(),rec=null;
+function hearWorker(){
+  const model=set.hearModel||'onnx-community/whisper-base.en';
+  if(hearW&&hearModelLoaded===model)return hearW;
+  if(hearW)hearW.terminate();
+  const code=`let asr=null,am='';async function load(m){if(asr&&am===m)return asr;const T=await import(${JSON.stringify(HEAR_LIB)});try{T.env.allowLocalModels=false;}catch(e){}asr=await T.pipeline('automatic-speech-recognition',m,{dtype:'q8',device:'wasm',progress_callback:x=>{if(x&&x.status==='progress')postMessage({type:'progress',loaded:x.loaded,total:x.total,file:x.file});}});am=m;return asr;}
+let chain=Promise.resolve();onmessage=e=>{const d=e.data;chain=chain.then(async()=>{try{const a=await load(d.model);if(!d.audio){postMessage({id:d.id,type:'ready'});return;}const long=d.audio.length>16000*29;const o=await a(d.audio,long?{chunk_length_s:30,stride_length_s:5}:{});postMessage({id:d.id,type:'text',text:String((o&&o.text)||'')});}catch(err){postMessage({id:d.id,type:'error',message:String(err&&err.message||err)});}});};`;
+  hearW=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})),{type:'module'});hearModelLoaded=model;
+  const files={};
+  hearW.onmessage=e=>{const d=e.data;if(d.type==='progress'){if(d.file&&d.total){files[d.file]=[d.loaded||0,d.total];let l=0,t=0;for(const k in files){l+=files[k][0];t+=files[k][1];}if(t>5e6){const p=Math.floor(l/t*100);if(p%10===0)toast(`Getting the ears ready: ${p}% (first time only)`,3000);}}return;}
+    const o=hearWait.get(d.id);if(!o)return;hearWait.delete(d.id);d.type==='error'?o.rej(new Error(d.message)):o.res(d.text||'');};
+  hearW.onerror=e=>{hearWait.forEach(o=>o.rej(new Error('on-device listening stopped')));hearWait.clear();hearW=null;};
+  return hearW;
+}
+function hearAsk(audio){return new Promise((res,rej)=>{let w;try{w=hearWorker();}catch(e){return rej(e);}const id=++hearSeq;hearWait.set(id,{res,rej});audio?w.postMessage({id,model:hearModelLoaded,audio},[audio.buffer]):w.postMessage({id,model:hearModelLoaded});});}
+async function to16k(blob){const buf=await blob.arrayBuffer();const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const ctx=new OAC(1,16000,16000);const ab=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej);});const a=ab.getChannelData(0);if(ab.numberOfChannels===1)return new Float32Array(a);const b=ab.getChannelData(1),o=new Float32Array(a.length);for(let i=0;i<a.length;i++)o[i]=(a[i]+b[i])/2;return o;}
+function clean(t){t=String(t||'').replace(/\[[^\]]*\]/g,' ').replace(/\s+/g,' ').trim();return /^(you\.?|thank you\.?|\.+)$/i.test(t)?'':t;}
+async function transcribe(blob){
+  const engine=set.hearEngine||'local';
+  if(engine==='local'){try{return clean(await hearAsk(await to16k(blob)));}catch(e){if(!key('groqKey')||!navigator.onLine)throw e;toast('On-device listening had a problem, so Groq is hearing this one',5000);}}
+  if(!key('groqKey'))throw new Error('add a Groq key in Settings, or switch to on-device listening');
+  if(!navigator.onLine)throw new Error('Groq needs the internet; on-device listening works offline');
+  const fd=new FormData();fd.append('file',blob,'voice.'+(blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm'));fd.append('model','whisper-large-v3');
+  const r=await fetch('https://api.groq.com/openai/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+key('groqKey')},body:fd});if(!r.ok)throw new Error('Groq '+r.status);return clean((await r.json()).text);
+}
+function pickMime(){return ['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';}
+async function micInto(fieldId,btn){
+  if(rec){rec.stop();return;}
+  if((set.hearEngine||'local')==='browser')return browserListen(fieldId,btn);
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}catch(e){return toast('The microphone isn\'t allowed for this page');}
+  if((set.hearEngine||'local')==='local')hearAsk(null).catch(()=>{});
+  const mime=pickMime();const parts=[];rec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+  rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data);};
+  rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());btn.classList.remove('rec');btn.classList.remove('on');rec=null;
+    const blob=new Blob(parts,{type:parts[0]?.type||mime||'audio/webm'});if(blob.size<1500)return;toast('Listening back…',20000);
+    try{const t=await transcribe(blob);const f=document.getElementById(fieldId);if(f&&t){f.value=(f.value?f.value.replace(/\s*$/,' '):'')+t;f.dispatchEvent(new Event('input'));}toast(t?'Got it':'I didn\'t catch any words',2500);}catch(e){toast('Couldn\'t hear that: '+e.message,6000);}};
+  rec.start(1000);btn.classList.add(btn.classList.contains('icon')?'on':'rec');toast('Listening… tap the mic again to stop',4000);
+}
+function browserListen(fieldId,btn){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('This browser has no built-in listening; pick on-device in Settings');const r=new SR();r.lang='en-US';r.interimResults=false;btn.classList.add('rec');r.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join(' ');const f=document.getElementById(fieldId);if(f){f.value=(f.value?f.value+' ':'')+t;f.dispatchEvent(new Event('input'));}};r.onend=()=>btn.classList.remove('rec');r.onerror=e=>toast('Listening stopped: '+e.error);r.start();}
+
+// ── Settings ──────────────────────────────────────────────────────────────
+function settingsView(){
+  const b=bl(),has=!!(b.apiKey||b.featherlessKey||b.azureKey);
+  const f=(k,label,ph,type='password')=>`<div class="label">${label}</div><input class="f" type="${type}" id="s_${k}" value="${esc(set[k]||'')}" placeholder="${esc(ph)}">`;
+  return `<article><h1>Settings</h1></article>
+  <div class="box"><h3>Your keys</h3><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="s_useBloodink" ${set.useBloodink?'checked':''}> Use the keys already saved in Bloodink on this device</label>
+  <small class="m">${has?'Bloodink\'s keys are on this device, so OpenRouter, Featherless and Azure work here without typing them again. They\'re only read, never changed.':'No Bloodink keys found on this device yet. Open Bloodink here once, or type keys below.'} Anything you type below is used first, and stays on this device only.</small>
+  ${f('apiKey','OpenRouter key','sk-or-v1-…')}${f('groqKey','Groq key (backup ears)','gsk_…')}${f('featherlessKey','Featherless key','rc_…')}
+  ${f('azureEndpoint','Azure endpoint','https://your-name.openai.azure.com/','text')}${f('azureKey','Azure key','KEY 1')}
+  <div class="label">Azure deployment name(s), one per line</div><textarea id="s_azureDeployments" style="min-height:60px">${esc(set.azureDeployments||'')}</textarea></div>
+  <div class="box"><h3>How it hears you</h3><select class="f" id="s_hearEngine"><option value="local">On this device (free, works offline)</option><option value="groq">Groq (needs internet)</option><option value="browser">The browser's own listening</option></select>
+  <div class="label">How well it hears (on this device)</div><select class="f" id="s_hearModel"><option value="onnx-community/whisper-tiny.en">Quick (about 40 MB)</option><option value="onnx-community/whisper-base.en">Clear (about 77 MB, best for phones)</option><option value="onnx-community/whisper-small.en">Closest (about 250 MB)</option></select>
+  <div class="row"><button class="btn ghost" onclick="prepEars()">⬇ Get the ears ready now</button></div><small class="m">Downloads once per device so speaking works even offline.</small></div>
+  <div class="box"><h3>How it reads to you</h3><select class="f" id="s_readEngine"><option value="device">This device's own voice (works offline)</option><option value="azure">Azure voice (online; uses your Azure Speech key)</option></select>
+  <div class="label">Device voice</div><select class="f" id="s_deviceVoice"></select>
+  <div class="label">Speed</div><input class="f" type="range" id="s_readRate" min="0.6" max="1.6" step="0.05" value="${esc(set.readRate||1)}">
+  ${f('voiceKey','Azure Speech key',(bl().voiceKey?'Using the one saved in Bloodink':'key'))}${f('voiceRegion','Azure Speech region',(bl().voiceRegion||'eastus'),'text')}${f('voiceName','Azure voice name',(bl().voiceName||'en-US-AvaMultilingualNeural'),'text')}
+  <div class="row"><button class="btn ghost" onclick="saveSettings();readText('This is how I sound reading your Corpus.',this)">🔊 Try it</button></div></div>
+  <div class="box"><h3>Copying between your devices</h3><small class="m">${fbReady()?`Your notes copy to your own Firebase (the same one Bloodink uses) in a separate place called <i>encyclopedia</i>, never inside Bloodink's chats. ${esc(syncState||'')}`:'Not set up. Open Bloodink on this device once with sync on, and this copies too.'}</small>
+  <div class="row"><button class="btn ghost" onclick="syncNow()">Copy now</button></div></div>
+  <div class="box"><h3>A copy of everything you added</h3><div class="row"><button class="btn ghost" onclick="exportMine()">⬇ Save a copy</button><label class="btn ghost">⬆ Bring in a copy<input type="file" accept=".json" onchange="importMine(event)" style="display:none"></label></div></div>
+  <div class="row"><button class="btn" onclick="saveSettings()">Save settings</button></div>
+`;
+}
+function saveSettings(){['apiKey','groqKey','featherlessKey','azureEndpoint','azureKey','azureDeployments','hearEngine','hearModel','readEngine','deviceVoice','readRate','voiceKey','voiceRegion','voiceName'].forEach(k=>{const el=document.getElementById('s_'+k);if(el)set[k]=el.value.trim();});set.useBloodink=document.getElementById('s_useBloodink').checked;saveSet();toast('Saved');}
+async function prepEars(){saveSettings();toast('Getting the ears ready…',5000);try{await hearAsk(null);toast('The ears are saved on this device ✓');}catch(e){toast('Couldn\'t get ready: '+e.message,6000);}}
+function exportMine(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({corpusMundi:1,savedAt:new Date().toISOString(),...mine},null,1)],{type:'application/json'}));a.download='corpus-mundi-'+new Date().toISOString().slice(0,10)+'.json';a.click();}
+async function importMine(ev){const f=ev.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.corpusMundi&&!d.codexMundi&&!d.myEncyclopedia)throw new Error('this isn\'t a copy from Corpus Mundi');mine=merge(mine,d);saveMine();render();toast('Brought in, and nothing of yours was replaced');}catch(e){toast(e.message,6000);}}
+// Merge two copies: every item kept by id, the newer version wins, deletions included
+function merge(a,b){const out={};['notes','entries','edits','images','memories','peoples','links'].forEach(k=>{const m=new Map();(a[k]||[]).concat(b[k]||[]).forEach(x=>{const o=m.get(x.id);if(!o||(x.at||0)>(o.at||0))m.set(x.id,x);});out[k]=[...m.values()];});return out;}
+
+// ── Sync to her own Firebase (separate doc, never Bloodink's) ─────────────
+let fbDb=null,fbFns=null,syncState='',syncT=null,unsub=null;
+function fbCfg(){const b=bl();return {apiKey:b.fbApiKey,projectId:b.fbProjectId,appId:b.fbAppId,syncKey:b.fbSyncKey};}
+function fbReady(){const c=fbCfg();return !!(c.apiKey&&c.projectId&&c.appId&&c.syncKey);}
+async function fbInit(){
+  if(fbDb||!fbReady()||!navigator.onLine)return fbDb;
+  const c=fbCfg();
+  const A=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
+  const F=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+  const app=A.getApps().find(x=>x.name==='encyclopedia')||A.initializeApp({apiKey:c.apiKey,authDomain:c.projectId+'.firebaseapp.com',projectId:c.projectId,appId:c.appId},'encyclopedia');
+  fbDb=F.initializeFirestore(app,{experimentalForceLongPolling:true});fbFns=F;
+  unsub=F.onSnapshot(F.doc(fbDb,'encyclopedia',c.syncKey),snap=>{if(!snap.exists())return;try{const d=JSON.parse(snap.data().mine||'{}');const before=JSON.stringify(mine);mine=merge(mine,d);if(JSON.stringify(mine)!==before){localStorage.setItem(LS_MINE,JSON.stringify(mine));render();}}catch(e){}},err=>{syncState='Copying paused: '+err.message;});
+  return fbDb;
+}
+function syncSoon(){clearTimeout(syncT);syncT=setTimeout(syncNow,1500);}
+async function syncNow(){
+  if(!fbReady()){return;}if(!navigator.onLine){syncState='Will copy when you\'re back online';return;}
+  try{await fbInit();const c=fbCfg(),F=fbFns;const ref=F.doc(fbDb,'encyclopedia',c.syncKey);const snap=await F.getDoc(ref);if(snap.exists()){try{mine=merge(mine,JSON.parse(snap.data().mine||'{}'));localStorage.setItem(LS_MINE,JSON.stringify(mine));}catch(e){}}
+    await F.setDoc(ref,{mine:JSON.stringify({...mine,images:(mine.images||[]).filter(x=>!x.local)}),updatedAt:Date.now()});syncState='Copied to your devices ✓';
+  }catch(e){syncState='Couldn\'t copy ('+(e.message||e)+'). Everything is still safe on this device.';}
+  if(route.name==='home'||route.name==='settings')render();
+}
+
+// ── Start ─────────────────────────────────────────────────────────────────
+async function start(){
+  try{const r=await fetch('entries.json',{cache:'no-cache'});SEED=await r.json();localStorage.setItem('enc_seed',JSON.stringify(SEED));}
+  catch(e){try{SEED=JSON.parse(localStorage.getItem('enc_seed')||'null')||SEED;}catch(_){}}
+  addEighth();render();syncNow();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ── The Eighth Sphere: her own world. Lives only in her data (this device and her own sync), never in entries.json ──
+const EIGHTH={id:'eighth',title:'The Eighth Sphere',intro:'Your own world. Everything here is yours alone: it stays on this device and in your own copy, and it is never part of the shared encyclopedia.'};
+const W_KINDS=[['place','Places','place'],['creature','Creatures','creature'],['custom','Customs','custom'],['language','Language','word or saying'],['other','Other','note']];
+const P_KINDS=[['about','Who they are','page about them'],['body','Bodies and senses','page'],['place','Places','place'],['custom','Customs','custom'],['language','Language','word or saying'],['creature','Creatures','creature'],['other','Other','note']];
+const LOOKS=[['silk','Silk and shadow'],['deep','Deep water'],['ember','Ember'],['mist','Mist'],['stone','Stone']];
+function addEighth(){if(!SEED.sections.some(s=>s.id==='eighth'))SEED.sections.push(EIGHTH);}
+function peoples(){return live(mine.peoples||[]).sort((a,b)=>(a.made||a.at)-(b.made||b.at));}
+function people(id){return (mine.peoples||[]).find(p=>p.id===id&&!p.deleted);}
+function worldEntries(kind,pid){return live(mine.entries).filter(e=>e.section==='eighth'&&e.kind===kind&&(e.people||'')===(pid||'')).sort((a,b)=>(a.made||a.at)-(b.made||b.at));}
+function lookOf(){const r=route;let pid='';if(r.name==='people')pid=r.arg;else if(r.name==='entry'){const e=entry(r.arg);if(e&&e.section==='eighth')pid=e.people||'';}return pid&&people(pid)?(people(pid).look||'silk'):'';}
+function worldList(kinds,pid){return kinds.map(([k,label,noun])=>{const es=worldEntries(k,pid);return `<h2 class="shelf">${esc(label)}</h2>`+es.map(e=>`<div class="card" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}</h3><p>${e.body?esc(plain(e.body)).slice(0,140)+'…':'<i>Empty, waiting for you</i>'}</p></div>`).join('')+`<div class="row"><button class="btn ghost" onclick="newWorld('${k}','${pid||''}','${esc(noun)}')">＋ New ${esc(noun)}</button></div>`;}).join('');}
+function eighthView(){
+  const intro=live(mine.entries).find(e=>e.id==='eighth-intro');
+  return `<div class="secthead">${emb('eighth')}</div><article class="illum" style="text-align:center"><h1>The Eighth Sphere</h1></article><div class="intro"><p>${esc(EIGHTH.intro)}</p></div><div class="rule">✦</div>`+
+  `<div class="card worldintro" onclick="openIntro()"><h3>What the Eighth Sphere is</h3><p>${intro&&intro.body?esc(plain(intro.body)).slice(0,220)+'…':'<i>Empty, waiting for you. What the sphere is, what it promises from outside, and what it does once you are in.</i>'}</p></div>`+
+  `<h2 class="shelf">Peoples</h2><div class="grid">`+peoples().map(p=>`<div class="card sidecard look-${esc(p.look||'silk')}" onclick="go('people','${p.id}')">${emb('eighth')}<h3>${esc(p.name)}</h3><span class="count">${live(mine.entries).filter(e=>e.section==='eighth'&&e.people===p.id).length} PAGES</span></div>`).join('')+
+  `<div class="card sidecard addpeople" onclick="addPeople()"><h3>＋ Add a people</h3><p>Each people gets its own section and its own look.</p></div></div>`+
+  `<h2 class="shelf" style="margin-top:26px">The whole world</h2>`+worldList(W_KINDS,'')+linkedFrom(null);
+}
+function openIntro(){let e=mine.entries.find(x=>x.id==='eighth-intro');if(!e){e={id:'eighth-intro',section:'eighth',kind:'intro',title:'What the Eighth Sphere is',body:'',at:Date.now(),made:Date.now()};mine.entries.push(e);saveMine();}else if(e.deleted){e.deleted=false;e.at=Date.now();saveMine();}go('entry','eighth-intro');if(!e.body)setTimeout(()=>editEntry('eighth-intro'),0);}
+function peopleView(pid){
+  const p=people(pid);if(!p)return '<p>That people isn\'t here.</p>';
+  return `<button class="back" onclick="go('section','eighth')">‹ The Eighth Sphere</button><div class="secthead">${emb('eighth')}</div><article class="illum" style="text-align:center"><h1>${esc(p.name)}</h1></article>`+
+  `<div class="row" style="justify-content:center"><label class="m">Look</label><select class="f" style="max-width:200px" onchange="setLook('${pid}',this.value)">${LOOKS.map(([k,l])=>`<option value="${k}" ${k===(p.look||'silk')?'selected':''}>${l}</option>`).join('')}</select><button class="btn ghost" onclick="renamePeople('${pid}')">Rename</button><button class="btn danger" onclick="delPeople('${pid}')">Delete</button></div><div class="rule">✦</div>`+
+  worldList(P_KINDS,pid)+linkedFrom('people:'+pid);
+}
+function addPeople(){const n=(prompt('Name of the people')||'').trim();if(!n)return;const look=prompt('A look for their section: silk, deep (deep water), ember, mist or stone','silk')||'silk';const id='ppl-'+uid();mine.peoples=mine.peoples||[];mine.peoples.push({id,name:n,look:LOOKS.some(l=>l[0]===look.trim().toLowerCase())?look.trim().toLowerCase():'silk',at:Date.now(),made:Date.now()});saveMine();go('people',id);}
+function setLook(pid,v){const p=people(pid);if(p){p.look=v;p.at=Date.now();saveMine();render();}}
+function renamePeople(pid){const p=people(pid);const n=(prompt('New name',p.name)||'').trim();if(n){p.name=n;p.at=Date.now();saveMine();render();}}
+function delPeople(pid){const p=people(pid);const n=live(mine.entries).filter(e=>e.people===pid).length;if(!confirm(`Delete ${p.name}${n?` and their ${n} page${n>1?'s':''}`:''}?`))return;p.deleted=true;p.at=Date.now();live(mine.entries).filter(e=>e.people===pid).forEach(e=>{e.deleted=true;e.at=Date.now();e.body='';});saveMine();go('section','eighth');}
+function newWorld(kind,pid,noun){const t=(prompt('Name of the '+noun)||'').trim();if(!t)return;const id='w-'+uid();mine.entries.push({id,section:'eighth',kind,people:pid||'',title:t,body:'',at:Date.now(),made:Date.now()});saveMine();go('entry',id);setTimeout(()=>editEntry(id),0);}
+// "Inspires": a real-world entry feeding something in her world
+function linkTarget(to){if(to.startsWith('people:')){const p=people(to.slice(7));return p?{name:p.name,open:`go('people','${p.id}')`}:null;}const e=entry(to);return e&&!e.deleted?{name:e.title,open:`go('entry','${e.id}')`}:null;}
+function inspiresBlock(id){const e=entry(id);if(!e)return '';
+  if(e.section==='eighth'){const from=live(mine.links||[]).filter(l=>l.to===id).map(l=>({l,e:entry(l.from)})).filter(x=>x.e);return from.length?`<div class="inspires"><h2>Inspired by</h2>${from.map(x=>`<a href="#" onclick="go('entry','${x.e.id}');return false">${esc(x.e.title)}</a>`).join('')}</div>`:'';}
+  const to=live(mine.links||[]).filter(l=>l.from===id).map(l=>({l,t:linkTarget(l.to)})).filter(x=>x.t);
+  return `<div class="inspires">${to.length?`<h2>Inspires in the Eighth Sphere</h2>`+to.map(x=>`<span class="ilink"><a href="#" onclick="${x.t.open};return false">${esc(x.t.name)}</a><button class="del" title="Remove" onclick="unlink('${x.l.id}')">✕</button></span>`).join(''):''}<div class="row"><button class="btn ghost" onclick="inspirePanel('${id}')">✦ Inspires…</button></div><div id="inspBox"></div></div>`;}
+function linkedFrom(to){if(!to)return '';const from=live(mine.links||[]).filter(l=>l.to===to).map(l=>entry(l.from)).filter(Boolean);return from.length?`<div class="inspires"><h2>Inspired by</h2>${from.map(e=>`<a href="#" onclick="go('entry','${e.id}');return false">${esc(e.title)}</a>`).join('')}</div>`:'';}
+function inspirePanel(id){const ps=peoples(),es=live(mine.entries).filter(e=>e.section==='eighth'&&e.kind!=='intro');
+  if(!ps.length&&!es.length){document.getElementById('inspBox').innerHTML='<p class="m">Your Eighth Sphere is empty so far. Add a people or a place there first, then link it here.</p>';return;}
+  document.getElementById('inspBox').innerHTML=`<div class="box"><h3>What does this inspire?</h3><select class="f" id="inspTo">${ps.map(p=>`<option value="people:${p.id}">${esc(p.name)} (people)</option>`).join('')}${es.map(e=>`<option value="${e.id}">${esc(e.title)}${e.people&&people(e.people)?' · '+esc(people(e.people).name):''}</option>`).join('')}</select><div class="row"><button class="btn" onclick="saveLink('${id}')">Link it</button><button class="btn ghost" onclick="document.getElementById('inspBox').innerHTML=''">Cancel</button></div></div>`;}
+function saveLink(from){const to=document.getElementById('inspTo').value;mine.links=mine.links||[];if(live(mine.links).some(l=>l.from===from&&l.to===to))return toast('Already linked');mine.links.push({id:'l-'+uid(),from,to,at:Date.now()});saveMine();render();toast('Linked');}
+function unlink(lid){const l=(mine.links||[]).find(x=>x.id===lid);if(l){l.deleted=true;l.at=Date.now();saveMine();render();}}
+
+addEventListener('online',()=>{render();syncNow();});addEventListener('offline',render);
+start();
+</script>
+</body>
+</html>
