@@ -73,6 +73,36 @@
    "title": "Folk magic",
    "intro": "Everyday magic and ritual from many traditions: protection, binding, healing and the people who keep it. Living traditions, described with respect.",
    "cover": "Nazar (amulet)"
+  },
+  {
+   "id": "body",
+   "title": "Body and senses",
+   "intro": "How a body feels from the inside: the nervous system under threat, the hidden inner senses, touch, smell and taste. The ground floor of every somatic sentence.",
+   "cover": "Purkinje cell"
+  },
+  {
+   "id": "arthropods",
+   "title": "Spiders and other arthropods",
+   "intro": "Spinners, hunters and armored ones: how spiders make silk, sense through their webs, hunt and court, and the scorpions and insects who share the jointed-leg family.",
+   "cover": "Maratus volans"
+  },
+  {
+   "id": "deepsea",
+   "title": "The deep sea",
+   "intro": "The largest living space on Earth and the darkest: crushing pressure, cold, living light, and minds very unlike ours.",
+   "cover": "Atolla wyvillei"
+  },
+  {
+   "id": "plants",
+   "title": "Plants and herbs",
+   "intro": "Roots, leaves and the people who know them: folk and rootwork herbs, how plants signal each other, and the plants that kill.",
+   "cover": "Digitalis purpurea"
+  },
+  {
+   "id": "language",
+   "title": "Language and word roots",
+   "intro": "Where words come from and how languages are built: roots that hold history, sounds and grammars from everywhere, names, proverbs and drums that speak.",
+   "cover": "Rosetta Stone"
   }
  ],
  "entries": [
@@ -845,6 +875,201 @@
     "Wakan Sansai Zue"
    ],
    "seed": true
+  },
+  {
+   "id": "body-the-nervous-system-under-threat",
+   "section": "body",
+   "title": "The nervous system under threat",
+   "body": "When the brain reads danger, the **sympathetic nervous system** fires within a fraction of a second, long before conscious thought catches up. Adrenaline arrives in seconds; cortisol builds over minutes and lingers for hours. See [[The body]] for what this looks like from outside.\n\n- **Heart and breath:** heart rate and blood pressure jump, breath goes fast and high in the chest.\n- **Blood moves:** blood pulls away from the skin, hands and gut toward the big muscles. Hands go cold and pale, the stomach \"drops\", digestion stops.\n- **Mouth goes dry** because saliva production falls.\n- **Senses narrow:** tunnel vision, sounds fading out (police researchers call it auditory exclusion), time stretching or skipping.\n- **Fine skills fail:** fingers turn clumsy; keys and buttons become hard. Big movements still work.\n- **Freeze and collapse:** some animals and people go still or limp when escape looks impossible. In animals this is called tonic immobility. It is a reflex, not a choice.\n- **After it ends:** shaking, sudden tiredness, cold, nausea, crying or laughing as the body burns off the surge. The **parasympathetic** system brings the heart back down, slowly.\n\nPolyvagal theory (Stephen Porges) is popular for describing these states; many physiologists dispute its biology, so treat it as a useful map rather than settled fact.\n\nFor writing: the body acts first and the mind narrates second. Order the sensations the way the body delivers them: jolt, heat or cold, the narrowing, and only then the thought.",
+   "order": 1,
+   "seed": true,
+   "pictures": [
+    "Sympathetic nervous system",
+    "Adrenal gland",
+    "Fight-or-flight response"
+   ]
+  },
+  {
+   "id": "body-the-inner-senses-interoception-proprioception-balance",
+   "section": "body",
+   "title": "The inner senses: interoception, proprioception, balance",
+   "body": "We have far more than five senses. Several of them point inward.\n\n| Sense | What it reads | Where it lives |\n| --- | --- | --- |\n| Interoception | Heartbeat, breath, hunger, fullness, bladder, the gut | Nerves from the organs, mapped in the insula of the brain |\n| Proprioception | Where each limb is, without looking | Muscle spindles and tendon organs |\n| Balance (vestibular) | Tilt, spin, falling, speeding up | Inner ear: three looping canals and tiny crystals called otoliths |\n| Nociception | Damage and the threat of it | Free nerve endings everywhere |\n| Thermoception | Heat and cold | Separate warm and cold receptors in the skin |\n\n- **Emotion is partly interoception.** A 2014 study (Nummenmaa and colleagues) had over 700 people color where they felt each emotion. Anger and fear lit up the chest and arms, sadness drained the limbs, shame burned the face, happiness filled the whole body. See [[Faces: where each feeling lives]].\n- **People differ** in how clearly they feel their own heartbeat, and that clarity shapes how strongly they feel emotion.\n- **Proprioception lost:** people who lose it, through rare nerve damage, can only move by watching their limbs.\n- **Vertigo** happens when the inner ear and the eyes disagree.\n\nFor writing: the inner senses are where a feeling lands before it has a name, a heartbeat felt in the throat, the floor tilting, the gut going hollow.",
+   "order": 2,
+   "seed": true,
+   "pictures": [
+    "Proprioception",
+    "Insular cortex",
+    "Vestibular system"
+   ]
+  },
+  {
+   "id": "body-touch-smell-and-taste",
+   "section": "body",
+   "title": "Touch, smell and taste",
+   "body": "**Touch** is several senses in one skin:\n\n- **Meissner corpuscles:** light touch and flutter, packed in the fingertips and lips.\n- **Merkel cells:** fine edges and texture, how you read a coin in your pocket.\n- **Pacinian corpuscles:** deep pressure and vibration.\n- **Ruffini endings:** skin stretching, as when a joint bends.\n- **C-tactile nerves:** slow nerves that fire best for a gentle stroke at about the speed of a caress. They run to emotional areas of the brain and seem built for social and loving touch.\n\n**Smell** is the oldest, most direct sense. Signals from the nose reach the amygdala and hippocampus, centers of emotion and memory, without first passing the thalamus the way sight and hearing do. That is why a scent can return a whole year of your life before you know what you smelled. Humans have about 400 kinds of smell receptor.\n\n**Taste** has five basics (sweet, salt, sour, bitter, umami), but most of what we call flavor is smell rising from the back of the mouth. Hold your nose and an apple and an onion taste nearly the same.\n\n**Synesthesia:** in a few percent of people the senses cross for real: letters have colors, sounds have shapes, words have tastes. Grapheme-to-color is the most common kind.\n\nFor writing: smell for memory, C-tactile touch for tenderness, crossed senses for metaphor that still feels true.",
+   "order": 3,
+   "seed": true,
+   "pictures": [
+    "Pacinian corpuscle",
+    "Olfactory bulb",
+    "Synesthesia"
+   ]
+  },
+  {
+   "id": "arthropods-how-spiders-spin",
+   "section": "arthropods",
+   "title": "How spiders spin",
+   "body": "Every spider makes silk, and many make several kinds. See also [[Spiders and silk (for Weaver worldbuilding)]].\n\n- **Spinnerets:** most spiders have three pairs at the tip of the abdomen, each a cluster of tiny spigots, and they move them like fingers.\n- **Silk starts liquid.** It is stored as a protein soup in the glands and turns solid as it is pulled out. Spiders draw silk with their legs or their own weight; they cannot simply squirt a strong thread.\n- **An orb weaver's seven glands:**\n\n| Gland | Silk | Use |\n| --- | --- | --- |\n| Major ampullate | Dragline | Safety line and web frame, very strong |\n| Minor ampullate | Auxiliary | Temporary spiral while building |\n| Flagelliform | Capture spiral | Very stretchy core of the sticky spiral |\n| Aggregate | Glue | Sticky droplets on the spiral |\n| Aciniform | Wrapping | Swathing prey, lining egg sacs |\n| Tubuliform | Egg case | Tough outer case for eggs |\n| Piriform | Attachment | Cement discs that glue lines to surfaces |\n\n- **Strength:** dragline silk is about as strong as steel by weight and tougher than Kevlar, because it stretches before it breaks.\n- **Combed silk:** cribellate spiders have a plate (the cribellum) and a comb of leg hairs (the calamistrum) to tease out woolly silk that catches by tangling, not glue.\n- **Silk for everything:** draglines, sperm webs, egg sacs, diving bells (the water spider), nets thrown by hand (net-casting spiders), and threads for ballooning.\n\nFor writing: silk is pulled, not poured, and every kind has its own gland, texture and job.",
+   "order": 1,
+   "seed": true,
+   "pictures": [
+    "Spinneret",
+    "Orb-weaver spider",
+    "Cribellum"
+   ]
+  },
+  {
+   "id": "arthropods-spider-senses-and-the-hunt",
+   "section": "arthropods",
+   "title": "Spider senses and the hunt",
+   "body": "**Senses**\n\n- **Vibration:** slit organs near the leg joints read tiny strains in the exoskeleton; a web becomes part of the body's senses. A 2017 paper (Japyassú and Laland) argued the web works as part of the spider's mind.\n- **Air:** long hairs called trichobothria feel the airflow of a moving fly.\n- **Taste and smell:** chemical-sensing hairs on the legs and pedipalps let spiders taste what they touch.\n- **Eyes:** most have eight. Jumping spiders have two big forward eyes with movable retinas and see color and depth well.\n\n**Hunting styles**\n\n- **Orb, sheet and funnel webs:** wait and feel.\n- **Trapdoor spiders:** burrow behind a silk-hinged lid and burst out.\n- **Spitting spiders:** squirt a zigzag of venomous glue that pins prey.\n- **Bolas spiders:** swing a single sticky ball and give off a scent copying female moths, so only male moths come.\n- **Portia jumping spiders:** hunt other spiders, pluck their webs to copy prey, and plan detours to reach a target they lose sight of.\n\n**Venom and feeding:** fangs on the chelicerae inject venom through a duct that opens near the fang tip. Spiders then pour digestive fluid on or into the prey and drink it liquefied. Almost all spider venom is harmless to people; widows and recluses are the notable exceptions.\n\nFor writing: a spider knows its world through touch and tremor first, sight second (except the jumpers).",
+   "order": 2,
+   "seed": true,
+   "pictures": [
+    "Portia fimbriata",
+    "Bolas spider",
+    "Scytodes thoracica"
+   ]
+  },
+  {
+   "id": "arthropods-courtship-mothers-and-the-armored-kin",
+   "section": "arthropods",
+   "title": "Courtship, mothers and the armored kin",
+   "body": "**Courtship is dangerous.** A male must be read as a suitor, not a meal.\n\n- **Peacock spiders** (*Maratus*) raise a bright fan from the abdomen and dance with drumming legs.\n- **Web plucking:** male web spiders signal with a rhythm of plucks unlike struggling prey.\n- **Nuptial gifts:** the nursery web spider (*Pisaura mirabilis*) wraps a prey item in silk for the female. Some males offer empty or worthless wrapped gifts.\n- **Sexual cannibalism** happens in some species, but most males survive mating.\n\n**Mothers:** wolf spiders carry their egg sac, then dozens of spiderlings on their back. In some social *Stegodyphus* spiders, the young eat their mother (matriphagy). A few species, like *Anelosimus eximius*, live in colonies of thousands sharing one web.\n\n**Scorpions:** glow blue-green under ultraviolet light because of a substance in their cuticle. Couples hold claws in a courtship walk, and mothers carry their young on their backs.\n\n**All arthropods** wear their skeleton outside, built of chitin. To grow they must molt, and for a while afterward they are soft and helpless while the new armor hardens.\n\nFor writing: courtship as negotiation with a predator, and the soft, defenseless hours after a molt.",
+   "order": 3,
+   "seed": true,
+   "pictures": [
+    "Maratus volans",
+    "Pisaura mirabilis",
+    "Scorpion"
+   ]
+  },
+  {
+   "id": "deepsea-zones-of-the-deep",
+   "section": "deepsea",
+   "title": "Zones of the deep",
+   "body": "| Zone | Depth | Light |\n| --- | --- | --- |\n| Sunlight (epipelagic) | 0 to 200 m | Bright to dim |\n| Twilight (mesopelagic) | 200 to 1,000 m | Faint blue, then none to plants |\n| Midnight (bathypelagic) | 1,000 to 4,000 m | No sunlight at all |\n| Abyss (abyssopelagic) | 4,000 to 6,000 m | Dark, near freezing |\n| Trenches (hadal) | to about 11,000 m | Dark; the Challenger Deep is about 10,900 m |\n\n- **Pressure:** one more atmosphere every 10 m. At the bottom of the Challenger Deep it is over a thousand times the air pressure at the surface. Deep fish use a molecule called TMAO to keep their proteins from being crushed out of shape.\n- **Cold:** below the twilight zone the water stays around 2 to 4 °C.\n- **Red disappears first** with depth, so many deep animals are red or black: invisible.\n- **The nightly migration:** every night, a huge mass of animals rises from the twilight zone to feed near the surface and sinks again by dawn. It is the largest migration on Earth.\n- **Marine snow:** a slow fall of dead plankton, waste and mucus that feeds most of the deep.\n- **Hydrothermal vents,** found in 1977 near the Galápagos, gush hot mineral water. Life there runs on chemical energy, not sunlight: giant tube worms have no mouth or gut and are fed by bacteria living inside them.\n\nFor writing: a world shaped by pressure, cold, and a darkness where light itself becomes language.",
+   "order": 1,
+   "seed": true,
+   "pictures": [
+    "Mesopelagic zone",
+    "Hydrothermal vent",
+    "Marine snow"
+   ]
+  },
+  {
+   "id": "deepsea-living-light",
+   "section": "deepsea",
+   "title": "Living light",
+   "body": "In the open ocean, most animals make light. A 2017 survey (Martini and Haddock) found about three in four animals in the water column can glow.\n\n- **How:** a molecule called luciferin reacts with oxygen, helped by an enzyme, luciferase. Some animals make it themselves; others farm glowing bacteria.\n- **Mostly blue-green,** the color that travels farthest through water.\n- **Counter-illumination:** hatchetfish and many squid glow on their bellies to erase their silhouette against the faint light from above.\n- **Lures:** anglerfish dangle a glowing tip filled with bacteria in front of their mouths.\n- **Burglar alarm:** the *Atolla* jellyfish, when attacked, flashes a spinning ring of blue light that may summon bigger predators to eat its attacker.\n- **Glowing smoke:** the vampire squid releases sticky clouds of glowing mucus to blind and confuse.\n- **A private searchlight:** some dragonfish make red light, which most deep animals cannot see, and see it themselves.\n- **Anglerfish love:** in some species the tiny male bites a female and fuses to her for life, sharing her blood.\n\nFor writing: light used to hide, lure, warn, confuse and court. In the deep, every glow is a message.",
+   "order": 2,
+   "seed": true,
+   "pictures": [
+    "Atolla wyvillei",
+    "Anglerfish",
+    "Malacosteus niger"
+   ]
+  },
+  {
+   "id": "deepsea-cephalopod-minds",
+   "section": "deepsea",
+   "title": "Cephalopod minds",
+   "body": "Octopuses, squid and cuttlefish evolved large brains on a path entirely separate from ours.\n\n- **Thinking arms:** an octopus has about 500 million neurons, roughly two-thirds of them in its arms. Each arm can taste, touch and act partly on its own.\n- **Tasting by touch:** the suckers carry chemical receptors, so touching is tasting.\n- **Three hearts and blue blood:** the blood uses copper-based hemocyanin to carry oxygen.\n- **Living color:** skin cells called chromatophores stretch open to show color in a fraction of a second; other cells reflect and scatter light. Octopus skin may sense light directly.\n- **Clever:** veined octopuses carry coconut shells to hide in later; octopuses escape tanks, unscrew jars and recognize individual people.\n- **The vampire squid** (*Vampyroteuthis infernalis*) is neither vampire nor squid: it drifts in low-oxygen water and eats marine snow with sticky filaments.\n- **Giant squid** live deep and were first filmed alive in their own habitat in 2012.\n\nFor writing: a mind spread through a whole body, emotion shown as shifting color, a thinking creature with no common ancestor in thought with us.",
+   "order": 3,
+   "seed": true,
+   "pictures": [
+    "Octopus",
+    "Vampire squid",
+    "Giant squid"
+   ]
+  },
+  {
+   "id": "plants-herbs-of-rootwork-and-folk-healing",
+   "section": "plants",
+   "title": "Herbs of rootwork and folk healing",
+   "body": "Plants are the heart of rootwork and of folk healing across Africa, the Americas and beyond. See [[Rootwork and conjure]] and [[Protection around the world]]. Many of these plants are strong or toxic: they are worked with, carried or burned far more than eaten.\n\n| Plant | Traditional use |\n| --- | --- |\n| High John the Conqueror root (*Ipomoea purga*, jalap) | Luck, strength, winning; named for the folk hero High John who could not be broken |\n| Low John (trillium root) | Family matters, legal help |\n| Devil's shoestring (*Viburnum* roots) | Tripping up harm, luck in work |\n| Five-finger grass (cinquefoil) | \"Whatever five fingers can do\", protection and favor |\n| Mugwort | Dreams, visions, divination across Europe and Asia |\n| Rue | Protection against the evil eye, from the Mediterranean to Latin America; its sap can burn skin in sunlight |\n| Hyssop | Cleansing; \"purge me with hyssop\" (Psalm 51) |\n| Angelica root | Protection, women's strength |\n\n- **Knowledge is lineage:** this work was carried by enslaved Africans and their descendants, blending West and Central African plant knowledge with Native American and European herbs.\n- **Jalap is a strong purgative** when eaten; the root is carried, not consumed.\n\nFor writing: an herb is never just a plant in this tradition; it has a name, a story, a job and a way to be handled.",
+   "order": 1,
+   "seed": true,
+   "pictures": [
+    "Ipomoea purga",
+    "Artemisia vulgaris",
+    "Ruta graveolens"
+   ]
+  },
+  {
+   "id": "plants-how-plants-signal-roots-fungi-and-air",
+   "section": "plants",
+   "title": "How plants signal: roots, fungi and air",
+   "body": "Plants have no nerves or brain, yet they sense and answer their world. See also [[Trees]].\n\n- **Underground networks:** most plants partner with mycorrhizal fungi, whose threads wrap or enter the roots and trade water and minerals for sugar. Suzanne Simard's 1997 study traced carbon moving between birch and fir through fungi. How much trees truly share this way is debated today; a 2023 review warned the \"wood wide web\" story has run ahead of the evidence.\n- **Scent alarms:** chewed leaves release airborne chemicals. Neighbors can ready their defenses, and some plants call in the enemies of their attackers, like lima beans summoning predatory mites.\n- **Touch:** *Mimosa pudica* folds its leaves when touched. In a 2014 experiment by Monica Gagliano, plants dropped again and again stopped folding, as if they had learned the fall was harmless, and kept that for weeks.\n- **Sound:** a 2023 study (Khait and colleagues) recorded stressed tomato and tobacco plants giving off ultrasonic clicks, too high for us to hear.\n- **Sleep movements:** many legumes fold their leaves at night, a rhythm that continues even in constant darkness.\n- **Turning to light:** shoots bend toward light as a hormone gathers on the shaded side and makes it grow faster.\n\nFor writing: slow lives, answering in hours and seasons; patience as a form of awareness.",
+   "order": 2,
+   "seed": true,
+   "pictures": [
+    "Mycorrhizal network",
+    "Mimosa pudica",
+    "Nyctinasty"
+   ]
+  },
+  {
+   "id": "plants-plants-that-kill",
+   "section": "plants",
+   "title": "Plants that kill",
+   "body": "Many poisons are also medicines; the line is the amount and the hand that gives it. This is history and lore, not a guide.\n\n| Plant | What it holds | Story |\n| --- | --- | --- |\n| Foxglove | Heart glycosides | William Withering learned of it from a folk healer's recipe in 1785; digoxin is still a heart drug |\n| Deadly nightshade (*Atropa belladonna*) | Atropine | \"Beautiful lady\": once dropped in eyes to widen the pupils |\n| Hemlock | Coniine | The poison given to Socrates; a creeping paralysis with a clear mind |\n| Water hemlock | Cicutoxin | Violent seizures; one of the most toxic plants of North America |\n| Monkshood (aconite, wolfsbane) | Aconitine | Tingling and numbness, then the heart fails; wolf-poison of legend |\n| Datura (jimsonweed) | Tropane alkaloids | Soldiers at Jamestown in 1676 ate it and spent days in a delirium |\n| Calabar bean | Physostigmine | Used in Efik ordeal trials in what is now Nigeria; later a medicine |\n| Castor bean | Ricin | The oil is pressed safe; the seed's protein is deadly |\n\nFor writing: each poison has its own course through the body, its own symptoms and its own history. Readers notice when a poisoning is vague.",
+   "order": 3,
+   "seed": true,
+   "pictures": [
+    "Digitalis purpurea",
+    "Atropa belladonna",
+    "Physostigma venenosum"
+   ]
+  },
+  {
+   "id": "language-word-roots-words-that-carry-their-history",
+   "section": "language",
+   "title": "Word roots: words that carry their history",
+   "body": "A root is a word's oldest bone. Different language families build from roots in very different ways.\n\n- **Arabic and Hebrew** build from three-consonant roots. *K-T-B* means writing: *kataba* \"he wrote\", *kitāb* \"book\", *kātib* \"writer\", *maktab* \"desk, office\". *S-L-M* gives *salām*, *shalom* and *Islam*.\n- **Bantu languages** build with prefixes on a root. From *-ntu*, \"person\": *mu-ntu* \"a person\", *ba-ntu* \"people\", *ubu-ntu* \"personhood, humanity toward others\".\n- **Weaving hides in English.** Latin *texere*, \"to weave\", gives both *textile* and *text*: a text is a woven thing. *Subtle* is from *sub tela*, \"under the weave\". *Line* comes from *linum*, flax.\n- **Words that crossed the Atlantic** with enslaved Africans: *okra* (from Igbo), *gumbo* (from a Bantu word for okra), and very likely *banana* (from West Africa).\n- **Silk** probably traces back through Greek *sērikos*, from the Seres, the Greek name for the people of the silk lands of East Asia.\n- **Venom** comes from Latin *venenum*, which first meant a potion or drug of any kind, even a love potion; some scholars link it to Venus.\n\nFor writing: a root shows what a people thought belonged together. Words born from one root can make an invented culture feel old.",
+   "order": 1,
+   "seed": true,
+   "pictures": [
+    "Triliteral root",
+    "Ubuntu philosophy",
+    "Okra"
+   ]
+  },
+  {
+   "id": "language-how-languages-are-built",
+   "section": "language",
+   "title": "How languages are built",
+   "body": "**Sounds**\n\n- **Clicks** are ordinary consonants in Khoe and San languages, and Xhosa and Zulu borrowed them.\n- **Tone:** in Yoruba, Mandarin and many others, pitch changes meaning. Yoruba has three level tones.\n- **Vowel harmony:** in Turkish and Finnish the vowels in a word must belong to the same family.\n\n**Grammar types**\n\n| Type | How words work | Examples |\n| --- | --- | --- |\n| Isolating | Mostly one meaning per word, little changing | Mandarin, Vietnamese |\n| Agglutinating | Pieces stacked onto a root, each with one job | Turkish, Swahili, Quechua |\n| Fusional | Endings carry several meanings at once | Spanish, Russian |\n| Polysynthetic | A whole sentence can be one word | Inuktitut, Mohawk |\n\n- **Evidentiality:** Quechua and Turkish mark how you know something, whether you saw it or heard it from others.\n- **Noun classes:** Swahili sorts nouns into classes with their own prefixes: people take *m-/wa-* (*mtu*, *watu*), many trees and plants take *m-/mi-* (*mti*, *miti*).\n\n**Building a language for a people**\n\n1. Start with the sounds their mouths can make and the sounds they never make.\n2. Make a few dozen roots for what matters most to them.\n3. Add a handful of rules for building words from roots.\n4. Let sounds change over time so older and newer words differ.\n\nFor writing: what a language must mark, like how you know or who is related to whom, shows what its speakers care about.",
+   "order": 2,
+   "seed": true,
+   "pictures": [
+    "Click consonant",
+    "Polysynthetic language",
+    "Swahili language"
+   ]
+  },
+  {
+   "id": "language-names-proverbs-and-drums-that-speak",
+   "section": "language",
+   "title": "Names, proverbs and drums that speak",
+   "body": "- **Names that tell a story.** Yoruba names often carry the family's circumstance: *Babátúndé*, \"father has returned\", given to a boy born after a grandfather's death. Akan day names come from the day of birth: Kofi or Afua for Friday, Kwame or Ama for Saturday.\n- **Proverbs as argument.** In many West African courts and councils a well-placed proverb wins a case. Chinua Achebe wrote that among the Igbo \"proverbs are the palm-oil with which words are eaten\".\n- **Talking drums:** the Yoruba *dùndún*, squeezed under the arm, copies the tones of speech so closely that it can send names, praise and messages.\n- **Whistled languages:** Silbo Gomero in the Canary Islands and the \"bird language\" of Kuşköy in Turkey turn speech into whistles that carry across valleys.\n- **Name taboos:** many peoples avoid saying certain names. In some Aboriginal Australian communities the name of someone who has died is not spoken for a time. In Germanic languages the bear's old name was replaced, probably out of fear, by \"the brown one\", which became *bear*.\n\nFor writing: what a people will not say, and how they say it sideways, tells as much as their words.",
+   "order": 3,
+   "seed": true,
+   "pictures": [
+    "Talking drum",
+    "Akan names",
+    "Silbo Gomero"
+   ]
   }
  ]
 }
