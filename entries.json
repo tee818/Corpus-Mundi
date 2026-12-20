@@ -3,6 +3,12 @@
  "builtAt": "2026-12-20",
  "sections": [
   {
+   "id": "watching",
+   "title": "Watching and reading",
+   "intro": "Whatever you are watching or reading and want to talk over with Bloodink: your notes, your favourite moments, and a living board of who is tied to whom, episode by episode.",
+   "cover": "A television and a stack of books"
+  },
+  {
    "id": "human",
    "title": "Human",
    "intro": "Faces, bodies, minds and the logic underneath feeling. Every entry here is a tool for writing people (and Weavers) whose reactions feel true.",
@@ -103,12 +109,6 @@
    "title": "Language and word roots",
    "intro": "Where words come from and how languages are built: roots that hold history, sounds and grammars from everywhere, names, proverbs and drums that speak.",
    "cover": "Rosetta Stone"
-  },
-  {
-   "id": "watching",
-   "title": "Watching and reading",
-   "intro": "Whatever you are watching or reading and want to talk over with Bloodink: your notes, your favourite moments, and a living board of who is tied to whom, episode by episode.",
-   "cover": "Movie theater"
   }
  ],
  "entries": [

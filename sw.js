@@ -1,7 +1,7 @@
 // Keeps Corpus Mundi opening with no internet: the page, its entries and icon are
 // saved on the device, and fonts, pictures and the listening library are kept once seen.
 // Calls to AI services and Firebase always go live.
-const CACHE='enc-v21',MEDIA='enc-media-v1';
+const CACHE='enc-v23',MEDIA='enc-media-v1';
 const SHELL=['./','index.html','entries.json','manifest.json','icon.svg','icon-192.png','icon-512.png','icon-maskable-512.png'];
 const KEEP=['cdn.jsdelivr.net','www.gstatic.com','fonts.googleapis.com','fonts.gstatic.com','upload.wikimedia.org','thumb.wikimedia.org'];
 const FRESH=['en.wikipedia.org','commons.wikimedia.org'];
@@ -19,7 +19,7 @@ self.addEventListener('fetch',e=>{
   const req=e.request;const u=new URL(req.url);
   if(req.method==='POST'&&u.origin===location.origin&&u.searchParams.has('share')){e.respondWith(takeShare(req));return;}
   if(req.method!=='GET')return;
-  if(u.origin===location.origin){e.respondWith(fetch(req).then(r=>put(CACHE,req,r)).catch(()=>caches.match(req,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))));return;}
+  if(u.origin===location.origin){e.respondWith(fetch(u.href,{cache:'no-cache',credentials:'same-origin'}).then(r=>put(CACHE,req,r)).catch(()=>caches.match(req,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))));return;}
   if(KEEP.includes(u.hostname)){e.respondWith(caches.match(req).then(hit=>hit||fetch(req).then(r=>put(MEDIA,req,r))));return;}
   if(FRESH.includes(u.hostname)&&!u.searchParams.has('gsrsearch')){e.respondWith(fetch(req).then(r=>put(MEDIA,req,r)).catch(()=>caches.match(req)));}
 });
