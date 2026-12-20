@@ -106,6 +106,9 @@ label.btn{display:inline-flex;align-items:center}a.btn{text-decoration:none;disp
 .dchat .msg{border-radius:10px;padding:9px 12px;margin:8px 0;font-size:15.5px}
 .dvoice{margin-top:6px;align-items:center}.dvoice select{flex:1;min-width:0;font-size:13px;padding:6px 8px}
 #blFab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:40;width:58px;height:58px;border-radius:50%;border:1px solid rgba(224,64,94,.7);background:radial-gradient(circle at 35% 30%,#5a1626,#1a0a10 70%);cursor:pointer;display:grid;place-items:center;padding:0;animation:inkpulse 4.2s ease-in-out infinite;box-shadow:0 8px 28px -8px rgba(224,64,94,.7)}
+/* the season dial */
+.szwrap{display:flex;justify-content:center;margin:6px 0}.szdial{width:min(320px,86vw);height:auto}.szw:hover path{fill-opacity:.4}
+.szcard{border-color:var(--gold);background:linear-gradient(135deg,rgba(185,210,122,.10),rgba(27,21,35,.9))}.szitem p{margin:4px 0}
 #blFab svg{width:26px;height:26px}#blFab.on{animation:none;opacity:.85}
 @keyframes inkpulse{0%,100%{box-shadow:0 0 0 0 rgba(224,64,94,.35),0 8px 28px -8px rgba(224,64,94,.7)}50%{box-shadow:0 0 0 11px rgba(224,64,94,0),0 8px 28px -8px rgba(224,64,94,.7)}}
 .drawer{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:41;width:min(420px,calc(100vw - 24px));max-height:min(72vh,640px);display:none;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 60px -12px rgba(0,0,0,.85);padding:12px 12px 8px}
@@ -336,11 +339,11 @@ const SIDES=['human','nature','sky','societies','metaphysical','bookshelf','hist
 function emb(id,cls='emb'){return `<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true"><use href="#${SIDES.includes(id)?'e-'+id:'seal'}"/></svg>`;}
 function go(name,arg){stopReading();route={name,arg};if(name!=='search')document.getElementById('q').value='';render();window.scrollTo(0,0);}
 function renderTabs(){
-  const t=[['home','Home','seal'],...SEED.sections.map(s=>['section:'+s.id,s.title,'e-'+s.id]),['ask','Ask','seal'],['memories','Memories','seal'],['add','＋ Add','']];
+  const t=[['home','Home','seal'],['season','The season',''],...SEED.sections.map(s=>['section:'+s.id,s.title,'e-'+s.id]),['ask','Ask','seal'],['memories','Memories','seal'],['add','＋ Add','']];
   const cur=route.name==='people'?'section:eighth':['book','library','refs','sep','recs'].includes(route.name)?'section:bookshelf':route.name==='section'?'section:'+route.arg:route.name==='entry'?'section:'+(entry(route.arg)||{}).section:route.name;
   document.getElementById('tabs').innerHTML=t.map(([k,l,ic])=>`<button class="tab ${k===cur?'on':''}" onclick="${k.startsWith('section:')?`go('section','${k.slice(8)}')`:`go('${k}')`}">${ic&&k.startsWith('section:')?`<svg viewBox="0 0 64 64"><use href="#${ic}"/></svg>`:''}${esc(l)}</button>`).join('');
 }
-function sideOf(){const r=route;if(r.name==='people')return 'eighth';if(['book','library','refs','sep','recs'].includes(r.name))return 'bookshelf';if(r.name==='section')return r.arg;if(r.name==='entry')return (entry(r.arg)||{}).section;return 'codex';}
+function sideOf(){const r=route;if(r.name==='season')return 'nature';if(r.name==='people')return 'eighth';if(['book','library','refs','sep','recs'].includes(r.name))return 'bookshelf';if(r.name==='section')return r.arg;if(r.name==='entry')return (entry(r.arg)||{}).section;return 'codex';}
 function statusLine(){
   const on=navigator.onLine,fb=fbReady();
   return `<div class="status"><span class="dot ${on?'':'off'}"></span>${on?'Online':'Offline: everything you\'ve saved still opens'}${fb?(syncState?` · ${esc(syncState)}`:''):' · kept on this device'}</div>`;
@@ -362,6 +365,7 @@ function render(){
   else if(r.name==='refs')v.innerHTML=refsView();
   else if(r.name==='recs')v.innerHTML=recsView(r.arg);
   else if(r.name==='sep')renderSep(r.arg);
+  else if(r.name==='season'){v.innerHTML=seasonView();fillSeasonBooks();}
   else if(r.name==='settings'){v.innerHTML=settingsView();['hearEngine','hearModel','readEngine'].forEach(k=>{const el=document.getElementById('s_'+k);if(el&&el.options)el.value=set[k]||el.options[0].value;});fillVoices();fillFishVoices();fishNamesLookup();}
   renderDrawer();
 }
@@ -369,7 +373,7 @@ function homeView(){
   const recent=live(mine.notes).sort((a,b)=>b.at-a.at).slice(0,4);
   const yours=live(mine.entries).sort((a,b)=>b.at-a.at).slice(0,4);
   return `<div class="titlepage"><svg class="orb" viewBox="0 0 560 560" aria-hidden="true"><g fill="none" stroke="var(--gold)" stroke-width=".8" opacity=".5">${orbPaths()}</g></svg><svg class="seal" viewBox="0 0 64 64"><use href="#seal"/></svg><h1>CORPUS MUNDI</h1><p>The body of the world, studied alive, for the Eighth Sphere and every story after it.</p><p class="weave-line">Everything here is woven to everything else</p></div><div class="rule">✦</div>`+statusLine()+installBox()+
-  `<div class="grid">`+SEED.sections.map((s,i)=>{const isLib=s.id==='bookshelf',n=isLib?books().length:allEntries().filter(e=>e.section===s.id).length;const c=SIDE_COL[s.id]||'#d8b25e';return `<div class="card sidecard side-${s.id}" style="--sc-c:${c};--sc-glow:${c}55;--d:${(i*0.6).toFixed(1)}s" onclick="go('section','${s.id}')"><div class="cover" data-side="${s.id}"></div><div class="veil"></div><a class="cr" target="_blank" rel="noopener" onclick="event.stopPropagation()"></a><div class="scb">${emb(s.id)}<h3>${esc(s.title)}</h3><p>${esc(plain(s.intro)).slice(0,96)}${s.intro.length>96?'…':''}</p><span class="count">${n} ${isLib?(n===1?'BOOK':'BOOKS'):(n===1?'ENTRY':'ENTRIES')}</span></div></div>`;}).join('')+`</div>`+
+  seasonCard()+`<div class="grid">`+SEED.sections.map((s,i)=>{const isLib=s.id==='bookshelf',n=isLib?books().length:allEntries().filter(e=>e.section===s.id).length;const c=SIDE_COL[s.id]||'#d8b25e';return `<div class="card sidecard side-${s.id}" style="--sc-c:${c};--sc-glow:${c}55;--d:${(i*0.6).toFixed(1)}s" onclick="go('section','${s.id}')"><div class="cover" data-side="${s.id}"></div><div class="veil"></div><a class="cr" target="_blank" rel="noopener" onclick="event.stopPropagation()"></a><div class="scb">${emb(s.id)}<h3>${esc(s.title)}</h3><p>${esc(plain(s.intro)).slice(0,96)}${s.intro.length>96?'…':''}</p><span class="count">${n} ${isLib?(n===1?'BOOK':'BOOKS'):(n===1?'ENTRY':'ENTRIES')}</span></div></div>`;}).join('')+`</div>`+
   `<div class="row" style="justify-content:center"><button class="btn" onclick="go('add')">＋ Something I noticed or was taught</button></div>`+
   (yours.length?`<h2 class="shelf">Your own entries</h2>`+yours.map(e=>`<div class="card" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}</h3><p>${esc(sourceLine(e)||sectionTitle(e.section))}</p></div>`).join(''):'')+
   (recent.length?`<h2 class="shelf">Your latest notes</h2>`+recent.map(n=>{const e=entry(n.entry);return `<div class="card" onclick="go('entry','${n.entry}')"><p>${esc(e?e.title:'')}</p><div style="margin-top:4px;font-style:italic">${esc(n.text).slice(0,180)}</div></div>`;}).join(''):'');
@@ -551,12 +555,20 @@ function fillVoices(){const sel=document.getElementById('s_deviceVoice');if(!sel
 function memoriesView(){
   const ms=live(mine.memories).sort((a,b)=>b.at-a.at);
   return `<article><h1>Memories</h1></article><p style="color:var(--muted);font-style:italic;margin-top:0">What Corpus Mundi remembers about you and your studies. It uses these when you ask or talk with Bloodink here. Change or remove anything.</p>
-  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${set.autoRemember!==false?'checked':''} onchange="set.autoRemember=this.checked;saveSet()"> Remember things from our talks by itself</label>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${set.autoRemember!==false?'checked':''} onchange="set.autoRemember=this.checked;saveSet()"> Suggest things to remember from our talks (each waits for your yes)</label>
+  ${bl().systemPrompt?`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${set.feedBloodink!==false?'checked':''} onchange="set.feedBloodink=this.checked;saveSet()"> Give what I keep here to Bloodink too</label><small class="m">He takes them in the next time he opens on this phone, skips any he already has, and keeps a copy of his memories first. ${blMemCount()} of his memories are with him here.</small>`:''}
+  ${pendingBox()}
   <textarea id="memText" placeholder="Something to remember, e.g. I'm studying how grief shows in the shoulders"></textarea>
   <div class="row"><button class="mic" onclick="micInto('memText',this)">🎙️</button><button class="btn" onclick="addMem()">Remember this</button></div>
-  ${ms.map(m=>`<div class="note"><button class="del" onclick="delMem('${m.id}')" title="Forget">✕</button><button class="del" onclick="editMem('${m.id}')" title="Change">✎</button><span id="m_${m.id}">${esc(m.text)}</span><small>${when(m.at)}${m.from?' · '+esc(m.from):''}</small></div>`).join('')||'<p style="color:var(--muted)">Nothing remembered yet.</p>'}`;
+  ${ms.map(m=>`<div class="note"><button class="del" onclick="delMem('${m.id}')" title="Forget">✕</button><button class="del" onclick="editMem('${m.id}')" title="Change">✎</button><span id="m_${m.id}">${esc(m.text)}</span><small>${when(m.at)}${m.from?' · '+esc(m.from):''}${m.toBl?' · given to Bloodink':(bl().systemPrompt?` · <a href="javascript:void 0" onclick="memToBl('${m.id}')">give to Bloodink</a>`:'')}</small></div>`).join('')||'<p style="color:var(--muted)">Nothing remembered yet.</p>'}`;
 }
-function addMem(text,from){const t=(text||document.getElementById('memText').value).trim();if(!t)return;mine.memories.push({id:uid(),text:t,at:Date.now(),from:from||'You'});saveMine();if(route.name==='memories')render();toast('Remembered');}
+function pending(){try{const a=JSON.parse(localStorage.getItem('enc_pending')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function savePending(l){localStorage.setItem('enc_pending',JSON.stringify(l.slice(-30)));}
+function keepPending(id){const l=pending(),m=l.find(x=>x.id===id);if(!m)return;savePending(l.filter(x=>x.id!==id));addMem(m.text,m.from,true);}
+function dropPending(id){savePending(pending().filter(x=>x.id!==id));if(route.name==='memories')render();renderDrawer();}
+function pendingBox(){const l=pending();if(!l.length)return '';return `<div class="box pendbox"><h3>Keep these?</h3><small class="m">Nothing is remembered until you say yes.${bl().systemPrompt&&set.feedBloodink!==false?' What you keep goes to Bloodink too.':''}</small>${l.map(m=>`<div class="note"><span>${esc(m.text)}</span><div class="row" style="margin:6px 0 0"><button class="btn" onclick="keepPending('${m.id}')">Keep</button><button class="btn ghost" onclick="dropPending('${m.id}')">Let it go</button></div></div>`).join('')}</div>`;}
+function addMem(text,from,toBl){const t=(text||document.getElementById('memText').value).trim();if(!t)return;const m={id:uid(),text:t,at:Date.now(),from:from||'You'};if(bl().systemPrompt&&set.feedBloodink!==false){giveBloodink(t);m.toBl=1;}mine.memories.push(m);saveMine();if(route.name==='memories')render();renderDrawer();toast(m.toBl?'Remembered, and Bloodink will have it too':'Remembered');}
+function memToBl(id){const m=mine.memories.find(x=>x.id===id);if(!m||!giveBloodink(m.text))return;m.toBl=1;m.at=m.at||Date.now();saveMine();render();toast('Bloodink will have it next time he opens');}
 function delMem(id){const m=mine.memories.find(x=>x.id===id);if(m){m.deleted=true;m.text='';m.at=Date.now();}saveMine();render();}
 function editMem(id){const m=mine.memories.find(x=>x.id===id);const t=prompt('Change this memory',m.text);if(t===null)return;if(!t.trim())return delMem(id);m.text=t.trim();m.at=Date.now();saveMine();render();}
 function memoryBlock(){const ms=live(mine.memories).sort((a,b)=>b.at-a.at).slice(0,60);return ms.length?'[WHAT YOU REMEMBER ABOUT T AND HER STUDIES]\n'+ms.map(m=>'- '+m.text).join('\n')+'\n[END]\n\n':'';}
@@ -565,16 +577,30 @@ async function rememberFrom(q,a,t){
   try{const known=live(mine.memories).map(m=>'- '+m.text).join('\n').slice(-3000);
     const r=await fetch(t.url,{method:'POST',headers:t.headers,body:JSON.stringify({model:t.model,max_tokens:200,temperature:.2,messages:[{role:'system',content:'You keep short memories for T\'s study encyclopedia. From her last message only, list at most 2 lasting facts worth remembering about her, her stories, or what she is studying, one per line starting with "- ". Use her own words where you can. Never record health, money, or other people\'s private matters. If nothing is worth keeping, or it is already known, reply NONE.\n\nAlready known:\n'+(known||'(nothing)')},{role:'user',content:q}]})});
     if(!r.ok)return;const d=await r.json();const out=(d.choices?.[0]?.message?.content||'').trim();if(!out||/^none/i.test(out))return;
-    out.split('\n').map(l=>l.replace(/^[-*\s]+/,'').trim()).filter(l=>l&&l.length<240).slice(0,2).forEach(l=>addMem(l,t.who==='bloodink'?'Talk with Bloodink':'Ask'));
+    const l0=pending();out.split('\n').map(l=>l.replace(/^[-*\s]+/,'').trim()).filter(l=>l&&l.length<240&&!l0.some(x=>x.text===l)).slice(0,2).forEach(l=>l0.push({id:uid(),text:l,at:Date.now(),from:t.who==='bloodink'?'Talk with Bloodink':'Ask'}));savePending(l0);renderDrawer();if(route.name==='memories'||route.name==='ask')render();
   }catch(e){}
 }
 
 // ── Ask, or talk with Bloodink, inside Corpus Mundi ─────────────────────────
 // Bloodink's own saved memories on this device (read only): pinned ones, plus any whose words come up
-function blMemories(q){let st={};try{st=JSON.parse(localStorage.getItem('bloodink_v4')||'{}')||{};}catch(e){}const ms=Array.isArray(st.memories)?st.memories:[];if(!ms.length)return '';
+let blMemCache=null;
+// Opens Bloodink's own store read only. If Bloodink has never run on this phone, nothing is created.
+function blIdbRead(){return new Promise(res=>{let r;try{r=indexedDB.open('bloodink');}catch(e){return res(null);}
+  r.onupgradeneeded=()=>{try{r.transaction.abort();}catch(e){}};r.onerror=()=>res(null);r.onblocked=()=>res(null);
+  r.onsuccess=()=>{const d=r.result;try{if(!d.objectStoreNames.contains('kv')){d.close();return res(null);}const q=d.transaction('kv','readonly').objectStore('kv').get('data');q.onsuccess=()=>{d.close();res(q.result||null);};q.onerror=()=>{d.close();res(null);};}catch(e){try{d.close();}catch(_){}res(null);}};});}
+async function blMemLoad(){let ms=[];try{const d=await blIdbRead();if(d&&Array.isArray(d.memories))ms=d.memories;}catch(e){}
+  if(!ms.length){try{const st=JSON.parse(localStorage.getItem('bloodink_v4')||'{}')||{};if(Array.isArray(st.memories))ms=st.memories;}catch(e){}}
+  const box=blInbox();ms=ms.filter(m=>m&&!m.archived).concat(box.filter(b=>!ms.some(m=>m&&(m.fromCorpus===b.id||String(m.content).trim()===String(b.content).trim()))).map(b=>({name:b.name,content:b.content,keywords:b.keywords})));
+  const ch=!blMemCache||blMemCache.length!==ms.length;blMemCache=ms;if(ch&&drawerOpen)renderDrawer();return ms;}
+function blInbox(){try{const a=JSON.parse(localStorage.getItem('bloodink_inbox')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+// A memory she said yes to, left for Bloodink to take in the next time he opens on this phone (he skips any he already holds)
+function giveBloodink(text){const t=String(text||'').trim();if(!t)return false;const box=blInbox();if(box.some(b=>b.content===t))return true;
+  const kw=[...new Set(t.toLowerCase().match(/[a-z][a-z'-]{4,}/g)||[])].slice(0,6);box.push({id:'cm-'+uid(),name:t.split(/\s+/).slice(0,7).join(' '),content:t,keywords:kw,from:'Corpus Mundi',at:Date.now()});
+  localStorage.setItem('bloodink_inbox',JSON.stringify(box));blMemLoad();return true;}
+function blMemories(q){const ms=blMemCache||[];if(!ms.length)return '';
   const lo=String(q).toLowerCase();const pick=ms.filter(m=>m.pinned||m.priority==='high'||(m.keywords||[]).some(k=>k&&lo.includes(String(k).toLowerCase()))||(m.name&&lo.includes(String(m.name).toLowerCase()))).slice(0,30);
   return pick.length?'[MEMORIES]\n'+pick.map(m=>`- ${m.name}: ${m.content}`).join('\n')+'\n\n':'';}
-function blMemCount(){try{const st=JSON.parse(localStorage.getItem('bloodink_v4')||'{}')||{};return Array.isArray(st.memories)?st.memories.length:0;}catch(e){return 0;}}
+function blMemCount(){return (blMemCache||[]).length;}
 function voiceOpts(){const o=[];
   if(key('fishKey'))fishVoices().forEach((v,i)=>o.push({v:'fish:'+v.id,t:'Fish · '+(v.name||'voice '+(i+1))}));
   if(key('voiceKey')&&key('voiceRegion'))o.push({v:'azure:'+(set.voiceName||bl().voiceName||'en-US-AvaMultilingualNeural'),t:'Azure · '+String(set.voiceName||bl().voiceName||'Ava').replace(/^[a-z]{2}-[A-Z]{2}-/,'').replace(/Neural$/,'')});
@@ -646,7 +672,7 @@ const bookGet=id=>btx('readonly',s=>s.get(id)),bookPut=b=>btx('readwrite',s=>s.p
 async function hasBookDb(){try{if(!indexedDB.databases)return true;return (await indexedDB.databases()).some(d=>d.name==='cm-books');}catch(e){return true;}}
 function books(){try{return JSON.parse(localStorage.getItem('enc_books')||'[]');}catch(e){return [];}}
 function saveBooks(l){localStorage.setItem('enc_books',JSON.stringify(l));}
-function bookMeta(b){return {id:b.id,title:b.title,author:b.author||'',source:b.source,credit:b.credit||'',url:b.url||'',page:b.page||'',file:b.file||'',side:b.side||'',shelves:Array.isArray(b.shelves)?b.shelves:undefined,chapters:b.chapters.length,size:b.chapters.reduce((n,c)=>n+c.text.length,0),added:b.added,pos:b.pos||0};}
+function bookMeta(b){return {id:b.id,title:b.title,author:b.author||'',source:b.source,credit:b.credit||'',url:b.url||'',page:b.page||'',file:b.file||'',side:b.side||'',shelves:Array.isArray(b.shelves)?b.shelves:undefined,chapters:b.chapters.length,size:b.chapters.reduce((n,c)=>n+c.text.length,0),added:b.added,pos:b.pos||0,seasons:!!b.seasons};}
 async function storeBook(b){b.id=b.id||'bk-'+uid();b.added=b.added||Date.now();b.pos=b.pos||0;await bookPut(b);const l=books().filter(x=>x.id!==b.id);l.unshift(bookMeta(b));saveBooks(l);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}return b;}
 async function checkBookList(){try{if(!(await hasBookDb()))return;const keys=await btx('readonly',s=>s.getAllKeys());const ks=new Set(keys);let l=books();const n0=l.length;l=l.filter(b=>ks.has(b.id));let ch=l.length!==n0;
   for(const k of keys)if(!l.some(b=>b.id===k)){const b=await bookGet(k);if(b){l.push(bookMeta(b));ch=true;}}
@@ -726,7 +752,7 @@ async function parsePdf(buf,fname,onp){const pdfjs=await loadPdfjs();const doc=a
   return {title:String(info.Title||'').trim()||fname.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),author:String(info.Author||'').trim(),chapters:chs.flatMap(c=>chunkText(c.title,c.text))};}
 
 // ── Adding books ──
-async function importBookFiles(files,side){const m=side&&side!=='bookshelf'?{side,shelves:[side]}:null;for(const f of [...(files||[])])await importOne(f,f.name,m?Object.assign({},m):undefined);}
+async function importBookFiles(files,side,extra){let m=side&&side!=='bookshelf'?{side,shelves:[side]}:null;if(extra)m=Object.assign(m||{},extra);for(const f of [...(files||[])])await importOne(f,f.name,m?Object.assign({},m):undefined);}
 async function importOne(f,name,meta){name=name||f.name||'book';const ext=((name.match(/\.([a-z0-9]+)$/i)||[])[1]||'').toLowerCase(),type=f.type||'';busy('Opening '+name+'…');
   try{const buf=await f.arrayBuffer();let r;
     if(ext==='epub'||/epub/.test(type))r=await parseEpub(buf,name);
@@ -816,7 +842,7 @@ async function renderBook(id){const v=document.getElementById('view');if(!openBo
   ${bar}<div class="row">${readBtn('bookText')}<button class="btn ghost" onclick="bookEntry()">✦ Make an entry from this</button><button class="btn ghost" onclick="bookAsk()">Ask ${bl().systemPrompt?'Bloodink':''} about this</button></div>
   <article class="illum booktext" id="bookText"><h2>${esc(ch.title)}</h2>${paras(ch.text,bookMark)}</article>${bar}
   <div class="box"><h3>Find in this book</h3><div class="row" style="margin:0"><input class="f" id="bfind" style="flex:1" placeholder="A word or a phrase" onkeydown="if(event.key==='Enter')bookFind()"><button class="mic" onclick="micInto('bfind',this)">🎙️</button><button class="btn" onclick="bookFind()">Find</button></div><div id="bfres"></div></div>
-  ${shelvesBox(b)}<div class="row">${backShelf()}<button class="btn ghost" onclick="removeBook('${b.id}')">Take it off this phone</button></div>`;
+  ${shelvesBox(b)}${seasonBox(b)}<div class="row">${backShelf()}<button class="btn ghost" onclick="removeBook('${b.id}')">Take it off this phone</button></div>`;
   if(bookMark){const mk=document.querySelector('#bookText mark');if(mk)setTimeout(()=>mk.scrollIntoView({block:'center'}),60);bookMark='';}}
 function bookGo(k){if(!openBook)return;stopReading();bookSel='';setBookPos(openBook.id,Math.max(0,Math.min(k,openBook.chapters.length-1)));renderBook(openBook.id).then(()=>{const t=document.getElementById('bookText');if(t)t.scrollIntoView({block:'start'});});}
 function openBookAt(id,k,mark){setBookPos(id,k||0);bookMark=mark||'';if(route.name==='book'&&route.arg===id){stopReading();renderBook(id);}else go('book',id);}
@@ -948,10 +974,143 @@ function recsView(pre){const secs=shelfSecs(),gen=recItems(null);
   <input class="f" id="bkTitle" placeholder="Title" style="margin-top:8px"><input class="f" id="bkAuthor" placeholder="Author" style="margin-top:8px"><select class="f" id="bkSide" style="margin-top:8px"><option value="">For every side</option>${secs.map(s=>`<option value="${s.id}" ${s.id===pre?'selected':''}>For ${esc(s.title)}</option>`).join('')}</select><textarea id="bkWhy" placeholder="What it gives your writing"></textarea><div class="row"><button class="mic" onclick="micInto('bkWhy',this)">🎙️</button><button class="btn" onclick="saveBook()">Add to recommended reading</button></div></div>
   <div class="row"><button class="btn ghost" onclick="go('section','bookshelf')">‹ Back to the library</button></div>`;}
 
+// ── The season dial: what the world is doing right now, on her clock (Toronto, northern hemisphere) ──
+const SZ_LAT=43.65,SZ_LON=-79.38,SZ_TZ='America/Toronto';
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+// Her own almanac, in our words: each month's living things, with the entries they open and words to look for in her books
+const ALMANAC=[
+ [{t:'The light starts coming back',b:'Days lengthen slowly at first after the solstice, then faster by the end of the month.',e:['sky-twilight-and-light'],k:['daylight','light']},
+  {t:'The coldest weeks',b:'The coldest stretch comes about a month after the shortest day, because land and lakes keep giving up the heat they stored in summer.',e:['nature-weather'],k:['cold','frost']},
+  {t:'Tracks in the snow',b:'Fresh snow keeps the night\'s record. A fox walks almost in a straight line, each hind foot landing in the print of the front one.',e:['nature-animals'],k:['snow','tracks']},
+  {t:'Sealed buds',b:'Bare trees already carry next spring inside scaled buds. In winter, buds and bark are how you tell one tree from another.',e:['nature-trees'],k:['buds','bark']},
+  {t:'Mixed flocks',b:'Chickadees, nuthatches and woodpeckers travel together in winter, sharing the work of finding food and watching for hawks.',e:['nature-animals','human-bonds-and-groups'],k:['birds','flock']}],
+ [{t:'Owls nesting',b:'Great horned owls nest in the deep of winter, so their low hooting carries furthest now.',e:['nature-animals'],k:['owl']},
+  {t:'Light returning fast',b:'By now daylight grows by more than two minutes a day here.',e:['sky-twilight-and-light'],k:['light','sun']},
+  {t:'Melt rings',b:'Snow melts first on south-facing slopes and in rings around tree trunks, where dark bark soaks up the low sun.',e:['nature-reading-the-land-like-gooley','nature-trees'],k:['melt','south']},
+  {t:'Sap rising',b:'Freezing nights and thawing days start the sap moving in maples, from late February into March.',e:['nature-trees'],k:['sap','maple']},
+  {t:'The lean time',b:'Late winter is the hungriest season for animals: stores run low and food is buried or gone.',e:['food-hunger--what-it-does-to-a-body-and-mind','nature-animals'],k:['hunger','winter']}],
+ [{t:'The spring equinox',b:'Around March 20 day and night are nearly equal, and the sun rises due east and sets due west: the best day of the year to check a direction.',e:['nature-reading-the-land-like-gooley','sky-twilight-and-light'],k:['equinox','east','west']},
+  {t:'Daylight changing fastest',b:'Around the equinoxes the length of the day changes quickest, close to three minutes a day here.',e:['sky-twilight-and-light'],k:['daylight']},
+  {t:'Birds return and claim ground',b:'Red-winged blackbirds and robins arrive. Males sing from high perches to claim ground before the females come.',e:['nature-animals'],k:['birds','song']},
+  {t:'Frogs in the melt',b:'Wood frogs and spring peepers call from thawing ponds on the first mild, rainy nights. Wood frogs survive the winter frozen solid.',e:['nature-water','nature-animals'],k:['frog','pond']},
+  {t:'Catkins before leaves',b:'Willow and alder hang out their catkins before any leaves, so the wind can carry pollen through bare branches.',e:['nature-trees'],k:['catkins','willow']}],
+ [{t:'Woodland flowers in a hurry',b:'Trilliums and other spring flowers bloom fast on the forest floor, before the canopy closes and takes their light.',e:['plants-how-plants-signal-roots-fungi-and-air','nature-trees'],k:['flowers','woodland']},
+  {t:'Changeable skies',b:'Warm and cold air take turns, so showers, sun and sudden cold follow each other in a single day.',e:['nature-weather'],k:['rain','clouds']},
+  {t:'Migration by starlight',b:'Most songbirds migrate at night and steer partly by the stars.',e:['sky-stars','nature-animals'],k:['migration','stars']},
+  {t:'Spiders wake',b:'Spiders become active again, and on warm still days spiderlings let out silk and ride the air to new places.',e:['arthropods-how-spiders-spin','nature-spiders-and-silk-for-weaver-worldbuilding'],k:['spider','silk']},
+  {t:'The dawn chorus builds',b:'Each week more birds join the singing before sunrise.',e:['nature-animals'],k:['dawn','song']}],
+ [{t:'The canopy closes',b:'In a couple of weeks the woods go from bright to shaded, and the light under the trees turns green.',e:['nature-trees','sky-twilight-and-light'],k:['leaves','shade']},
+  {t:'The dawn chorus at its height',b:'Birdsong before sunrise is at its fullest now, with nearly every species singing.',e:['nature-animals'],k:['dawn','chorus']},
+  {t:'Goslings and imprinting',b:'Goslings follow the first moving thing they see after hatching and bond to it, the discovery Konrad Lorenz made with his geese.',e:['lorenz-nature'],k:['geese','gosling','imprint']},
+  {t:'Scent on warm evenings',b:'Lilac and other blossoms carry furthest on warm, humid, still evenings.',e:['body-touch-smell-and-taste'],k:['scent','smell']},
+  {t:'Storm clouds build',b:'Warm, humid afternoons start to build tall clouds that can break into the first thunderstorms.',e:['nature-weather'],k:['thunder','storm']}],
+ [{t:'The summer solstice',b:'Around June 21 comes the longest day. The sun rises furthest to the north-east, sets furthest to the north-west, and noon shadows are the shortest of the year.',e:['sky-twilight-and-light','nature-reading-the-land-like-gooley'],k:['solstice','shadow']},
+  {t:'Twilight that lingers',b:'Near midsummer the sky keeps a glow until close to eleven at night here.',e:['sky-twilight-and-light'],k:['twilight','dusk']},
+  {t:'Fireflies courting',b:'Fireflies flash in patterns that belong to their own kind, and females answer from the grass.',e:['deepsea-living-light','arthropods-courtship-mothers-and-the-armored-kin'],k:['firefly','glow']},
+  {t:'Fledglings on the ground',b:'Young birds leave the nest before they can fly well, and their parents keep feeding them on the ground.',e:['nature-animals'],k:['fledgling','nest']},
+  {t:'Herbs at full strength',b:'Many traditions gather healing herbs near midsummer, when plants are at their fullest.',e:['plants-herbs-of-rootwork-and-folk-healing','magic-keepers-of-ritual'],k:['herbs','midsummer']}],
+ [{t:'The hottest weeks',b:'The heat peaks weeks after the longest day, for the same reason the cold peaks after the shortest.',e:['nature-weather'],k:['heat','summer']},
+  {t:'The summer stars',b:'Vega, Deneb and Altair make a great triangle overhead, and the Milky Way runs through it on dark nights.',e:['sky-stars'],k:['stars','milky way']},
+  {t:'Orb webs growing',b:'Garden orb weavers grow all summer, and their webs get bigger, often rebuilt at dusk.',e:['arthropods-how-spiders-spin','nature-spiders-and-silk-for-weaver-worldbuilding'],k:['orb','web']},
+  {t:'Insects keeping time',b:'Crickets chirp faster the warmer it is, so their song tracks the temperature of the night.',e:['nature-animals','music-rhythm-and-the-body'],k:['cricket','cicada']},
+  {t:'Warm, still water',b:'Ponds warm and lose oxygen, and fish move down to cooler, deeper water.',e:['nature-water'],k:['pond','water']}],
+ [{t:'Shooting stars',b:'The Perseid meteors peak around August 12.',e:['sky-rarer-lights'],k:['meteor']},
+  {t:'The quiet woods',b:'Birds go quiet in late summer while they molt their feathers.',e:['nature-animals'],k:['molt','quiet']},
+  {t:'Dew on the webs',b:'Orb webs are at their biggest, and dawn dew shows every thread.',e:['arthropods-how-spiders-spin','nature-spiders-and-silk-for-weaver-worldbuilding'],k:['dew','web']},
+  {t:'First harvests',b:'Early grain and fruit come in, and harvest gatherings begin around the world.',e:['food-eating-together','societies-ritual-and-the-sacred'],k:['harvest']},
+  {t:'Evenings coming sooner',b:'Sunset comes noticeably earlier each week now.',e:['sky-twilight-and-light'],k:['dusk','sunset']}],
+ [{t:'The autumn equinox',b:'Around September 22 day and night are nearly equal again, and the sun rises due east and sets due west.',e:['nature-reading-the-land-like-gooley','sky-twilight-and-light'],k:['equinox']},
+  {t:'Monarchs heading south',b:'Monarch butterflies stream south toward Mexico, and geese gather in noisy flocks.',e:['nature-animals'],k:['migration','monarch']},
+  {t:'The harvest moon',b:'The full moon nearest the equinox rises only a little later each night, lighting several evenings in a row.',e:['sky-the-moon'],k:['moon','harvest']},
+  {t:'Gossamer mornings',b:'On still autumn mornings fields shimmer with gossamer, the silk of young spiders that ballooned in the night.',e:['arthropods-how-spiders-spin'],k:['gossamer','silk']},
+  {t:'Mushrooms rising',b:'After late summer rain the fungi fruit. The threads underneath were there all along, linking roots.',e:['plants-how-plants-signal-roots-fungi-and-air'],k:['mushroom','fungi']}],
+ [{t:'Leaves turning',b:'As days shorten the green in leaves breaks down and shows the yellows beneath. The reds are made fresh, brightest after sunny days and cold nights.',e:['nature-trees'],k:['leaves','colour','color']},
+  {t:'First frosts in the hollows',b:'On clear, still nights heat escapes to the sky, and frost forms first in low places where cold air pools.',e:['nature-weather','nature-reading-the-land-like-gooley'],k:['frost']},
+  {t:'Burying for later',b:'Squirrels and jays bury nuts and acorns. The ones they forget become trees.',e:['nature-animals','nature-trees'],k:['acorn','squirrel']},
+  {t:'Remembering the dead',b:'Many traditions turn toward ancestors now, from Samhain to the Day of the Dead on November 1 and 2.',e:['societies-ritual-and-the-sacred','magic-keepers-of-ritual'],k:['dead','ancestors']},
+  {t:'Steam fog on the lakes',b:'Cold morning air over still-warm water makes fog that rises like steam.',e:['nature-water','nature-weather'],k:['fog','mist']}],
+ [{t:'Bare branches show the wind',b:'With the leaves gone you can read how trees lean and how the wind has pruned their crowns.',e:['nature-reading-the-land-like-gooley','nature-trees'],k:['wind','branches']},
+  {t:'The low sun',b:'Shadows stay long all day, and south-facing slopes hold the warmth.',e:['nature-reading-the-land-like-gooley'],k:['shadow','south']},
+  {t:'Deer on the move',b:'It\'s the rut: bucks rub trees and scrape the ground, and deer move most at dawn and dusk.',e:['nature-animals'],k:['deer']},
+  {t:'Lake-effect snow',b:'Cold air crossing the still-warm Great Lakes builds bands of snow on the far shores.',e:['nature-weather','nature-water'],k:['snow','lake']},
+  {t:'The Leonids',b:'The Leonid meteors peak around November 17.',e:['sky-rarer-lights'],k:['meteor']}],
+ [{t:'The winter solstice',b:'Around December 21 comes the shortest day. The sun rises furthest to the south-east, sets furthest to the south-west, and noon shadows stretch longest of the whole year.',e:['sky-twilight-and-light','nature-reading-the-land-like-gooley'],k:['solstice','shadow']},
+  {t:'Huddling for warmth',b:'Chickadees roost in tree holes and let their bodies cool overnight to save energy. Some small birds pack together in one hollow.',e:['nature-animals'],k:['roost','warmth']},
+  {t:'Frost feathers',b:'On still, clear nights hoarfrost grows straight from the air as feathery crystals on twigs, grass and glass.',e:['nature-weather'],k:['hoar','frost']},
+  {t:'The Geminids',b:'The Geminid meteors, among the strongest of the year, peak around December 13 and 14.',e:['sky-rarer-lights'],k:['meteor']},
+  {t:'Lights at the darkest time',b:'Many peoples kindle light around the longest night, from Yalda in Iran to Hanukkah, and Kwanzaa beginning on December 26.',e:['societies-ritual-and-the-sacred','food-eating-together'],k:['festival','light']}]
+];
+const SZ_MARKS=[{m:2,d:20,t:'Spring equinox'},{m:5,d:21,t:'Summer solstice'},{m:8,d:22,t:'Autumn equinox'},{m:11,d:21,t:'Winter solstice'}];
+function szToday(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:SZ_TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2],12));}
+let szView=null;
+function szDoy(d){return Math.round((d-Date.UTC(d.getUTCFullYear(),0,1,12))/864e5)+1;}
+function szSun(d){const N=szDoy(d),rad=Math.PI/180;const dec=-23.44*Math.cos(2*Math.PI/365*(N+10));
+  const B=2*Math.PI*(N-81)/364,eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
+  const cosH=(Math.sin(-0.833*rad)-Math.sin(SZ_LAT*rad)*Math.sin(dec*rad))/(Math.cos(SZ_LAT*rad)*Math.cos(dec*rad));const H=Math.acos(Math.max(-1,Math.min(1,cosH)))/rad;
+  const noonUTC=12-SZ_LON/15-eot/60,base=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());const at=h=>new Date(base+h*36e5);
+  const alt=90-SZ_LAT+dec;return {dec,day:2*H/15,rise:at(noonUTC-H/15),set:at(noonUTC+H/15),noon:at(noonUTC),alt,shadow:1/Math.tan(alt*rad)};}
+function szTime(t){return t.toLocaleTimeString([],{timeZone:SZ_TZ,hour:'numeric',minute:'2-digit'});}
+function szMoon(d){const P=29.530588853,age=(((d.getTime()-Date.UTC(2000,0,6,18,14))/864e5)%P+P)%P,ill=(1-Math.cos(2*Math.PI*age/P))/2;
+  const names=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];
+  const name=names[Math.floor((age/P)*8+0.5)%8];const toFull=((P/2-age)%P+P)%P,toNew=P-age;return {age,ill,name,toFull,toNew};}
+function szSeason(d){const y=d.getUTCFullYear(),t=d.getTime(),mk=SZ_MARKS.map(x=>({...x,at:Date.UTC(y,x.m,x.d,12)}));
+  const all=[...mk.map(x=>({...x,at:x.at-365*864e5})),...mk,...mk.map(x=>({...x,at:x.at+365*864e5}))];
+  const prev=all.filter(x=>x.at<=t).pop(),next=all.find(x=>x.at>t);const names={'Spring equinox':'Spring','Summer solstice':'Summer','Autumn equinox':'Autumn','Winter solstice':'Winter'};
+  const span=next.at-prev.at,frac=(t-prev.at)/span,season=names[prev.t];const part=frac<1/3?'Early':frac<2/3?'Middle of':'Late';
+  const dn=Math.round((next.at-t)/864e5),dp=Math.round((t-prev.at)/864e5);
+  const line=dp===0?prev.t+', today':dn<=14?`${dn===1?'Tomorrow is':dn+' days until'} the ${next.t.toLowerCase()}`:dp<=10?`${dp} days past the ${prev.t.toLowerCase()}`:`${part} ${season.toLowerCase()}`;
+  return {season,part,line,next,prev,dn,dp};}
+function szItems(d){const m=d.getUTCMonth(),day=d.getUTCDate();const cur=ALMANAC[m].slice(),near=day>20?ALMANAC[(m+1)%12].slice(0,2):day<10?ALMANAC[(m+11)%12].slice(-1):[];return {cur,near};}
+function szKeywords(d){const {cur}=szItems(d),s=szSeason(d);return {months:[MONTHS[d.getUTCMonth()]],seasons:[s.season.toLowerCase()].concat(s.season==='Autumn'?['fall']:[]),words:[...new Set(cur.flatMap(i=>i.k))]};}
+function szDial(d){const R=118,cx=150,cy=150,doy=szDoy(d),ang=x=>(x/365)*2*Math.PI-Math.PI/2,pt=(a,r)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+  const cols=['#7fa8d8','#7fa8d8','#8fc98a','#8fc98a','#8fc98a','#d8b25e','#d8b25e','#d8b25e','#c97b4a','#c97b4a','#c97b4a','#7fa8d8'];
+  const starts=[0,31,59,90,120,151,181,212,243,273,304,334,365];
+  const wedges=MONTHS.map((mn,i)=>{const a0=ang(starts[i]),a1=ang(starts[i+1]),[x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),[x2,y2]=pt(a1,R-34),[x3,y3]=pt(a0,R-34),[lx,ly]=pt((a0+a1)/2,R-17);
+    const on=i===d.getUTCMonth();return `<g class="szw" onclick="szGo(${i})" style="cursor:pointer"><path d="M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1} L${x2},${y2} A${R-34},${R-34} 0 0 0 ${x3},${y3} Z" fill="${cols[i]}" fill-opacity="${on?.55:.16}" stroke="var(--line)"/><text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="var(--text)">${mn.slice(0,3)}</text></g>`;}).join('');
+  const marks=SZ_MARKS.map(x=>{const dd=szDoy(new Date(Date.UTC(2001,x.m,x.d,12)));const [mx,my]=pt(ang(dd),R+8);return `<circle cx="${mx}" cy="${my}" r="4" fill="var(--gold)"><title>${x.t}</title></circle>`;}).join('');
+  const [nx,ny]=pt(ang(doy),R+2),[tx,ty]=pt(ang(szDoy(szToday())),R-40);
+  const s=szSun(d),m=szMoon(d);
+  return `<svg class="szdial" viewBox="0 0 300 300" role="img" aria-label="The year as a dial">${wedges}${marks}<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="var(--gold)" stroke-width="2"/><circle cx="${tx}" cy="${ty}" r="3" fill="var(--text)"><title>Today</title></circle><circle cx="${cx}" cy="${cy}" r="44" fill="var(--panel)" stroke="var(--gold)" stroke-opacity=".5"/><text x="${cx}" y="${cy-8}" text-anchor="middle" font-size="15" fill="var(--gold2)">${MONTHS[d.getUTCMonth()].slice(0,3)} ${d.getUTCDate()}</text><text x="${cx}" y="${cy+12}" text-anchor="middle" font-size="11" fill="var(--muted)">${s.day.toFixed(1)} h of light</text><text x="${cx}" y="${cy+27}" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(m.name.toLowerCase())}</text></svg>`;}
+function szGo(m){const t=szToday(),y=t.getUTCFullYear();szView=m===null?null:typeof m==='number'?new Date(Date.UTC(y,m,m===t.getUTCMonth()?t.getUTCDate():15,12)):m;if(route.name==='season')render();else go('season');}
+function szStep(days){const d=szView||szToday();szGo(new Date(d.getTime()+days*864e5));}
+function szDate(){return szView||szToday();}
+function szItemHtml(i){const ents=i.e.map(id=>entry(id)).filter(Boolean);return `<div class="card szitem"><h3>${esc(i.t)}</h3><p>${esc(i.b)}</p>${ents.length?`<div class="m" style="font-size:13px;margin-top:6px">Opens: ${ents.map(e=>`<a href="javascript:void 0" onclick="event.stopPropagation();go('entry','${e.id}')">${esc(e.title)}</a>`).join(' · ')}</div>`:''}</div>`;}
+function seasonCard(){const d=szToday(),s=szSeason(d),sun=szSun(d),it=ALMANAC[d.getUTCMonth()];const pick=s.dn<=14||s.dp<=3?it.find(i=>/solstice|equinox/i.test(i.t))||it[0]:it[d.getUTCDate()%it.length];
+  return `<div class="card szcard" onclick="szGo(null)"><div class="m" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase">Right now in the world</div><h3>${esc(s.line)}</h3><p>${esc(pick.t)}: ${esc(pick.b)}</p><div class="m" style="font-size:13px;margin-top:6px">Sun up ${szTime(sun.rise)}, down ${szTime(sun.set)} · ${esc(szMoon(d).name.toLowerCase())} · Turn the season dial ›</div></div>`;}
+function seasonView(){const d=szDate(),today=szToday(),isToday=d.getTime()===today.getTime(),s=szSeason(d),sun=szSun(d),moon=szMoon(d),prevSun=szSun(new Date(d.getTime()-864e5)),dl=Math.round((sun.day-prevSun.day)*60*10)/10;
+  const {cur,near}=szItems(d),refs=books().filter(b=>b.seasons);
+  return `<div class="secthead">${emb('nature')}</div><article class="illum" style="text-align:center"><h1>The season dial</h1><p style="color:var(--muted);font-style:italic">What the world is doing ${isToday?'right now':'on '+MONTHS[d.getUTCMonth()]+' '+d.getUTCDate()}, on your clock in Toronto.</p></article>
+  <div class="szwrap">${szDial(d)}</div>
+  <div class="row" style="justify-content:center"><button class="btn ghost" onclick="szStep(-7)">‹ A week back</button>${isToday?'':'<button class="btn ghost" onclick="szGo(null)">Today</button>'}<button class="btn ghost" onclick="szStep(7)">A week on ›</button>${readBtn('szText')}</div>
+  <div id="szText"><div class="box"><h3>${esc(s.line)}</h3>
+  <p>The sun rises at ${szTime(sun.rise)} and sets at ${szTime(sun.set)}, giving ${Math.floor(sun.day)} hours and ${Math.round((sun.day%1)*60)} minutes of light, ${dl===0?'about the same as the day before':Math.abs(dl)+' minute'+(Math.abs(dl)===1?'':'s')+(dl>0?' more':' less')+' than the day before'}.</p>
+  <p>At noon the sun stands ${Math.round(sun.alt)}° above the southern horizon, so a person's shadow is about ${sun.shadow.toFixed(1)} times their height${sun.shadow>2?', long even at midday':''}.</p>
+  <p>The moon is ${moon.name.toLowerCase()}, ${Math.round(moon.ill*100)}% lit. ${moon.toFull<1?'It is full tonight.':'The next full moon is in about '+Math.round(moon.toFull)+' day'+(Math.round(moon.toFull)===1?'':'s')+'.'}</p></div>
+  <h2 class="shelf">What the world is doing</h2>${cur.map(szItemHtml).join('')}
+  ${near.length?`<h2 class="shelf">${d.getUTCDate()>20?'Coming soon':'Still lingering'}</h2>${near.map(szItemHtml).join('')}`:''}</div>
+  <div class="box"><h3>From your books on the seasons</h3><div id="szBooks">${refs.length?'<p class="m" style="font-style:italic">Looking through your books…</p>':`<small class="m">Mark one of your own books as a seasons reference, and its chapters for this time of year show here. Bloodink can read them with you.</small>${books().length?`<div class="row">${books().map(b=>`<button class="btn ghost" onclick="seasonBook('${b.id}',true)">Use ${esc(b.title.slice(0,40))}</button>`).join('')}</div>`:''}<div class="row"><label class="btn">＋ Add your seasons book<input type="file" accept=".epub,.pdf,.txt,.md,application/epub+zip,application/pdf,text/plain" hidden onchange="importBookFiles(this.files,'nature',{seasons:true}).then(()=>{if(route.name==='season')render();});this.value=''"></label></div><small class="m">It stays on this phone, like all your books.</small>`}</div></div>`;}
+let szHits=[];
+async function fillSeasonBooks(){const el=document.getElementById('szBooks');const refs=books().filter(b=>b.seasons);if(!el||!refs.length)return;const d=szDate(),kw=szKeywords(d);szHits=[];
+  for(const meta of refs){let b=null;try{b=await bookGet(meta.id);}catch(e){}if(!b)continue;
+    b.chapters.forEach((c,k)=>{const tl=c.title.toLowerCase(),tx=c.text,lo=tx.toLowerCase();let sc=0,first=-1,word='';
+      kw.months.forEach(mn=>{if(c.title.includes(mn))sc+=60;const n=tx.split(mn).length-1;sc+=n*4;if(n&&first<0){first=tx.indexOf(mn);word=mn;}});
+      kw.seasons.forEach(w=>{if(tl.includes(w))sc+=40;const n=lo.split(w).length-1;sc+=n*2;if(n&&first<0){first=lo.indexOf(w);word=w;}});
+      kw.words.forEach(w=>{const n=lo.split(w).length-1;sc+=Math.min(n,8);if(n&&first<0){first=lo.indexOf(w);word=w;}});
+      if(sc>=6)szHits.push({id:b.id,book:b.title,k,title:c.title,sc,word,snip:first<0?tx.slice(0,260):tx.slice(Math.max(0,first-90),first+220),text:tx});});}
+  szHits.sort((a,b)=>b.sc-a.sc);szHits=szHits.slice(0,5);if(route.name!=='season')return;
+  el.innerHTML=(szHits.length?szHits.map(h=>`<div class="card" onclick="openBookAt('${h.id}',${h.k},'${esc(h.word).replace(/'/g,'')}')"><h3>${esc(h.title)}</h3><p class="m" style="font-size:13px">${esc(h.book)}</p><p style="font-style:italic">…${esc(h.snip.replace(/\s+/g,' ').trim())}…</p></div>`).join(''):'<p class="m">Nothing in your seasons books matches this week yet. Turn the dial to another month to look again.</p>')
+   +`<small class="m">Reading from ${refs.map(b=>esc(b.title)).join(', ')}. ${refs.map(b=>`<a href="javascript:void 0" onclick="seasonBook('${b.id}',false)">stop using ${esc(b.title.slice(0,30))}</a>`).join(' · ')}</small>`;}
+async function seasonBook(bid,on){const l=books(),m=l.find(b=>b.id===bid);if(!m)return;m.seasons=!!on;saveBooks(l);try{const b=await bookGet(bid);if(b){b.seasons=!!on;await bookPut(b);}}catch(e){}if(openBook&&openBook.id===bid)openBook.seasons=!!on;toast(on?'The season dial will read from '+m.title:'The season dial won\'t use '+m.title);render();}
+function seasonBox(b){return `<div class="box"><h3>Season dial</h3><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${b.seasons?'checked':''} onchange="seasonBook('${b.id}',this.checked)"> Use this book as a reference for the seasons</label><small class="m">The season dial then shows the chapters that fit the time of year, and Bloodink can read them with you there.</small></div>`;}
+function seasonContext(){const d=szDate(),s=szSeason(d),sun=szSun(d),moon=szMoon(d),{cur}=szItems(d);
+  return `The season dial in Corpus Mundi, showing ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()} in Toronto (${s.line}). Sunrise ${szTime(sun.rise)}, sunset ${szTime(sun.set)}, ${sun.day.toFixed(1)} hours of light; noon sun ${Math.round(sun.alt)}° high, shadows ${sun.shadow.toFixed(1)} times a person's height; moon ${moon.name.toLowerCase()}.\nWhat the page says the world is doing:\n${cur.map(i=>'- '+i.t+': '+i.b).join('\n')}`
+   +(szHits.length?`\n\nPassages from her own seasons books that match this time of year:\n${szHits.slice(0,3).map(h=>`From "${h.book}", "${h.title}":\n${h.text.slice(Math.max(0,h.text.indexOf(h.snip)),Math.max(0,h.text.indexOf(h.snip))+1800)}`).join('\n\n')}`:'');}
+
 // Bloodink on every page: a drop of ink in the corner opens a talk that knows which page you're on.
 let dchat=[],drawerOpen=false,dBusy=false;
-function pageLabel(){const r=route;if(r.name==='book')return openBook&&openBook.id===r.arg?openBook.title:'A book';if(r.name==='library')return 'Free classics';if(r.name==='refs')return 'UNESCO General History of Africa';if(r.name==='recs')return 'Recommended reading';if(r.name==='sep')return sepOpen&&sepOpen.slug===r.arg?sepOpen.title+' (Stanford Encyclopedia)':'Stanford Encyclopedia of Philosophy';if(r.name==='entry'){const e=entry(r.arg);return e?e.title:'';}if(r.name==='section')return sectionTitle(r.arg);if(r.name==='people'){const p=people(r.arg);return p?p.name:'';}return {home:'The front page',ask:'Ask',memories:'Memories',add:'Adding an entry',share:'Something you shared',settings:'Settings',search:'Search'}[r.name]||'';}
+function pageLabel(){const r=route;if(r.name==='book')return openBook&&openBook.id===r.arg?openBook.title:'A book';if(r.name==='library')return 'Free classics';if(r.name==='refs')return 'UNESCO General History of Africa';if(r.name==='recs')return 'Recommended reading';if(r.name==='sep')return sepOpen&&sepOpen.slug===r.arg?sepOpen.title+' (Stanford Encyclopedia)':'Stanford Encyclopedia of Philosophy';if(r.name==='entry'){const e=entry(r.arg);return e?e.title:'';}if(r.name==='section')return sectionTitle(r.arg);if(r.name==='people'){const p=people(r.arg);return p?p.name:'';}return {home:'The front page',season:'The season dial',ask:'Ask',memories:'Memories',add:'Adding an entry',share:'Something you shared',settings:'Settings',search:'Search'}[r.name]||'';}
 function pageContext(){const r=route;
+  if(r.name==='season')return seasonContext();
   if(r.name==='entry'){const e=entry(r.arg);if(!e)return '';const notes=notesFor(e.id).map(n=>'- '+n.text).join('\n');return `"${e.title}" (${sectionTitle(e.section)}${e.mine&&sourceLine(e)?'; '+sourceLine(e):''})\n${String(e.body||'').slice(0,7000)}${notes?'\n\nHer notes on it:\n'+notes:''}`;}
   if(r.name==='section'){const lb=books();if(r.arg==='bookshelf')return `Her library in Corpus Mundi, the whole books on her phone: ${lb.map(b=>b.title+(b.author?' by '+b.author:'')).join('; ')||'none yet'}. Titles she doesn't have are kept apart in Recommended reading.`;const es=allEntries().filter(e=>e.section===r.arg&&!e.deleted&&!isRec(e));const sb=lb.filter(b=>bookShelves(b).includes(r.arg));return `The "${sectionTitle(r.arg)}" side of the encyclopedia. Its pages: ${es.map(e=>e.title).join('; ')||'none yet'}. Whole books on its shelf: ${sb.map(b=>b.title).join('; ')||'none yet'}`;}
   if(r.name==='people'){const p=people(r.arg);return p?`Her own people "${p.name}" in the Eighth Sphere. Their pages: ${live(mine.entries).filter(e=>e.people===p.id).map(e=>e.title).join('; ')||'none yet'}`:'';}
@@ -962,12 +1121,12 @@ function pageContext(){const r=route;
   if(r.name==='library')return 'The free classics page of her library, with books she can download: '+FREE.map(f=>f.title+' by '+f.author).join('; ');
   if(r.name==='home')return 'The front page of Corpus Mundi, with all its sides: '+SEED.sections.map(s=>s.title).join(', ');
   return '';}
-function toggleDrawer(){drawerOpen=!drawerOpen;renderDrawer();if(drawerOpen)setTimeout(()=>{const t=document.getElementById('dText');if(t&&!('ontouchstart' in window))t.focus();},30);}
+function toggleDrawer(){drawerOpen=!drawerOpen;renderDrawer();if(drawerOpen)blMemLoad();if(drawerOpen)setTimeout(()=>{const t=document.getElementById('dText');if(t&&!('ontouchstart' in window))t.focus();},30);}
 function renderDrawer(){const d=document.getElementById('blDrawer'),f=document.getElementById('blFab');if(!d)return;d.classList.toggle('open',drawerOpen);if(f)f.classList.toggle('on',drawerOpen);if(!drawerOpen)return;
   const keep=(document.getElementById('dText')||{}).value||dPrefill||'';dPrefill='';const hasBl=!!bl().systemPrompt,ms=models(),cur=set.model||ms[0];
   d.innerHTML=`<div class="dhead"><b>${hasBl?'BLOODINK':'CORPUS MUNDI'}</b><span class="m">${esc(pageLabel())}</span>${dchat.length?'<button class="del" title="Start fresh" onclick="dchat=[];renderDrawer()">↺</button>':''}<button class="del" title="Close" onclick="toggleDrawer()">✕</button></div>
   ${hasBl?(()=>{const n=blMemCount();return `<p class="m" style="font-size:12px;margin:4px 0">${n?`His ${n} memories from Bloodink on this phone are with him here, read only.`:'No Bloodink memories found on this phone yet. Open Bloodink here once and they come along.'}</p>`;})():'<p class="m" style="font-size:13px;margin:6px 0">Open Bloodink on this device once, and Bloodink can talk with you here. Until then the Corpus answers.</p>'}
-  <div class="chat dchat" id="dchat">${dchat.length?'':`<p class="m" style="font-size:14px;font-style:italic">${hasBl?'Bloodink can see the page you have open.':'It can see the page you have open.'} Ask about it, or about anything.</p>`}${dchat.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'it'}">${m.role==='user'?esc(m.content):md(m.content)}${m.src?`<div class="src">From: ${srcLinks(m.src)}</div>`:''}${m.role!=='user'?`<div class="msgact"><button class="del" onclick="readText(dchat[${i}].content,this)" title="Read aloud">🔊</button></div>`:''}</div>`).join('')}${dBusy?'<div class="msg it typing">…</div>':''}</div>
+  <div class="chat dchat" id="dchat">${dchat.length?'':`<p class="m" style="font-size:14px;font-style:italic">${hasBl?'Bloodink can see the page you have open.':'It can see the page you have open.'} Ask about it, or about anything.</p>`}${dchat.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'it'}">${m.role==='user'?esc(m.content):md(m.content)}${m.src?`<div class="src">From: ${srcLinks(m.src)}</div>`:''}${m.role!=='user'?`<div class="msgact"><button class="del" onclick="readText(dchat[${i}].content,this)" title="Read aloud">🔊</button></div>`:''}</div>`).join('')}${dBusy?'<div class="msg it typing">…</div>':''}${dBusy?'':pendingBox()}</div>
   <textarea id="dText" placeholder="Say anything…"></textarea>
   <div class="row"><button class="mic" title="Speak" onclick="micInto('dText',this)">🎙️</button><select class="f" id="dModel" onchange="set.model=this.value;saveSet()">${ms.map(m=>`<option ${m===cur?'selected':''}>${esc(m)}</option>`).join('')}</select><button class="btn" id="dBtn" onclick="dSend()" ${dBusy?'disabled':''}>Send</button></div>
   <div class="row dvoice"><span class="m" style="font-size:12px">Voice</span>${voiceSelect('dVoice')}</div>`;
@@ -1127,6 +1286,7 @@ function shSave(drafted){shKeep();const s=shareIn;const sec=document.getElementB
   if(s.img)mine.images.push({id:uid(),entry:id,src:s.img,caption:'',credit:'Your picture',local:true,at:Date.now()});
   saveMine();shareIn=null;go('entry',id);toast('Added to '+sectionTitle(sec));}
 async function start(){
+  blMemLoad();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')blMemLoad();});
   try{const r=await fetch('entries.json',{cache:'no-cache'});SEED=await r.json();localStorage.setItem('enc_seed',JSON.stringify(SEED));}
   catch(e){try{SEED=JSON.parse(localStorage.getItem('enc_seed')||'null')||SEED;}catch(_){}}
   addEighth();{const qs=new URLSearchParams(location.search),g=qs.get('go');if(['ask','add','memories','share'].includes(g))route={name:g};if(qs.has('shared')){const got=await loadShared();if(got==='book'){route={name:'section',arg:'bookshelf'};setTimeout(()=>{if(pendingBook){const p=pendingBook;pendingBook=null;importOne(p.blob,p.name);}},400);}else if(got)route={name:'share'};try{history.replaceState(null,'',location.pathname);}catch(e){}}}weaveStart();render();syncNow();
