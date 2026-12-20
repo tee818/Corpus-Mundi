@@ -841,14 +841,14 @@ function importGha(i,f){const g=GHA[i];if(!f||!g)return;return importOne(f,f.nam
 const SEP='https://plato.stanford.edu/';
 const SEP_PICKS=[
  ['emotion','Emotion','human'],['empathy','Empathy','human'],['other-minds','Other minds','human'],['fiction-emotion-response','How we feel for fiction','human'],
- ['metaphor','Metaphor','language'],['mysticism','Mysticism','metaphysical'],['arabic-islamic-mysticism','Islamic mysticism','metaphysical'],
+ ['double-consciousness','Double consciousness','societies'],['metaphor','Metaphor','language'],['mysticism','Mysticism','metaphysical'],['arabic-islamic-mysticism','Islamic mysticism','metaphysical'],
  ['africana','Africana philosophy','societies'],['african-ethics','African ethics','societies'],['akan-person','The Akan idea of the person','societies'],
  ['emotions-chinese','Emotions in early Chinese philosophy','human'],['aesthetics-race','Aesthetics and race','societies'],
  ['cognition-animal','Animal cognition','nature'],['animal-communication','Animal communication','nature'],['consciousness-animal','Animal consciousness','nature']];
 let sepOpen=null;
 function sepSlug(s){s=String(s||'').trim();const m=s.match(/entries\/([a-z0-9-]+)/i);if(m)return m[1].toLowerCase();return /^[a-z0-9-]+$/i.test(s)?s.toLowerCase():'';}
 function sepGo(){const q=((document.getElementById('sepq')||{}).value||'').trim();if(!q)return;const s=sepSlug(q);
-  if(/entries\//.test(q)&&s)return go('sep',s);window.open(SEP+'search/searcher.py?query='+encodeURIComponent(q),'_blank','noopener');}
+  if(/entries\//.test(q)&&s)return window.open(SEP+'entries/'+s+'/','_blank','noopener');window.open(SEP+'search/searcher.py?query='+encodeURIComponent(q),'_blank','noopener');}
 function sepText(node){const out=[];const walk=el=>{for(const c of el.children){const tag=c.tagName;
     if(/^H[1-4]$/.test(tag)){const t=c.textContent.replace(/\s+/g,' ').trim();if(t)out.push('## '+t);}
     else if(tag==='P'||tag==='LI'||tag==='BLOCKQUOTE'||tag==='DD'||tag==='DT'){const t=c.textContent.replace(/\s+/g,' ').trim();if(t)out.push(tag==='BLOCKQUOTE'?'“'+t+'”':t);}
@@ -882,16 +882,16 @@ function sepEntry(){const s=sepOpen;if(!s)return;const sel=bookSel;const pick=SE
 function refsView(){
   const gha=GHA.map((g,i)=>{const got=ghaBook(i);return `<div class="card" style="cursor:default"><h3>Volume ${g.n}: ${esc(g.t)}</h3>${g.ed?`<p>${esc(g.ed)}</p>`:''}<div class="row">${got?`<button class="btn" onclick="go('book','${got.id}')">Open it</button>`:`<a class="btn ghost" target="_blank" rel="noopener" href="${ghaUrl(g)}">1. Get it from UNESCO</a>${ghaFileBtn(i)}`}</div></div>`;}).join('');
   return `<div class="secthead">${emb('bookshelf')}</div><article class="illum" style="text-align:center"><h1>The encyclopedias</h1></article>
-  <p class="intro">The reference sets that hold the rest up. Two are free and readable here in full. Two aren't free, so they stay as titles with the way to reach them.</p><div class="rule">✦</div>
+  <p class="intro">The reference sets that hold the rest up. UNESCO's History of Africa comes in whole, to read and hear here. The Stanford Encyclopedia opens on its own site. Britannica and the Encyclopedia of Religion aren't free, so they stay as titles with the way to reach them.</p><div class="rule">✦</div>
   <h2 class="shelf">UNESCO General History of Africa</h2>
   <p>Eleven volumes, written mostly by African historians, given away by UNESCO under an open licence (CC BY-SA 3.0 IGO). Each volume is a real book of 800 to 1,100 pages.</p>
   <p class="m">How to bring one in: tap <b>Get it from UNESCO</b>, wait for the book to show under Full text, and tap the <b>Download</b> arrow above its pages. Then come back here and tap <b>Add this volume's file</b> and pick the PDF from your Downloads. Corpus Mundi reads every page out of it, so a whole volume takes a minute or two. After that it reads aloud, searches, and works offline.</p>
   ${gha}
   <h2 class="shelf">Stanford Encyclopedia of Philosophy</h2>
-  <p>Free, and every entry is written and reviewed by scholars. Its rules keep the entries on its own site, so Corpus Mundi reads them live when you open one, and doesn't store copies.</p>
-  ${SEP_PICKS.map(p=>`<div class="card" onclick="go('sep','${p[0]}')"><h3>${esc(p[1])}</h3><p>for ${esc(sectionTitle(p[2]))}</p></div>`).join('')}
+  <p>Free, and every entry is written and reviewed by scholars. Its rules keep the entries on its own site, and it won't let other apps read them in, so each one opens there in your browser.</p>
+  ${SEP_PICKS.map(p=>`<a class="card" style="display:block;text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${SEP}entries/${p[0]}/"><h3>${esc(p[1])} ↗</h3><p>for ${esc(sectionTitle(p[2]))}</p></a>`).join('')}
   <div class="row" style="margin:0"><input class="f" id="sepq" placeholder="A subject, or paste an SEP link" style="flex:1" onkeydown="if(event.key==='Enter')sepGo()"><button class="mic" onclick="micInto('sepq',this)">🎙️</button><button class="btn" onclick="sepGo()">Go</button></div>
-  <small class="m">A subject opens the Stanford Encyclopedia's own search. A link to an entry opens it here.</small>
+  <small class="m">Opens the Stanford Encyclopedia's own search.</small>
   <h2 class="shelf">Not free</h2>
   <div class="card" style="cursor:default"><h3>Encyclopaedia Britannica</h3><p>The current edition lives online. Many articles open free on its site, and the full set is by subscription. Many public libraries give card holders full access to Britannica.</p><div class="row"><a class="btn ghost" target="_blank" rel="noopener" href="https://www.britannica.com/">Open Britannica</a></div></div>
   <div class="card" style="cursor:default"><h3>Encyclopedia of Religion, 2nd edition</h3><p>Edited by Lindsay Jones, Macmillan Reference, 2005, in fifteen volumes. Not free. Many public libraries carry it through Gale eBooks, which your library card may open.</p><div class="row"><a class="btn ghost" target="_blank" rel="noopener" href="https://openlibrary.org/isbn/9780028659824">Find it in a library</a></div></div>
