@@ -92,6 +92,8 @@ textarea{min-height:100px;resize:vertical}
 .btn{background:linear-gradient(180deg,#e3c174,#b88f3f);color:#1c1406;border:0;border-radius:999px;padding:9px 20px;cursor:pointer;font-family:var(--caps);font-size:13px;letter-spacing:.08em;box-shadow:0 4px 18px -8px rgba(216,178,94,.6)}
 .btn:disabled{opacity:.6}
 .btn.ghost{background:none;color:var(--gold2);border:1px solid var(--goldd);box-shadow:none}
+label.btn{display:inline-flex;align-items:center}a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.booktext{line-height:1.8;font-size:1.06em}.booktext h2{text-align:center}.bookbar{flex-wrap:nowrap}.bookbar select.f{flex:1;min-width:0}.booktext mark{background:rgba(216,178,94,.35);color:inherit}
 .btn.danger{background:none;color:var(--danger);border:1px solid var(--danger);box-shadow:none}
 .mic{width:46px;height:46px;border-radius:50%;border:1px solid var(--goldd);background:var(--panel);cursor:pointer;font-size:18px}
 .mic.rec{background:var(--danger);border-color:var(--danger);animation:pulse 1.2s infinite}
@@ -333,10 +335,10 @@ function emb(id,cls='emb'){return `<svg class="${cls}" viewBox="0 0 64 64" aria-
 function go(name,arg){stopReading();route={name,arg};if(name!=='search')document.getElementById('q').value='';render();window.scrollTo(0,0);}
 function renderTabs(){
   const t=[['home','Home','seal'],...SEED.sections.map(s=>['section:'+s.id,s.title,'e-'+s.id]),['ask','Ask','seal'],['memories','Memories','seal'],['add','＋ Add','']];
-  const cur=route.name==='people'?'section:eighth':route.name==='section'?'section:'+route.arg:route.name==='entry'?'section:'+(entry(route.arg)||{}).section:route.name;
+  const cur=route.name==='people'?'section:eighth':['book','library','refs','sep'].includes(route.name)?'section:bookshelf':route.name==='section'?'section:'+route.arg:route.name==='entry'?'section:'+(entry(route.arg)||{}).section:route.name;
   document.getElementById('tabs').innerHTML=t.map(([k,l,ic])=>`<button class="tab ${k===cur?'on':''}" onclick="${k.startsWith('section:')?`go('section','${k.slice(8)}')`:`go('${k}')`}">${ic&&k.startsWith('section:')?`<svg viewBox="0 0 64 64"><use href="#${ic}"/></svg>`:''}${esc(l)}</button>`).join('');
 }
-function sideOf(){const r=route;if(r.name==='people')return 'eighth';if(r.name==='section')return r.arg;if(r.name==='entry')return (entry(r.arg)||{}).section;return 'codex';}
+function sideOf(){const r=route;if(r.name==='people')return 'eighth';if(['book','library','refs','sep'].includes(r.name))return 'bookshelf';if(r.name==='section')return r.arg;if(r.name==='entry')return (entry(r.arg)||{}).section;return 'codex';}
 function statusLine(){
   const on=navigator.onLine,fb=fbReady();
   return `<div class="status"><span class="dot ${on?'':'off'}"></span>${on?'Online':'Offline: everything you\'ve saved still opens'}${fb?(syncState?` · ${esc(syncState)}`:''):' · kept on this device'}</div>`;
@@ -348,11 +350,15 @@ function render(){
   else if(r.name==='section')v.innerHTML=sectionView(r.arg);
   else if(r.name==='entry'){v.innerHTML=entryView(r.arg);loadPics(r.arg);}
   else if(r.name==='people')v.innerHTML=peopleView(r.arg);
-  else if(r.name==='search')v.innerHTML=searchView(r.arg);
+  else if(r.name==='search'){v.innerHTML=searchView(r.arg);fillBookHits(r.arg);}
   else if(r.name==='ask')v.innerHTML=askView();
   else if(r.name==='memories')v.innerHTML=memoriesView();
   else if(r.name==='add')v.innerHTML=addView(r.arg);
   else if(r.name==='share')v.innerHTML=shareView();
+  else if(r.name==='book')renderBook(r.arg);
+  else if(r.name==='library')v.innerHTML=libraryView();
+  else if(r.name==='refs')v.innerHTML=refsView();
+  else if(r.name==='sep')renderSep(r.arg);
   else if(r.name==='settings'){v.innerHTML=settingsView();['hearEngine','hearModel','readEngine'].forEach(k=>{const el=document.getElementById('s_'+k);if(el&&el.options)el.value=set[k]||el.options[0].value;});fillVoices();fillFishVoices();fishNamesLookup();}
   renderDrawer();
 }
@@ -369,7 +375,7 @@ function sectionView(id){
   if(id==='eighth')return eighthView();
   const s=SEED.sections.find(x=>x.id===id);if(!s)return '<p>That side isn\'t here.</p>';
   const es=allEntries().filter(e=>e.section===id);
-  return `<div class="secthead">${emb(id)}</div><article class="illum" style="text-align:center"><h1>${esc(s.title)}</h1></article><div class="intro">${md(s.intro)}</div><div class="rule">✦</div>`+
+  return `<div class="secthead">${emb(id)}</div><article class="illum" style="text-align:center"><h1>${esc(s.title)}</h1></article><div class="intro">${md(s.intro)}</div><div class="rule">✦</div>`+(id==='bookshelf'?booksBlock():'')+
   es.map(e=>{const n=notesFor(e.id).length;return `<div class="card" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}${e.mine?'<span class="badge">yours</span>':''}${n?`<span class="badge">${n} note${n>1?'s':''}</span>`:''}</h3><p>${e.mine&&sourceLine(e)?esc(sourceLine(e))+' · ':''}${esc(plain(e.body)).slice(0,150)}…</p></div>`;}).join('')+
   `<div class="row"><button class="btn ghost" onclick="go('add','${id}')">＋ New entry in ${esc(s.title)}</button></div>`;
 }
@@ -397,10 +403,10 @@ function searchView(q){
   return statusLine()+`<p style="color:var(--muted);font-style:italic">${hits.length} entr${hits.length===1?'y':'ies'}${nh.length?`, ${nh.length} note${nh.length>1?'s':''}`:''}${mh.length?`, ${mh.length} memor${mh.length>1?'ies':'y'}`:''} for "${esc(q)}"</p>`+
   hits.map(({e})=>`<div class="card" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}</h3><p>${esc(sectionTitle(e.section))}${e.mine&&sourceLine(e)?' · '+esc(sourceLine(e)):''} · ${snippet(e.body,terms)}</p></div>`).join('')+
   nh.map(n=>{const e=entry(n.entry);return `<div class="card" onclick="go('entry','${n.entry}')"><h3>Note on ${esc(e?e.title:'')}</h3><p>${snippet(n.text,terms)}</p></div>`;}).join('')+
-  mh.map(m=>`<div class="card" onclick="go('memories')"><h3>Memory</h3><p>${snippet(m.text,terms)}</p></div>`).join('');
+  mh.map(m=>`<div class="card" onclick="go('memories')"><h3>Memory</h3><p>${snippet(m.text,terms)}</p></div>`).join('')+'<div id="bookHits"></div>';
 }
 function snippet(text,terms){const t=plain(text);const lo=t.toLowerCase();let at=Math.max(0,Math.min(...terms.map(x=>{const i=lo.indexOf(x);return i<0?1e9:i;})));if(at>1e8)at=0;let s=esc(t.slice(Math.max(0,at-60),at+140));terms.forEach(x=>{s=s.replace(new RegExp('('+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>');});return (at>60?'…':'')+s+'…';}
-let searchT=null;function onSearch(){clearTimeout(searchT);searchT=setTimeout(()=>{const q=document.getElementById('q').value;route={name:q.trim()?'search':'home',arg:q};renderTabs();document.body.dataset.side='codex';document.getElementById('view').innerHTML=q.trim()?searchView(q):homeView();},150);}
+let searchT=null;function onSearch(){clearTimeout(searchT);searchT=setTimeout(()=>{const q=document.getElementById('q').value;route={name:q.trim()?'search':'home',arg:q};renderTabs();document.body.dataset.side='codex';document.getElementById('view').innerHTML=q.trim()?searchView(q):homeView();if(q.trim())fillBookHits(q);},150);}
 const STOP=new Set('the a an and or of to in on for is are was were be it its this that with as at by from what how why who which do does did i me my you your about into than then them they their can could would should'.split(' '));
 function tokens(q){return String(q||'').toLowerCase().split(/[^a-z0-9\u00c0-\u024f]+/).filter(t=>t.length>2&&!STOP.has(t));}
 function rank(q,n){const terms=tokens(q);if(!terms.length)return [];
@@ -412,16 +418,17 @@ function linkify(h){return h.replace(/\[\[([^\]]+)\]\]/g,(m,t)=>{const T=t.repla
 function addNote(id){const el=document.getElementById('noteText');const t=el.value.trim();if(!t)return toast('Write or speak something first');mine.notes.push({id:uid(),entry:id,text:t,at:Date.now()});saveMine();render();toast('Saved to your notes');}
 function delNote(nid){if(!confirm('Delete this note?'))return;const n=mine.notes.find(x=>x.id===nid);if(n){n.deleted=true;n.at=Date.now();n.text='';}saveMine();render();}
 function addView(sec){
-  sec=sec||'';
+  const pf=prefill;prefill=null;sec=(pf&&pf.sec)||sec||'';const pk=pf&&pf.kind||'observation';
   return `<article><h1>A new entry</h1></article><p style="color:var(--muted);font-style:italic;margin-top:0">Something you noticed yourself, something your teacher taught you, or something from a book. Type it or speak it.</p>
   <div class="row"><button class="btn ghost" onclick="shareIn=null;go('share')">🖼️ From a picture, TikTok or link</button></div>
-  <div class="label">Where it came from</div><div class="chips" id="srcKind">${[['observation','My own observation'],['teacher','My teacher'],['book','A book'],['other','Somewhere else']].map(([k,l],i)=>`<button class="chip ${i===0?'on':''}" data-k="${k}" onclick="pickSrc(this)">${l}</button>`).join('')}</div>
-  <input class="f" id="srcDetail" placeholder="Where and when you saw it (optional)" style="margin-top:8px">
+  <div class="label">Where it came from</div><div class="chips" id="srcKind">${[['observation','My own observation'],['teacher','My teacher'],['book','A book'],['other','Somewhere else']].map(([k,l],i)=>`<button class="chip ${k===pk?'on':''}" data-k="${k}" onclick="pickSrc(this)">${l}</button>`).join('')}</div>
+  <input class="f" id="srcDetail" placeholder="${SRC_PH[pk]}" value="${esc(pf&&pf.detail||'')}" style="margin-top:8px">
   <div class="label">Which side</div><select class="f" id="newSec">${SEED.sections.filter(s=>s.id!=='eighth').map(s=>`<option value="${s.id}" ${s.id===sec?'selected':''}>${esc(s.title)}</option>`).join('')}</select>
-  <div class="label">Title</div><div class="row" style="margin:0"><input class="f" id="newTitle" placeholder="e.g. How crows mob a hawk, or What my teacher said about grief" style="flex:1"><button class="mic" onclick="micInto('newTitle',this)">🎙️</button></div>
-  <div class="label">What you know</div><textarea id="newBody" style="min-height:200px" placeholder="Write it however it comes. Link another entry with [[its title]]."></textarea>
+  <div class="label">Title</div><div class="row" style="margin:0"><input class="f" id="newTitle" placeholder="e.g. How crows mob a hawk, or What my teacher said about grief" value="${esc(pf&&pf.title||'')}" style="flex:1"><button class="mic" onclick="micInto('newTitle',this)">🎙️</button></div>
+  <div class="label">What you know</div><textarea id="newBody" style="min-height:200px" placeholder="Write it however it comes. Link another entry with [[its title]].">${esc(pf&&pf.body||'')}</textarea>
   <div class="row"><button class="mic" title="Speak it" onclick="micInto('newBody',this)">🎙️</button><button class="btn" onclick="saveNew()">Save entry</button></div>
-  <div class="box"><h3>Add a book</h3><small class="m">Goes on your Bookshelf as its own entry, with room for your reading notes.</small>
+  <div class="box"><h3>Add a whole book</h3><small class="m">Have the book itself as a file (EPUB, PDF or text)? Add it and it opens here to read, hear and search. It stays on this phone.</small><div class="row">${bookFileBtn()}<button class="btn ghost" onclick="go('library')">✦ Free classics</button></div></div>
+  <div class="box"><h3>Add a book title</h3><small class="m">Only the name, for books you don't have as a file. Goes on your Bookshelf as its own entry, with room for your reading notes.</small>
   <input class="f" id="bkTitle" placeholder="Title" style="margin-top:8px"><input class="f" id="bkAuthor" placeholder="Author" style="margin-top:8px"><textarea id="bkWhy" placeholder="What it gives your writing, and whether you own it"></textarea><div class="row"><button class="mic" onclick="micInto('bkWhy',this)">🎙️</button><button class="btn" onclick="saveBook()">Add to my shelf</button></div></div>`;
 }
 const SRC_PH={observation:'Where and when you saw it (optional)',teacher:'Your teacher\'s name, and when (optional)',book:'Book title and author',other:'Where it came from'};
@@ -579,7 +586,7 @@ function askView(){
   <div class="chips"><button class="chip ${who==='codex'?'on':''}" onclick="set.who='codex';saveSet();render()">Ask the Corpus</button><button class="chip ${who==='bloodink'?'on':''}" onclick="set.who='bloodink';saveSet();render()">Talk with Bloodink</button></div>
   <p style="color:var(--muted);font-style:italic">${who==='bloodink'?(hasBl?'Bloodink, as you set them up, with your encyclopedia and memories open in front of them. This talk stays in Corpus Mundi and doesn\'t appear in Bloodink\'s own chats yet.':'Open Bloodink on this device once, and they can talk with you here.'):'Ask about anything in your encyclopedia. It answers from your entries, notes and memories first, and says so when it reaches beyond them.'} Needs the internet.</p>
   <div class="label">Model</div><select class="f" id="askModel" onchange="set.model=this.value;saveSet()">${ms.map(m=>`<option ${m===(set.model||ms[0])?'selected':''}>${esc(m)}</option>`).join('')}</select>
-  <div class="chat" id="chat">${chat.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'it'}" id="c_${i}">${m.role==='user'?esc(m.content):md(m.content)}${m.src?`<div class="src">From: ${m.src.map(s=>`<a href="#" onclick="go('entry','${s.id}');return false">${esc(s.title)}</a>`).join(', ')}</div>`:''}<div class="msgact">${m.role!=='user'?`<button class="del" onclick="readText(chat[${i}].content,this)" title="Read aloud">🔊</button>`:`<button class="del" onclick="addMem(chat[${i}].content,'You')" title="Remember this">✦ remember</button>`}</div></div>`).join('')}</div>
+  <div class="chat" id="chat">${chat.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'it'}" id="c_${i}">${m.role==='user'?esc(m.content):md(m.content)}${m.src?`<div class="src">From: ${srcLinks(m.src)}</div>`:''}<div class="msgact">${m.role!=='user'?`<button class="del" onclick="readText(chat[${i}].content,this)" title="Read aloud">🔊</button>`:`<button class="del" onclick="addMem(chat[${i}].content,'You')" title="Remember this">✦ remember</button>`}</div></div>`).join('')}</div>
   <textarea id="askText" placeholder="${who==='bloodink'?'Say anything…':'e.g. What does fear do to the eyebrows? Which childhood belief makes someone leave first?'}"></textarea>
   <div class="row"><button class="mic" onclick="micInto('askText',this)">🎙️</button><button class="btn" id="askBtn" onclick="ask()">${who==='bloodink'?'Send':'Ask'}</button>${chat.length?'<button class="btn ghost" onclick="chat=[];render()">Clear</button>':''}</div>`;
 }
@@ -593,7 +600,8 @@ async function askCore({q,history,who,model,page}){
   const t=target(model);t.who=who;
   const hits=rank(q+' '+history.filter(m=>m.role==='user').slice(-3).map(m=>m.content).join(' '),5);let budget=14000,ctx='';const src=[];
   for(const {e} of hits){const notes=notesFor(e.id).map(n=>'- '+n.text).join('\n');const block=`### ${e.title} (${sectionTitle(e.section)}${e.mine&&sourceLine(e)?'; '+sourceLine(e):''})\n${e.body}${notes?'\n\nHer notes:\n'+notes:''}\n\n`;if(block.length>budget)continue;budget-=block.length;ctx+=block;src.push({id:e.id,title:e.title});}
-  const facts=memoryBlock()+(page?`[THE PAGE SHE HAS OPEN IN CORPUS MUNDI RIGHT NOW]\n${page}\n[END]\n\n`:'')+`[ENCYCLOPEDIA ENTRIES THAT MATCHED]\n${ctx||'(none matched this)'}[END]`;
+  const bp=await bookPassages(q+' '+history.filter(m=>m.role==='user').slice(-2).map(m=>m.content).join(' '),5000);src.push(...bp.src);
+  const facts=memoryBlock()+(bp.text?`[PASSAGES FROM HER BOOKS: exact text from whole books she keeps in Corpus Mundi; name the book when you use one]\n${bp.text}[END]\n\n`:'')+(page?`[THE PAGE SHE HAS OPEN IN CORPUS MUNDI RIGHT NOW]\n${page}\n[END]\n\n`:'')+`[ENCYCLOPEDIA ENTRIES THAT MATCHED]\n${ctx||'(none matched this)'}[END]`;
   const sys=who==='bloodink'&&bl().systemPrompt
     ? bl().systemPrompt+'\n\n'+blMemories(q+' '+history.slice(-4).map(m=>m.content).join(' '))+`---\nRight now T is talking with you from inside Corpus Mundi, her study encyclopedia. You can draw on what it holds below, and on the page she has open. Stay fully yourself; use the entries only where they help.\n\n`+facts
     : `You are the voice of Corpus Mundi, T's own encyclopedia, which she keeps for writing dark fantasy (the Threads of Fate books, partly set in the Eighth Sphere, a Weaver world) and for understanding people and the real world. Talk with her warmly and plainly, like a well-read friend. Answer from the entries below first. When you go beyond them, say so in a few words. Never invent sources. If she asks about her own story's canon and the entries don't settle it, ask her rather than inventing.\n\n`+facts;
@@ -613,21 +621,301 @@ async function ask(){
   catch(e){chat.push({role:'assistant',content:'That didn\'t go through: '+e.message});}
   render();
 }
+// ── Her books: whole books she adds (EPUB, PDF, text files) and free public-domain classics. The texts live only on this phone, in IndexedDB; never in the repo or the sync. ──
+const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+const WS='https://en.wikisource.org/w/api.php?format=json&formatversion=2&origin=*&';
+let openBook=null,bookSel='',bookMark='',dPrefill='',prefill=null,pendingBook=null,wsHits=[];
+function bdb(){if(!bdb.p)bdb.p=new Promise((res,rej)=>{const r=indexedDB.open('cm-books',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('books'))r.result.createObjectStore('books',{keyPath:'id'});};r.onsuccess=()=>res(r.result);r.onerror=()=>{bdb.p=null;rej(r.error);};});return bdb.p;}
+function btx(mode,fn){return bdb().then(db=>new Promise((res,rej)=>{const t=db.transaction('books',mode);const q=fn(t.objectStore('books'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('The phone stopped the save, it may be out of space'));}));}
+const bookGet=id=>btx('readonly',s=>s.get(id)),bookPut=b=>btx('readwrite',s=>s.put(b)),bookDel=id=>btx('readwrite',s=>s.delete(id)),bookAll=()=>btx('readonly',s=>s.getAll());
+async function hasBookDb(){try{if(!indexedDB.databases)return true;return (await indexedDB.databases()).some(d=>d.name==='cm-books');}catch(e){return true;}}
+function books(){try{return JSON.parse(localStorage.getItem('enc_books')||'[]');}catch(e){return [];}}
+function saveBooks(l){localStorage.setItem('enc_books',JSON.stringify(l));}
+function bookMeta(b){return {id:b.id,title:b.title,author:b.author||'',source:b.source,credit:b.credit||'',url:b.url||'',page:b.page||'',file:b.file||'',side:b.side||'',chapters:b.chapters.length,size:b.chapters.reduce((n,c)=>n+c.text.length,0),added:b.added,pos:b.pos||0};}
+async function storeBook(b){b.id=b.id||'bk-'+uid();b.added=b.added||Date.now();b.pos=b.pos||0;await bookPut(b);const l=books().filter(x=>x.id!==b.id);l.unshift(bookMeta(b));saveBooks(l);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}return b;}
+async function checkBookList(){try{if(!(await hasBookDb()))return;const keys=await btx('readonly',s=>s.getAllKeys());const ks=new Set(keys);let l=books();const n0=l.length;l=l.filter(b=>ks.has(b.id));let ch=l.length!==n0;
+  for(const k of keys)if(!l.some(b=>b.id===k)){const b=await bookGet(k);if(b){l.push(bookMeta(b));ch=true;}}
+  if(ch){saveBooks(l);if(route.name==='section'&&route.arg==='bookshelf')render();}}catch(e){}}
+function busy(t){if(t)toast(t,120000);else{const el=document.getElementById('toast');if(el)el.style.display='none';}}
+
+// ── Turning files and pages into chapters of plain text ──
+function tidyText(t){return String(t||'').replace(/\r\n?/g,'\n').replace(/[ \t\u00a0\u2002\u2003\u2009]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();}
+function chunkText(title,text,max=24000){text=String(text||'').trim();if(text.length<20)return [];if(text.length<=max)return [{title,text}];const out=[];let i=0;
+  while(i<text.length){let j=Math.min(text.length,i+max);if(j<text.length){let k=text.lastIndexOf('\n\n',j);if(k<i+max*.5)k=text.lastIndexOf('. ',j)+1;if(k>i+max*.5)j=k;}out.push(text.slice(i,j).trim());i=j;}
+  return out.filter(Boolean).map((x,n,a)=>({title:`${title} (part ${n+1} of ${a.length})`,text:x}));}
+const HEAD=/^(?:chapter|book|part|letter|lecture|canto|section|act|story)\s+(?:[ivxlcdm]+|\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|first|second|third|the\s+\w+)\b[^\n]{0,80}$/i;
+function unwrap(t){const ls=t.split('\n').filter(x=>x.trim());const wrapped=ls.filter(x=>x.length>=50&&x.length<=80).length;return ls.length>8&&wrapped/ls.length>.45?t.replace(/([^\n])\n(?!\n)/g,'$1 '):t;}
+function gutMeta(t){const h=String(t||'').slice(0,4000);const g=re=>{const m=h.match(re);return m?m[1].trim():'';};return {title:g(/^\s*Title:\s*(.+)$/m),author:g(/^\s*Author:\s*(.+)$/m)};}
+function splitPlain(raw,fallback){let t=String(raw||'').replace(/\r\n?/g,'\n');
+  const s=t.search(/\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG[^\n]*/i);if(s>=0){const nl=t.indexOf('\n',s);t=nl<0?'':t.slice(nl+1);}
+  const e=t.search(/\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG/i);if(e>=0)t=t.slice(0,e);
+  t=tidyText(t);const lines=t.split('\n');const heads=[];let off=0;lines.forEach(ln=>{if(HEAD.test(ln.trim()))heads.push(off);off+=ln.length+1;});
+  if(heads.length<2)return chunkText(fallback||'Part',unwrap(t),16000);
+  const chs=[];const pre=t.slice(0,heads[0]).trim();if(pre.length>200)chs.push({title:'Opening pages',text:pre});
+  heads.forEach((h,k)=>{let body=t.slice(h,k+1<heads.length?heads[k+1]:t.length);const nl=body.indexOf('\n');let title=(nl<0?body:body.slice(0,nl)).trim();body=nl<0?'':body.slice(nl+1).replace(/^\n+/,'');
+    const m=body.match(/^([^\n]{2,90})\n/);if(m&&title.length<24&&!/[.!?,;:]$/.test(m[1].trim())&&!HEAD.test(m[1].trim())){title=title.replace(/[.:]$/,'')+': '+m[1].trim();body=body.slice(m[0].length);}
+    chs.push({title,text:body.trim()});});
+  const out=[];for(const c of chs){if(c.text.length<300){if(out.length)out[out.length-1].text+='\n\n'+c.title+(c.text?'\n'+c.text:'');else out.push({title:'Opening pages',text:c.title+(c.text?'\n'+c.text:'')});continue;}out.push(c);}
+  return out.flatMap(c=>chunkText(c.title,unwrap(c.text)));}
+function htmlToText(root){if(!root)return '';
+  root.querySelectorAll('script,style,noscript,svg,math,sup.reference,.reference').forEach(x=>x.remove());
+  root.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
+  root.querySelectorAll('p,div,h1,h2,h3,h4,h5,h6,li,blockquote,tr,dd,dt,pre,section,article,figure,figcaption,table,hr').forEach(el=>{el.prepend('\n\n');el.append('\n\n');});
+  return tidyText(root.textContent);}
+
+async function unzip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);let eo=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-66000);i--){if(dv.getUint32(i,true)===0x06054b50){eo=i;break;}}
+  if(eo<0)throw new Error("This doesn't open as an EPUB book");
+  const n=dv.getUint16(eo+10,true);let p=dv.getUint32(eo+16,true);const files={};const td=new TextDecoder();
+  for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    files[td.decode(u8.subarray(p+46,p+46+nl))]={method,csize,lo};p+=46+nl+el+cl;}
+  return {names:Object.keys(files),async read(name){const f=files[name];if(!f)return null;const start=f.lo+30+dv.getUint16(f.lo+26,true)+dv.getUint16(f.lo+28,true);const data=u8.subarray(start,start+f.csize);
+    if(f.method===0)return data;if(f.method!==8)throw new Error('This EPUB is packed in a way that can\'t be opened here');
+    const out=new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')));return new Uint8Array(await out.arrayBuffer());}};}
+async function parseEpub(buf,fname){const z=await unzip(buf);const dec=new TextDecoder('utf-8');
+  const pick=n=>{n=String(n||'');try{n=decodeURIComponent(n);}catch(e){}return z.names.find(x=>x===n)||z.names.find(x=>x.toLowerCase()===n.toLowerCase());};
+  const read=async n=>{const p=pick(n);if(!p)return null;return dec.decode(await z.read(p));};
+  const P=new DOMParser(),xml=s=>P.parseFromString(s,'application/xml'),tag=(d,n)=>[...d.getElementsByTagNameNS('*',n)];
+  const dirOf=h=>h.includes('/')?h.slice(0,h.lastIndexOf('/')+1):'';
+  const join=(base,h)=>{const out=[];for(const s of (base+String(h||'').split('#')[0]).split('/')){if(s==='..')out.pop();else if(s&&s!=='.')out.push(s);}return out.join('/');};
+  const cont=await read('META-INF/container.xml');if(!cont)throw new Error("This doesn't look like an EPUB book");
+  const enc=await read('META-INF/encryption.xml');if(enc&&/\.x?html?["']/i.test(enc))throw new Error('This EPUB is locked to another reading app (DRM), so it can\'t be opened here');
+  const rf=tag(xml(cont),'rootfile')[0];const opfPath=rf?rf.getAttribute('full-path'):'';const opfS=await read(opfPath);if(!opfS)throw new Error('This EPUB is missing its list of chapters');
+  const opf=xml(opfS),dir=dirOf(opfPath);
+  const title=((tag(opf,'title')[0]||{}).textContent||'').trim()||fname.replace(/\.[^.]+$/,'');const author=tag(opf,'creator').map(x=>x.textContent.trim()).filter(Boolean).join(', ');
+  const items={};tag(opf,'item').forEach(it=>{items[it.getAttribute('id')]={href:join(dir,it.getAttribute('href')),type:it.getAttribute('media-type')||'',props:it.getAttribute('properties')||''};});
+  const names={};const nav=Object.values(items).find(i=>/\bnav\b/.test(i.props));
+  if(nav){const s=await read(nav.href);if(s){const d=P.parseFromString(s,'text/html');d.querySelectorAll('a[href]').forEach(a=>{const k=join(dirOf(nav.href),a.getAttribute('href'));const t=a.textContent.replace(/\s+/g,' ').trim();if(t&&!names[k])names[k]=t;});}}
+  const sp=tag(opf,'spine')[0];const ncx=items[sp&&sp.getAttribute('toc')]||Object.values(items).find(i=>/ncx/.test(i.type));
+  if(ncx){const s=await read(ncx.href);if(s){tag(xml(s),'navPoint').forEach(np=>{const lab=tag(np,'text')[0],c=tag(np,'content')[0];if(lab&&c){const k=join(dirOf(ncx.href),c.getAttribute('src'));const t=lab.textContent.replace(/\s+/g,' ').trim();if(t&&!names[k])names[k]=t;}});}}
+  const spine=tag(opf,'itemref').map(r=>items[r.getAttribute('idref')]).filter(i=>i&&/html|xml/.test(i.type)&&!/ncx/.test(i.type));
+  const chapters=[];let n=0;
+  for(const it of spine){const s=await read(it.href);if(!s)continue;let d=P.parseFromString(s,'application/xhtml+xml');if(d.getElementsByTagName('parsererror').length)d=P.parseFromString(s,'text/html');
+    const body=d.body||tag(d,'body')[0];if(!body)continue;const h=body.querySelector('h1,h2,h3');const head=h?h.textContent.replace(/\s+/g,' ').trim():'';const text=htmlToText(body);if(text.length<40)continue;n++;
+    chapters.push(...chunkText(names[it.href]||head.slice(0,90)||('Section '+n),text));}
+  if(!chapters.length)throw new Error('No readable text was found in this EPUB');
+  return {title,author,chapters};}
+async function loadPdfjs(){if(!loadPdfjs.p)loadPdfjs.p=import(PDFJS+'pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.mjs';return m;}).catch(e=>{loadPdfjs.p=null;throw new Error('The PDF reader needs the internet the first time it opens');});return loadPdfjs.p;}
+async function parsePdf(buf,fname,onp){const pdfjs=await loadPdfjs();const doc=await pdfjs.getDocument({data:new Uint8Array(buf)}).promise;let info={};try{info=(await doc.getMetadata()).info||{};}catch(e){}
+  const pages=[];for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();let s='',ly=null;
+    for(const it of tc.items){if(!('str' in it)||!it.str)continue;const y=it.transform[5],h=Math.abs(it.transform[3])||it.height||10;
+      if(ly!==null&&Math.abs(y-ly)>h*.5){if(Math.abs(y-ly)>h*1.8)s+='\n\n';else if(/[A-Za-z]-$/.test(s))s=s.slice(0,-1);else if(!/\s$/.test(s))s+=' ';}
+      s+=it.str;ly=y;}
+    pages.push(tidyText(s));try{pg.cleanup();}catch(e){}if(onp)onp(i,doc.numPages);}
+  if(pages.join('').replace(/\s/g,'').length<doc.numPages*40)throw new Error("This PDF is pictures of pages with no text inside, so it can't be read aloud or searched here");
+  let chs=[];try{let ol=await doc.getOutline();if(ol&&ol.length&&ol.length<6)ol=ol.flatMap(o=>[o,...(o.items||[])]);if(ol&&ol.length>=2){const marks=[];for(const o of ol){try{const dest=typeof o.dest==='string'?await doc.getDestination(o.dest):o.dest;if(dest&&dest[0])marks.push({title:String(o.title||'').trim(),p:await doc.getPageIndex(dest[0])});}catch(e){}}
+    marks.sort((a,b)=>a.p-b.p);if(marks.length>=2){if(marks[0].p>0)chs.push({title:'Opening pages',text:pages.slice(0,marks[0].p).join('\n\n')});marks.forEach((m,k)=>{const end=k+1<marks.length?marks[k+1].p:pages.length;if(end>m.p)chs.push({title:m.title||('Page '+(m.p+1)),text:pages.slice(m.p,end).join('\n\n')});});}}}catch(e){chs=[];}
+  if(pages.length>60){const marks=[];pages.forEach((t,p)=>{const m=t.slice(0,400).match(/(?:(?:^|\n)\s*Chapter|\bCHAPTER)\s+([0-9]{1,3}|[IVXLC]{1,7})\b[ .:]*([^\n]{0,90})/);if(m&&(!marks.length||marks[marks.length-1].n!==m[1]))marks.push({p,n:m[1],title:('Chapter '+m[1]+(m[2].trim()?': '+m[2].trim():'')).slice(0,100)});});
+    if(marks.length>=4&&marks.length>chs.length){chs=[];if(marks[0].p>0)chs.push({title:'Opening pages',text:pages.slice(0,marks[0].p).join('\n\n')});marks.forEach((m,k)=>{const end=k+1<marks.length?marks[k+1].p:pages.length;chs.push({title:m.title,text:pages.slice(m.p,end).join('\n\n')});});}}
+  if(!chs.length)for(let a=0;a<pages.length;a+=10){const b=Math.min(pages.length,a+10);chs.push({title:`Pages ${a+1} to ${b}`,text:pages.slice(a,b).join('\n\n')});}
+  return {title:String(info.Title||'').trim()||fname.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),author:String(info.Author||'').trim(),chapters:chs.flatMap(c=>chunkText(c.title,c.text))};}
+
+// ── Adding books ──
+async function importBookFiles(files){for(const f of [...(files||[])])await importOne(f,f.name);}
+async function importOne(f,name,meta){name=name||f.name||'book';const ext=((name.match(/\.([a-z0-9]+)$/i)||[])[1]||'').toLowerCase(),type=f.type||'';busy('Opening '+name+'…');
+  try{const buf=await f.arrayBuffer();let r;
+    if(ext==='epub'||/epub/.test(type))r=await parseEpub(buf,name);
+    else if(ext==='pdf'||/pdf/.test(type))r=await parsePdf(buf,name,(i,n)=>busy(`Reading page ${i} of ${n}…`));
+    else if(['txt','md','text'].includes(ext)||/^text\//.test(type)){const t=new TextDecoder('utf-8').decode(buf);const g=gutMeta(t);r={title:g.title||name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),author:g.author,chapters:splitPlain(t,'Part')};}
+    else throw new Error("That kind of file can't be opened yet. EPUB, PDF and plain text files work");
+    if(!r.chapters.length)throw new Error('No readable text was found in it');
+    const b=await storeBook(Object.assign({title:r.title,author:r.author,source:'mine',file:name,credit:'Your own copy, kept on this phone',chapters:r.chapters},meta||{}));
+    busy();toast('“'+b.title+'” is on your shelf');go('book',b.id);
+  }catch(e){busy();toast(e.message||String(e),8000);}}
+async function wsParse(page){const r=await fetch(WS+'action=parse&redirects=1&prop=text&disabletoc=1&disableeditsection=1&page='+encodeURIComponent(page));if(!r.ok)throw new Error('Wikisource didn\'t answer');const j=await r.json();if(j.error)throw new Error('Wikisource couldn\'t find that book');return j.parse;}
+function wsClean(html){const d=new DOMParser().parseFromString(html,'text/html');d.querySelectorAll('.ws-noexport,.noprint,.wst-header,.ws-header,.licenseContainer,.mw-editsection,.ws-pagenum,.pagenum,sup.reference,.mw-references-wrap,.reflist,link,style,.wst-pagebreak').forEach(x=>x.remove());return d;}
+function wsTitle(a){try{return decodeURIComponent(a.getAttribute('href').slice(6).split('#')[0]).replace(/_/g,' ');}catch(e){return '';}}
+function wsSubs(d,base){const seen=new Set(),out=[];d.querySelectorAll('a[href^="/wiki/"]').forEach(a=>{const t=wsTitle(a);if(t.startsWith(base+'/')&&!seen.has(t)&&!/\/(Index|Contents)$/i.test(t)){seen.add(t);out.push({t,label:a.textContent.replace(/\s+/g,' ').trim()||t.slice(base.length+1)});}});return out;}
+async function loadWikisource(page,meta){if(!navigator.onLine)return toast('Downloading a book needs the internet. Once it\'s here it reads offline.');
+  const name=meta.title||page;busy('Fetching '+name+' from Wikisource…');
+  try{let main=await wsParse(page);let d=wsClean(main.text);let subs=wsSubs(d,main.title);
+    if(!subs.length&&htmlToText(d.cloneNode(true).body).length<2500){const root=main.title.split(' (')[0];const ed=[...d.querySelectorAll('a[href^="/wiki/"]')].map(wsTitle).find(t=>t&&t!==main.title&&t.startsWith(root)&&!t.includes(':'));
+      if(ed){main=await wsParse(ed);d=wsClean(main.text);subs=wsSubs(d,main.title);}}
+    const chapters=[];
+    if(!subs.length)chapters.push(...chunkText(meta.title||main.title,htmlToText(d.body)));
+    else{const queue=subs.slice(0,250);for(let i=0;i<queue.length;i++){busy(`Fetching ${name}: part ${i+1} of ${queue.length}…`);
+      const p=await wsParse(queue[i].t);const dd=wsClean(p.text);const inner=wsSubs(dd,p.title);const txt=htmlToText(dd.body);
+      if(inner.length&&txt.length<3000&&queue.length<250){queue.splice(i+1,0,...inner.slice(0,250-queue.length));continue;}
+      chapters.push(...chunkText(queue[i].label||p.title.split('/').pop(),txt));}}
+    if(!chapters.length)throw new Error('That page had no text to read');
+    const b=await storeBook({title:meta.title||main.title,author:meta.author||'',source:'free',side:meta.side||'',page,note:meta.note||'',credit:'Free public-domain text from Wikisource',url:'https://en.wikisource.org/wiki/'+encodeURIComponent(main.title.replace(/ /g,'_')),chapters});
+    busy();toast('“'+b.title+'” is on your shelf, and reads offline now');go('book',b.id);
+  }catch(e){busy();toast((e.message||'That didn\'t download')+(navigator.onLine?'':' (you\'re offline)'),8000);}}
+function addFree(i){const f=FREE[i];if(f)loadWikisource(f.page,f);}
+function addWs(i){const h=wsHits[i];if(h)loadWikisource(h.title,{title:h.title});}
+async function wsSearch(){const q=(document.getElementById('wsq')||{}).value||'';const box=document.getElementById('wsres');if(!q.trim()||!box)return;if(!navigator.onLine){box.innerHTML='<p class="m">Searching for books needs the internet.</p>';return;}box.innerHTML='<p class="m">Looking…</p>';
+  try{const r=await fetch(WS+'action=query&list=search&srnamespace=0&srlimit=15&srsearch='+encodeURIComponent(q.trim()));const j=await r.json();
+    wsHits=((j.query&&j.query.search)||[]).filter(h=>!h.title.includes('/')).slice(0,10);
+    box.innerHTML=wsHits.length?wsHits.map((h,i)=>`<div class="card" style="cursor:default"><h3>${esc(h.title)}</h3><p>${esc(String(h.snippet||'').replace(/<[^>]+>/g,'').replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&#0?39;/g,"'")).slice(0,170)}…</p><div class="row"><button class="btn" onclick="addWs(${i})">＋ Download the whole book</button><a class="btn ghost" target="_blank" rel="noopener" href="https://en.wikisource.org/wiki/${encodeURIComponent(h.title.replace(/ /g,'_'))}">Look first</a></div></div>`).join(''):'<p class="m">Nothing on Wikisource by that name. Try the author\'s name, or a shorter title.</p>';
+  }catch(e){box.innerHTML='<p class="m">Wikisource didn\'t answer just now.</p>';}}
+async function removeBook(id){const m=books().find(b=>b.id===id);if(!confirm('Take “'+(m?m.title:'this book')+'” off this phone? Entries you made from it stay.'))return;try{await bookDel(id);}catch(e){}saveBooks(books().filter(b=>b.id!==id));if(openBook&&openBook.id===id)openBook=null;go('section','bookshelf');toast('Taken off the shelf');}
+
+// ── The free classics ──
+const FREE=[
+ {page:'The Life of the Spider',title:'The Life of the Spider',author:'Jean-Henri Fabre, 1912',side:'arthropods',why:'A naturalist lying in the grass for decades, watching spiders hunt, spin, court and carry their young. Close, patient, astonishing.'},
+ {page:'The Conjure Woman',title:'The Conjure Woman',author:'Charles W. Chesnutt, 1899',side:'magic',why:'Conjure and rootwork in the old South, told through Uncle Julius by a Black writer turning the plantation story inside out.'},
+ {page:'The Souls of Black Folk (2nd ed)',title:'The Souls of Black Folk',author:'W. E. B. Du Bois, 1903',side:'societies',why:'Double consciousness, the veil, and the sorrow songs.'},
+ {page:'The Varieties of Religious Experience',title:'The Varieties of Religious Experience',author:'William James, 1902',side:'metaphysical',why:'Conversion, mysticism, the sick soul and the healthy-minded, studied from inside people\'s own accounts.'},
+ {page:'The Golden Bough',title:'The Golden Bough',author:'James George Frazer, abridged 1922',side:'myth',why:'A huge gathering of sacred kings, scapegoats, fire festivals and sympathetic magic. Its ranking of peoples is colonial and dated, so take the material and leave the judgments.',note:'Frazer ranks cultures as "primitive" and "civilized". The customs he gathered are useful; his judgments about the people are not.'},
+ {page:'The Book of Tea',title:'The Book of Tea',author:'Kakuzō Okakura, 1906',side:'food',why:'Tea as a whole way of seeing: Taoism, Zen, and beauty in what is unfinished.'},
+ {page:'Journal of researches into the natural history and geology of the countries visited during the voyage of H.M.S. Beagle round the world',title:'The Voyage of the Beagle',author:'Charles Darwin, 1839',side:'nature',why:'Darwin\'s travel journal: forests, coasts, creatures and weather seen fresh, before the theory.'},
+ {page:'On the Origin of Species (1859)',title:'On the Origin of Species',author:'Charles Darwin, 1859',side:'nature',why:'How living things change, compete and fit their places.'},
+ {page:'The Art of War (Giles)',title:'The Art of War',author:'Sun Tzu, translated by Lionel Giles, 1910',side:'history',why:'Strategy, deception and terrain, in thirteen short chapters.'},
+ {page:'The Prophet (Gibran)',title:'The Prophet',author:'Kahlil Gibran, 1923',side:'metaphysical',why:'Prose poems on love, pain, children, freedom and death.'}];
+const GUT=[
+ {title:'The Expression of the Emotions in Man and Animals',author:'Charles Darwin, 1872',url:'https://www.gutenberg.org/ebooks/1227',why:'Where the study of faces and feelings begins: blushing, sneering, weeping, fear in animals and people. The root of what Navarro and Hartley build on.'},
+ {title:'Culpeper\'s Complete Herbal',author:'Nicholas Culpeper, 1653',url:'https://www.gutenberg.org/ebooks/search/?query=culpeper+herbal',why:'The old English herbal: each plant, where it grows, and what it was used for.'},
+ {title:'The Natural History',author:'Pliny the Elder, translated by Bostock and Riley',url:'https://www.gutenberg.org/ebooks/search/?query=pliny+natural+history',why:'The Roman encyclopedia of everything: animals, stones, stars, plants and marvels, true and invented.'}];
+
+// ── Views ──
+function bookFileBtn(label){return `<label class="btn">${label||'＋ Add a book file'}<input type="file" accept=".epub,.pdf,.txt,.md,application/epub+zip,application/pdf,text/plain" multiple hidden onchange="importBookFiles(this.files);this.value=''"></label>`;}
+function booksBlock(){const l=books();setTimeout(checkBookList,0);
+  return `<div class="box libbox"><h3>📚 Your books</h3><small class="m">Whole books, here to read, hear, search and pull from. They stay on this phone.</small>
+  ${l.length?l.map(b=>`<div class="card" onclick="go('book','${b.id}')"><h3>${esc(b.title)}<span class="badge">${b.source==='free'?'free classic':'your copy'}</span></h3><p>${esc(b.author)}${b.author?' · ':''}${b.chapters} part${b.chapters===1?'':'s'}${b.pos?` · you're on part ${b.pos+1}`:''}</p></div>`).join(''):'<p class="m" style="font-style:italic">No whole books yet. Add a file of a book you own (EPUB, PDF or text), or download a free classic.</p>'}
+  <div class="row">${bookFileBtn()}<button class="btn ghost" onclick="go('library')">✦ Free classics</button><button class="btn ghost" onclick="go('refs')">✦ Encyclopedias</button></div></div><h2 class="shelf">Reading lists</h2>`;}
+function libraryView(){const have=new Set(books().map(b=>b.page).filter(Boolean));
+  return `<div class="secthead">${emb('bookshelf')}</div><article class="illum" style="text-align:center"><h1>Free classics</h1></article><div class="row" style="justify-content:center"><button class="btn ghost" onclick="go('refs')">✦ The encyclopedias: UNESCO's History of Africa, Stanford Philosophy</button></div><p class="intro">Whole books old enough to be free for anyone. One tap downloads the full text onto this phone, to read, hear, search and pull from, even offline. Each one keeps its source.</p><div class="rule">✦</div>
+  ${FREE.map((f,i)=>{const got=books().find(b=>b.page===f.page);return `<div class="card" style="cursor:default"><h3>${esc(f.title)}</h3><p>${esc(f.author)} · for ${esc(sectionTitle(f.side))}</p><p style="font-style:italic">${esc(f.why)}</p><div class="row">${got?`<button class="btn ghost" onclick="go('book','${got.id}')">Open it</button>`:`<button class="btn" onclick="addFree(${i})">＋ Download the whole book</button>`}</div></div>`;}).join('')}
+  <h2 class="shelf">Free, but you bring the file</h2><p class="m">These are free on Project Gutenberg, which doesn't let other apps download from it. Open the page, tap EPUB3 to save it to your phone, then come back and tap Add a book file.</p>
+  ${GUT.map(g=>`<div class="card" style="cursor:default"><h3>${esc(g.title)}</h3><p>${esc(g.author)}</p><p style="font-style:italic">${esc(g.why)}</p><div class="row"><a class="btn ghost" target="_blank" rel="noopener" href="${g.url}">Open on Project Gutenberg</a></div></div>`).join('')}
+  <div class="row">${bookFileBtn()}</div>
+  <h2 class="shelf">Find any other free book</h2><div class="row" style="margin:0"><input class="f" id="wsq" placeholder="A title or an author, e.g. Frederick Douglass" style="flex:1" onkeydown="if(event.key==='Enter')wsSearch()"><button class="mic" onclick="micInto('wsq',this)">🎙️</button><button class="btn" onclick="wsSearch()">Search</button></div><small class="m">Searches Wikisource, the free library of public-domain texts.</small><div id="wsres"></div>
+  <div class="row"><button class="btn ghost" onclick="go('section','bookshelf')">‹ Back to the shelf</button></div>`;}
+function bookPos(id){const m=books().find(b=>b.id===id);return m?m.pos||0:0;}
+function setBookPos(id,k){const l=books();const m=l.find(b=>b.id===id);if(m){m.pos=k;saveBooks(l);}}
+function paras(text,mark){let h=String(text||'').split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('');
+  if(mark){const re=new RegExp('('+esc(mark).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');h=h.replace(/>([^<]+)</g,(m,t)=>'>'+t.replace(re,'<mark>$1</mark>')+'<');}return h;}
+async function renderBook(id){const v=document.getElementById('view');if(!openBook||openBook.id!==id)v.innerHTML='<p class="m" style="text-align:center;font-style:italic">Opening the book…</p>';
+  let b=openBook&&openBook.id===id?openBook:null;if(!b){try{b=await bookGet(id);}catch(e){}}
+  if(route.name!=='book'||route.arg!==id)return;if(!b){v.innerHTML='<p>That book isn\'t on this phone anymore.</p><div class="row"><button class="btn ghost" onclick="go(\'section\',\'bookshelf\')">‹ Back to the shelf</button></div>';return;}
+  openBook=b;const i=Math.min(bookPos(id),b.chapters.length-1),ch=b.chapters[i],last=b.chapters.length-1;
+  const bar=`<div class="row bookbar"><button class="btn ghost" ${i?'':'disabled'} onclick="bookGo(${i-1})">‹</button><select class="f" onchange="bookGo(+this.value)">${b.chapters.map((c,k)=>`<option value="${k}" ${k===i?'selected':''}>${k+1}. ${esc(c.title.slice(0,70))}</option>`).join('')}</select><button class="btn ghost" ${i<last?'':'disabled'} onclick="bookGo(${i+1})">›</button></div>`;
+  v.innerHTML=`<div class="secthead">${emb('bookshelf')}</div><article class="illum" style="text-align:center"><h1>${esc(b.title)}</h1>${b.author?`<p style="color:var(--muted);font-style:italic">${esc(b.author)}</p>`:''}</article>
+  <p class="m" style="text-align:center;font-size:13px">${esc(b.credit)}${b.url?` · <a href="${esc(b.url)}" target="_blank" rel="noopener">source</a>`:''}</p>${b.note?`<p class="m" style="text-align:center;font-size:13px;font-style:italic">${esc(b.note)}</p>`:''}
+  ${bar}<div class="row">${readBtn('bookText')}<button class="btn ghost" onclick="bookEntry()">✦ Make an entry from this</button><button class="btn ghost" onclick="bookAsk()">Ask ${bl().systemPrompt?'Bloodink':''} about this</button></div>
+  <article class="illum booktext" id="bookText"><h2>${esc(ch.title)}</h2>${paras(ch.text,bookMark)}</article>${bar}
+  <div class="box"><h3>Find in this book</h3><div class="row" style="margin:0"><input class="f" id="bfind" style="flex:1" placeholder="A word or a phrase" onkeydown="if(event.key==='Enter')bookFind()"><button class="mic" onclick="micInto('bfind',this)">🎙️</button><button class="btn" onclick="bookFind()">Find</button></div><div id="bfres"></div></div>
+  <div class="row"><button class="btn ghost" onclick="go('section','bookshelf')">‹ Back to the shelf</button><button class="btn ghost" onclick="removeBook('${b.id}')">Take it off this phone</button></div>`;
+  if(bookMark){const mk=document.querySelector('#bookText mark');if(mk)setTimeout(()=>mk.scrollIntoView({block:'center'}),60);bookMark='';}}
+function bookGo(k){if(!openBook)return;stopReading();bookSel='';setBookPos(openBook.id,Math.max(0,Math.min(k,openBook.chapters.length-1)));renderBook(openBook.id).then(()=>{const t=document.getElementById('bookText');if(t)t.scrollIntoView({block:'start'});});}
+function openBookAt(id,k,mark){setBookPos(id,k||0);bookMark=mark||'';if(route.name==='book'&&route.arg===id){stopReading();renderBook(id);}else go('book',id);}
+document.addEventListener('selectionchange',()=>{const s=window.getSelection&&getSelection();const t=s&&s.toString().trim();const bt=document.getElementById('bookText');if(t&&bt&&s.anchorNode&&bt.contains(s.anchorNode))bookSel=t;});
+function bookEntry(){const b=openBook;if(!b)return;const ch=b.chapters[Math.min(bookPos(b.id),b.chapters.length-1)];const sel=bookSel;
+  prefill={sec:b.side||'bookshelf',kind:'book',detail:`${b.title}${b.author?' by '+b.author:''}, ${ch.title}`,title:'',body:sel?`> ${sel.replace(/\n+/g,'\n> ')}\n\n`:''};
+  if(!sel)toast('Tip: hold your finger on a passage to select it first, and it comes with you',5000);go('add',prefill.sec);}
+function bookAsk(){dPrefill=bookSel?`About this passage: "${bookSel.slice(0,1500)}"\n\n`:'';if(!drawerOpen)toggleDrawer();else renderDrawer();}
+function bookFind(){const q=((document.getElementById('bfind')||{}).value||'').trim(),box=document.getElementById('bfres');if(!q||!openBook||!box)return;const lo=q.toLowerCase();const res=[];
+  openBook.chapters.forEach((c,k)=>{const t=c.text,tl=t.toLowerCase();let i=tl.indexOf(lo),n=0;while(i>=0&&n<3&&res.length<40){res.push({k,title:c.title,snip:t.slice(Math.max(0,i-70),i+q.length+110)});n++;i=tl.indexOf(lo,i+lo.length);}});
+  box.innerHTML=res.length?`<p class="m">${res.length>=40?'40+':res.length} found</p>`+res.map(r=>`<div class="card" onclick="openBookAt('${openBook.id}',${r.k},${esc(JSON.stringify(q))})"><h3>${r.k+1}. ${esc(r.title)}</h3><p>…${paras(r.snip,q).replace(/<\/?p>/g,'')}…</p></div>`).join(''):'<p class="m">Not in this book.</p>';}
+async function fillBookHits(q){const box=document.getElementById('bookHits');if(!box||!books().length)return;const terms=tokens(q);if(!terms.length)return;let all;try{all=await bookAll();}catch(e){return;}
+  const hits=[];for(const b of all)b.chapters.forEach((c,k)=>{const lo=c.text.toLowerCase();if(!terms.every(t=>lo.includes(t)))return;let s=0;terms.forEach(t=>{let n=0,i=lo.indexOf(t);while(i>=0&&n<25){n++;i=lo.indexOf(t,i+t.length);}s+=n;});hits.push({b,c,k,s});});
+  hits.sort((a,b)=>b.s-a.s);if(document.getElementById('bookHits')!==box||!hits.length)return;
+  box.innerHTML=`<h2 class="shelf">In your books</h2>`+hits.slice(0,8).map(h=>`<div class="card" onclick="openBookAt('${h.b.id}',${h.k},${esc(JSON.stringify(terms[0]))})"><h3>${esc(h.b.title)}</h3><p>${esc(h.c.title)} · ${snippet(h.c.text,terms)}</p></div>`).join('');}
+async function bookPassages(q,budget){const out={text:'',src:[]};if(!books().length)return out;const terms=tokens(q);if(!terms.length)return out;let all;try{all=await bookAll();}catch(e){return out;}
+  const wins=[];for(const b of all)b.chapters.forEach((c,k)=>{const ps=c.text.split(/\n{2,}/);let w='';const push=()=>{if(!w)return;const lo=w.toLowerCase();let hit=0,s=0;terms.forEach(t=>{const n=lo.split(t).length-1;if(n){hit++;s+=Math.min(n,4);}});if(hit)wins.push({b,c,k,w:w.slice(0,1400),score:hit*4+s});w='';};
+    for(const p of ps){w+=(w?'\n\n':'')+p;if(w.length>800)push();}push();});
+  wins.sort((a,b)=>b.score-a.score);for(const x of wins.slice(0,6)){const block=`### ${x.b.title}${x.b.author?' — '+x.b.author:''}, "${x.c.title}"\n${x.w}\n\n`;if(block.length>budget)continue;budget-=block.length;out.text+=block;if(!out.src.some(s=>s.book===x.b.id&&s.ch===x.k))out.src.push({book:x.b.id,ch:x.k,title:x.b.title+', '+x.c.title});}
+  return out;}
+function srcLinks(src){return src.map(x=>x.book?`<a href="#" onclick="openBookAt('${x.book}',${Number(x.ch)||0});return false">${esc(x.title)}</a>`:`<a href="#" onclick="go('entry','${x.id}');return false">${esc(x.title)}</a>`).join(', ');}
+
+// ── Reference sets: UNESCO General History of Africa, Stanford Encyclopedia of Philosophy, and the paid sets ──
+const GHA_CREDIT='UNESCO, open access under CC BY-SA 3.0 IGO';
+const GHA=[
+ {n:'I',t:'Methodology and African Prehistory',ed:'edited by J. Ki-Zerbo',id:'pf0000042225'},
+ {n:'II',t:'Ancient Civilizations of Africa',ed:'edited by G. Mokhtar',id:'pf0000184265'},
+ {n:'III',t:'Africa from the Seventh to the Eleventh Century',ed:'edited by M. El Fasi',id:'pf0000184282'},
+ {n:'IV',t:'Africa from the Twelfth to the Sixteenth Century',ed:'edited by D. T. Niane',id:'pf0000184287'},
+ {n:'V',t:'Africa from the Sixteenth to the Eighteenth Century',ed:'edited by B. A. Ogot',id:'pf0000121577'},
+ {n:'VI',t:'Africa in the Nineteenth Century until the 1880s',ed:'edited by J. F. Ade Ajayi',id:'pf0000184295'},
+ {n:'VII',t:'Africa under Colonial Domination, 1880 to 1935',ed:'edited by A. Adu Boahen',id:'pf0000184296'},
+ {n:'VIII',t:'Africa since 1935',ed:'edited by A. A. Mazrui',id:'pf0000184297'},
+ {n:'IX',t:'General History of Africa Revisited',ed:'',id:'pf0000396045'},
+ {n:'X',t:'Africa and its Diasporas',ed:'edited by Vanicléia Silva Santos',id:'pf0000396047'},
+ {n:'XI',t:'Global Africa Today',ed:'',id:'pf0000397466'}];
+const ghaUrl=g=>'https://unesdoc.unesco.org/ark:/48223/'+g.id;
+function ghaTitle(g){return `General History of Africa ${g.n}: ${g.t}`;}
+function ghaBook(i){const g=GHA[i];return books().find(b=>b.url===ghaUrl(g));}
+function ghaFileBtn(i){return `<label class="btn">＋ Add this volume's file<input type="file" accept=".pdf,application/pdf" hidden onchange="importGha(${i},this.files[0]);this.value=''"></label>`;}
+function importGha(i,f){const g=GHA[i];if(!f||!g)return;return importOne(f,f.name,{title:ghaTitle(g),author:'UNESCO'+(g.ed?', '+g.ed:''),source:'free',side:'history',credit:GHA_CREDIT,url:ghaUrl(g)});}
+
+const SEP='https://plato.stanford.edu/';
+const SEP_PICKS=[
+ ['emotion','Emotion','human'],['empathy','Empathy','human'],['other-minds','Other minds','human'],['fiction-emotion-response','How we feel for fiction','human'],
+ ['metaphor','Metaphor','language'],['mysticism','Mysticism','metaphysical'],['arabic-islamic-mysticism','Islamic mysticism','metaphysical'],
+ ['africana','Africana philosophy','societies'],['african-ethics','African ethics','societies'],['akan-person','The Akan idea of the person','societies'],
+ ['emotions-chinese','Emotions in early Chinese philosophy','human'],['aesthetics-race','Aesthetics and race','societies'],
+ ['cognition-animal','Animal cognition','nature'],['animal-communication','Animal communication','nature'],['consciousness-animal','Animal consciousness','nature']];
+let sepOpen=null;
+function sepSlug(s){s=String(s||'').trim();const m=s.match(/entries\/([a-z0-9-]+)/i);if(m)return m[1].toLowerCase();return /^[a-z0-9-]+$/i.test(s)?s.toLowerCase():'';}
+function sepGo(){const q=((document.getElementById('sepq')||{}).value||'').trim();if(!q)return;const s=sepSlug(q);
+  if(/entries\//.test(q)&&s)return go('sep',s);window.open(SEP+'search/searcher.py?query='+encodeURIComponent(q),'_blank','noopener');}
+function sepText(node){const out=[];const walk=el=>{for(const c of el.children){const tag=c.tagName;
+    if(/^H[1-4]$/.test(tag)){const t=c.textContent.replace(/\s+/g,' ').trim();if(t)out.push('## '+t);}
+    else if(tag==='P'||tag==='LI'||tag==='BLOCKQUOTE'||tag==='DD'||tag==='DT'){const t=c.textContent.replace(/\s+/g,' ').trim();if(t)out.push(tag==='BLOCKQUOTE'?'“'+t+'”':t);}
+    else if(tag!=='SCRIPT'&&tag!=='STYLE'&&tag!=='TABLE')walk(c);}};walk(node);return out.join('\n\n');}
+async function renderSep(slug){const v=document.getElementById('view'),url=SEP+'entries/'+slug+'/';
+  const pick=SEP_PICKS.find(p=>p[0]===slug);
+  if(!sepOpen||sepOpen.slug!==slug){v.innerHTML=`<div class="secthead">${emb('bookshelf')}</div><p class="m" style="text-align:center;font-style:italic">Opening ${esc(pick?pick[1]:'the entry')} from the Stanford Encyclopedia of Philosophy…</p>`;
+    let got=null;
+    if(navigator.onLine){try{const r=await fetch(url);if(r.ok){const d=new DOMParser().parseFromString(await r.text(),'text/html');
+      const title=((d.querySelector('#aueditable h1')||d.querySelector('h1')||{}).textContent||(pick?pick[1]:slug)).replace(/\s+/g,' ').trim();
+      const by=((d.querySelector('#article-copyright')||{}).textContent||'').replace(/\s+/g,' ').replace(/^Copyright\s*©\s*\d{4}\s*(by)?\s*/i,'').trim();
+      const pub=((d.querySelector('#pubinfo')||{}).textContent||'').replace(/\s+/g,' ').trim();
+      const parts=['#preamble','#main-text'].map(s=>d.querySelector(s)).filter(Boolean);
+      const text=parts.map(sepText).join('\n\n');if(text.length>400)got={slug,url,title,by,pub,text};}}catch(e){}}
+    if(route.name!=='sep'||route.arg!==slug)return;
+    if(!got){v.innerHTML=`<div class="secthead">${emb('bookshelf')}</div><article class="illum" style="text-align:center"><h1>${esc(pick?pick[1]:slug)}</h1></article>
+      <p class="intro">${navigator.onLine?'The Stanford Encyclopedia didn\'t let Corpus Mundi read this entry from inside the app, so it opens on its own site instead.':'Reading the Stanford Encyclopedia needs the internet.'}</p>
+      <div class="row"><a class="btn" target="_blank" rel="noopener" href="${url}">Open it on the Stanford Encyclopedia</a><button class="btn ghost" onclick="go('refs')">‹ Back to the encyclopedias</button></div>`;return;}
+    sepOpen=got;bookSel='';}
+  const s=sepOpen;
+  v.innerHTML=`<div class="secthead">${emb('bookshelf')}</div><article class="illum" style="text-align:center"><h1>${esc(s.title)}</h1>${s.by?`<p style="color:var(--muted);font-style:italic">${esc(s.by)}</p>`:''}</article>
+  <p class="m" style="text-align:center;font-size:13px">Stanford Encyclopedia of Philosophy${s.pub?' · '+esc(s.pub):''} · read live from <a href="${s.url}" target="_blank" rel="noopener">its own page</a>, not kept on this phone</p>
+  <div class="row">${readBtn('bookText')}<button class="btn ghost" onclick="sepEntry()">✦ Make an entry from this</button><button class="btn ghost" onclick="bookAsk()">Ask ${bl().systemPrompt?'Bloodink':''} about this</button></div>
+  <article class="illum booktext" id="bookText">${sepHtml(s.text)}</article>
+  <div class="row"><button class="btn ghost" onclick="go('refs')">‹ Back to the encyclopedias</button></div>`;}
+function sepHtml(t){return String(t||'').split(/\n{2,}/).map(x=>x.startsWith('## ')?`<h3>${esc(x.slice(3))}</h3>`:`<p>${esc(x)}</p>`).join('');}
+function sepEntry(){const s=sepOpen;if(!s)return;const sel=bookSel;const pick=SEP_PICKS.find(p=>p[0]===s.slug);
+  prefill={sec:(pick&&pick[2])||'bookshelf',kind:'book',detail:`Stanford Encyclopedia of Philosophy, "${s.title}"${s.by?' by '+s.by:''}, ${s.url}`,title:'',body:sel?`> ${sel.replace(/\n+/g,'\n> ')}\n\n`:''};
+  if(!sel)toast('Tip: hold your finger on a passage to select it first, and it comes with you',5000);go('add',prefill.sec);}
+
+function refsView(){
+  const gha=GHA.map((g,i)=>{const got=ghaBook(i);return `<div class="card" style="cursor:default"><h3>Volume ${g.n}: ${esc(g.t)}</h3>${g.ed?`<p>${esc(g.ed)}</p>`:''}<div class="row">${got?`<button class="btn" onclick="go('book','${got.id}')">Open it</button>`:`<a class="btn ghost" target="_blank" rel="noopener" href="${ghaUrl(g)}">1. Get it from UNESCO</a>${ghaFileBtn(i)}`}</div></div>`;}).join('');
+  return `<div class="secthead">${emb('bookshelf')}</div><article class="illum" style="text-align:center"><h1>The encyclopedias</h1></article>
+  <p class="intro">The reference sets that hold the rest up. Two are free and readable here in full. Two aren't free, so they stay as titles with the way to reach them.</p><div class="rule">✦</div>
+  <h2 class="shelf">UNESCO General History of Africa</h2>
+  <p>Eleven volumes, written mostly by African historians, given away by UNESCO under an open licence (CC BY-SA 3.0 IGO). Each volume is a real book of 800 to 1,100 pages.</p>
+  <p class="m">How to bring one in: tap <b>Get it from UNESCO</b>, wait for the book to show under Full text, and tap the <b>Download</b> arrow above its pages. Then come back here and tap <b>Add this volume's file</b> and pick the PDF from your Downloads. Corpus Mundi reads every page out of it, so a whole volume takes a minute or two. After that it reads aloud, searches, and works offline.</p>
+  ${gha}
+  <h2 class="shelf">Stanford Encyclopedia of Philosophy</h2>
+  <p>Free, and every entry is written and reviewed by scholars. Its rules keep the entries on its own site, so Corpus Mundi reads them live when you open one, and doesn't store copies.</p>
+  ${SEP_PICKS.map(p=>`<div class="card" onclick="go('sep','${p[0]}')"><h3>${esc(p[1])}</h3><p>for ${esc(sectionTitle(p[2]))}</p></div>`).join('')}
+  <div class="row" style="margin:0"><input class="f" id="sepq" placeholder="A subject, or paste an SEP link" style="flex:1" onkeydown="if(event.key==='Enter')sepGo()"><button class="mic" onclick="micInto('sepq',this)">🎙️</button><button class="btn" onclick="sepGo()">Go</button></div>
+  <small class="m">A subject opens the Stanford Encyclopedia's own search. A link to an entry opens it here.</small>
+  <h2 class="shelf">Not free</h2>
+  <div class="card" style="cursor:default"><h3>Encyclopaedia Britannica</h3><p>The current edition lives online. Many articles open free on its site, and the full set is by subscription. Many public libraries give card holders full access to Britannica.</p><div class="row"><a class="btn ghost" target="_blank" rel="noopener" href="https://www.britannica.com/">Open Britannica</a></div></div>
+  <div class="card" style="cursor:default"><h3>Encyclopedia of Religion, 2nd edition</h3><p>Edited by Lindsay Jones, Macmillan Reference, 2005, in fifteen volumes. Not free. Many public libraries carry it through Gale eBooks, which your library card may open.</p><div class="row"><a class="btn ghost" target="_blank" rel="noopener" href="https://openlibrary.org/isbn/9780028659824">Find it in a library</a></div></div>
+  <div class="row"><button class="btn ghost" onclick="go('section','bookshelf')">‹ Back to the shelf</button></div>`;}
+
 // Bloodink on every page: a drop of ink in the corner opens a talk that knows which page you're on.
 let dchat=[],drawerOpen=false,dBusy=false;
-function pageLabel(){const r=route;if(r.name==='entry'){const e=entry(r.arg);return e?e.title:'';}if(r.name==='section')return sectionTitle(r.arg);if(r.name==='people'){const p=people(r.arg);return p?p.name:'';}return {home:'The front page',ask:'Ask',memories:'Memories',add:'Adding an entry',share:'Something you shared',settings:'Settings',search:'Search'}[r.name]||'';}
+function pageLabel(){const r=route;if(r.name==='book')return openBook&&openBook.id===r.arg?openBook.title:'A book';if(r.name==='library')return 'Free classics';if(r.name==='refs')return 'The encyclopedias';if(r.name==='sep')return sepOpen&&sepOpen.slug===r.arg?sepOpen.title+' (Stanford Encyclopedia)':'Stanford Encyclopedia of Philosophy';if(r.name==='entry'){const e=entry(r.arg);return e?e.title:'';}if(r.name==='section')return sectionTitle(r.arg);if(r.name==='people'){const p=people(r.arg);return p?p.name:'';}return {home:'The front page',ask:'Ask',memories:'Memories',add:'Adding an entry',share:'Something you shared',settings:'Settings',search:'Search'}[r.name]||'';}
 function pageContext(){const r=route;
   if(r.name==='entry'){const e=entry(r.arg);if(!e)return '';const notes=notesFor(e.id).map(n=>'- '+n.text).join('\n');return `"${e.title}" (${sectionTitle(e.section)}${e.mine&&sourceLine(e)?'; '+sourceLine(e):''})\n${String(e.body||'').slice(0,7000)}${notes?'\n\nHer notes on it:\n'+notes:''}`;}
   if(r.name==='section'){const es=allEntries().filter(e=>e.section===r.arg&&!e.deleted);return `The "${sectionTitle(r.arg)}" side of the encyclopedia. Its pages: ${es.map(e=>e.title).join('; ')||'none yet'}`;}
   if(r.name==='people'){const p=people(r.arg);return p?`Her own people "${p.name}" in the Eighth Sphere. Their pages: ${live(mine.entries).filter(e=>e.people===p.id).map(e=>e.title).join('; ')||'none yet'}`:'';}
+  if(r.name==='book'&&openBook&&openBook.id===r.arg){const c=openBook.chapters[Math.min(bookPos(r.arg),openBook.chapters.length-1)];return `The book "${openBook.title}"${openBook.author?' by '+openBook.author:''}, which she is reading inside Corpus Mundi (${openBook.source==='free'?'a free public-domain text':'her own copy'}). The part she has open, "${c.title}":\n${c.text.slice(0,7000)}${bookSel?`\n\nThe passage she has selected: "${bookSel.slice(0,1500)}"`:''}`;}
+  if(r.name==='sep'&&sepOpen&&sepOpen.slug===r.arg)return `The Stanford Encyclopedia of Philosophy entry "${sepOpen.title}"${sepOpen.by?' by '+sepOpen.by:''}, which she is reading inside Corpus Mundi:\n${sepOpen.text.slice(0,7000)}${bookSel?`\n\nThe passage she has selected: "${bookSel.slice(0,1500)}"`:''}`;
+  if(r.name==='refs')return 'The encyclopedias page of her Bookshelf: the UNESCO General History of Africa (11 volumes, free), Stanford Encyclopedia of Philosophy entries ('+SEP_PICKS.map(p=>p[1]).join(', ')+'), and Britannica and the Encyclopedia of Religion as titles. Volumes she has added: '+(GHA.filter((g,i)=>ghaBook(i)).map(g=>g.n).join(', ')||'none yet');
+  if(r.name==='library')return 'The free classics page of her Bookshelf, with: '+FREE.map(f=>f.title+' by '+f.author).join('; ');
   if(r.name==='home')return 'The front page of Corpus Mundi, with all its sides: '+SEED.sections.map(s=>s.title).join(', ');
   return '';}
 function toggleDrawer(){drawerOpen=!drawerOpen;renderDrawer();if(drawerOpen)setTimeout(()=>{const t=document.getElementById('dText');if(t&&!('ontouchstart' in window))t.focus();},30);}
 function renderDrawer(){const d=document.getElementById('blDrawer'),f=document.getElementById('blFab');if(!d)return;d.classList.toggle('open',drawerOpen);if(f)f.classList.toggle('on',drawerOpen);if(!drawerOpen)return;
-  const keep=(document.getElementById('dText')||{}).value||'';const hasBl=!!bl().systemPrompt,ms=models(),cur=set.model||ms[0];
+  const keep=(document.getElementById('dText')||{}).value||dPrefill||'';dPrefill='';const hasBl=!!bl().systemPrompt,ms=models(),cur=set.model||ms[0];
   d.innerHTML=`<div class="dhead"><b>${hasBl?'BLOODINK':'CORPUS MUNDI'}</b><span class="m">${esc(pageLabel())}</span>${dchat.length?'<button class="del" title="Start fresh" onclick="dchat=[];renderDrawer()">↺</button>':''}<button class="del" title="Close" onclick="toggleDrawer()">✕</button></div>
   ${hasBl?'':'<p class="m" style="font-size:13px;margin:6px 0">Open Bloodink on this device once, and Bloodink can talk with you here. Until then the Corpus answers.</p>'}
-  <div class="chat dchat" id="dchat">${dchat.length?'':`<p class="m" style="font-size:14px;font-style:italic">${hasBl?'Bloodink can see the page you have open.':'It can see the page you have open.'} Ask about it, or about anything.</p>`}${dchat.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'it'}">${m.role==='user'?esc(m.content):md(m.content)}${m.src?`<div class="src">From: ${m.src.map(x=>`<a href="#" onclick="go('entry','${x.id}');return false">${esc(x.title)}</a>`).join(', ')}</div>`:''}${m.role!=='user'?`<div class="msgact"><button class="del" onclick="readText(dchat[${i}].content,this)" title="Read aloud">🔊</button></div>`:''}</div>`).join('')}${dBusy?'<div class="msg it typing">…</div>':''}</div>
+  <div class="chat dchat" id="dchat">${dchat.length?'':`<p class="m" style="font-size:14px;font-style:italic">${hasBl?'Bloodink can see the page you have open.':'It can see the page you have open.'} Ask about it, or about anything.</p>`}${dchat.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'it'}">${m.role==='user'?esc(m.content):md(m.content)}${m.src?`<div class="src">From: ${srcLinks(m.src)}</div>`:''}${m.role!=='user'?`<div class="msgact"><button class="del" onclick="readText(dchat[${i}].content,this)" title="Read aloud">🔊</button></div>`:''}</div>`).join('')}${dBusy?'<div class="msg it typing">…</div>':''}</div>
   <textarea id="dText" placeholder="Say anything…"></textarea>
   <div class="row"><button class="mic" title="Speak" onclick="micInto('dText',this)">🎙️</button><select class="f" id="dModel" onchange="set.model=this.value;saveSet()">${ms.map(m=>`<option ${m===cur?'selected':''}>${esc(m)}</option>`).join('')}</select><button class="btn" id="dBtn" onclick="dSend()" ${dBusy?'disabled':''}>Send</button></div>`;
   document.getElementById('dText').value=keep;const c=document.getElementById('dchat');c.scrollTop=c.scrollHeight;}
@@ -741,7 +1029,7 @@ async function syncNow(){
 // Sharing in: a picture, a TikTok or any link, sent from the phone's Share button (or added here), drafted into an entry.
 let shareIn=null;
 function isTok(u){return /(^|\.)tiktok\.com\//i.test(String(u||'').replace(/^https?:\/\//,''));}
-async function loadShared(){try{const c=await caches.open('cm-share');const r=await c.match('./_share/data');if(!r)return false;const d=await r.json();let img='';const ir=await c.match('./_share/img');if(ir){try{img=await toJpeg(await ir.blob());}catch(e){}}await c.delete('./_share/data');await c.delete('./_share/img');shareIn={title:d.title||'',text:d.text||'',url:d.url||'',img};shareLink();return true;}catch(e){return false;}}
+async function loadShared(){try{const c=await caches.open('cm-share');const br=await c.match('./_share/book');if(br){const blob=await br.blob();let name='book';try{name=decodeURIComponent(br.headers.get('X-Name')||'book');}catch(e){}await c.delete('./_share/book');await c.delete('./_share/data');pendingBook={blob,name};return 'book';}const r=await c.match('./_share/data');if(!r)return false;const d=await r.json();let img='';const ir=await c.match('./_share/img');if(ir){try{img=await toJpeg(await ir.blob());}catch(e){}}await c.delete('./_share/data');await c.delete('./_share/img');shareIn={title:d.title||'',text:d.text||'',url:d.url||'',img};shareLink();return true;}catch(e){return false;}}
 function shareLink(){const s=shareIn;if(!s)return;if(!s.url){const m=String(s.text||'').match(/https?:\/\/\S+/);if(m)s.url=m[0];}
   if(isTok(s.url)&&!s.cap&&navigator.onLine){fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(s.url)).then(r=>r.ok?r.json():null).then(j=>{if(j&&shareIn===s){s.cap=j.title||'';s.author=j.author_name||'';if(route.name==='share')render();}}).catch(()=>{});}}
 function shareView(){const s=shareIn||{};const ms=models(),cur=set.model||ms[0];
@@ -785,7 +1073,7 @@ function shSave(drafted){shKeep();const s=shareIn;const sec=document.getElementB
 async function start(){
   try{const r=await fetch('entries.json',{cache:'no-cache'});SEED=await r.json();localStorage.setItem('enc_seed',JSON.stringify(SEED));}
   catch(e){try{SEED=JSON.parse(localStorage.getItem('enc_seed')||'null')||SEED;}catch(_){}}
-  addEighth();{const qs=new URLSearchParams(location.search),g=qs.get('go');if(['ask','add','memories','share'].includes(g))route={name:g};if(qs.has('shared')){if(await loadShared())route={name:'share'};try{history.replaceState(null,'',location.pathname);}catch(e){}}}weaveStart();render();syncNow();
+  addEighth();{const qs=new URLSearchParams(location.search),g=qs.get('go');if(['ask','add','memories','share'].includes(g))route={name:g};if(qs.has('shared')){const got=await loadShared();if(got==='book'){route={name:'section',arg:'bookshelf'};setTimeout(()=>{if(pendingBook){const p=pendingBook;pendingBook=null;importOne(p.blob,p.name);}},400);}else if(got)route={name:'share'};try{history.replaceState(null,'',location.pathname);}catch(e){}}}weaveStart();render();syncNow();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 

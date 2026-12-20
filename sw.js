@@ -1,7 +1,7 @@
 // Keeps Corpus Mundi opening with no internet: the page, its entries and icon are
 // saved on the device, and fonts, pictures and the listening library are kept once seen.
 // Calls to AI services and Firebase always go live.
-const CACHE='enc-v10',MEDIA='enc-media-v1';
+const CACHE='enc-v12',MEDIA='enc-media-v1';
 const SHELL=['./','index.html','entries.json','manifest.json','icon.svg','icon-192.png','icon-512.png','icon-maskable-512.png'];
 const KEEP=['cdn.jsdelivr.net','www.gstatic.com','fonts.googleapis.com','fonts.gstatic.com','upload.wikimedia.org','thumb.wikimedia.org'];
 const FRESH=['en.wikipedia.org','commons.wikimedia.org'];
@@ -10,7 +10,9 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 function put(name,req,res){if(res&&(res.ok||res.type==='opaque')){const c=res.clone();caches.open(name).then(x=>x.put(req,c));}return res;}
 // Things shared in from the phone's Share button (a picture, a TikTok, a link) are held for the page to pick up.
 async function takeShare(req){try{const f=await req.formData();const c=await caches.open('cm-share');const m=f.getAll('media').find(x=>x&&x.size);
-  if(m)await c.put('./_share/img',new Response(m,{headers:{'Content-Type':m.type||'image/jpeg'}}));else await c.delete('./_share/img');
+  const isBook=m&&(/epub|pdf|^text\//.test(m.type||'')||/\.(epub|pdf|txt|md)$/i.test(m.name||''));
+  if(isBook){await c.put('./_share/book',new Response(m,{headers:{'Content-Type':m.type||'application/octet-stream','X-Name':encodeURIComponent(m.name||'book')}}));await c.delete('./_share/img');}
+  else{await c.delete('./_share/book');if(m)await c.put('./_share/img',new Response(m,{headers:{'Content-Type':m.type||'image/jpeg'}}));else await c.delete('./_share/img');}
   await c.put('./_share/data',new Response(JSON.stringify({title:f.get('title')||'',text:f.get('text')||'',url:f.get('url')||''}),{headers:{'Content-Type':'application/json'}}));}catch(err){}
   return Response.redirect('./?shared=1',303);}
 self.addEventListener('fetch',e=>{
