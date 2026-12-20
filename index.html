@@ -104,6 +104,7 @@ label.btn{display:inline-flex;align-items:center}a.btn{text-decoration:none;disp
 .chat .src{font-size:13px;color:var(--muted);margin-top:8px;font-style:italic}
 .dchat{flex:1;overflow-y:auto;min-height:80px;margin:0}
 .dchat .msg{border-radius:10px;padding:9px 12px;margin:8px 0;font-size:15.5px}
+.dvoice{margin-top:6px;align-items:center}.dvoice select{flex:1;min-width:0;font-size:13px;padding:6px 8px}
 #blFab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:40;width:58px;height:58px;border-radius:50%;border:1px solid rgba(224,64,94,.7);background:radial-gradient(circle at 35% 30%,#5a1626,#1a0a10 70%);cursor:pointer;display:grid;place-items:center;padding:0;animation:inkpulse 4.2s ease-in-out infinite;box-shadow:0 8px 28px -8px rgba(224,64,94,.7)}
 #blFab svg{width:26px;height:26px}#blFab.on{animation:none;opacity:.85}
 @keyframes inkpulse{0%,100%{box-shadow:0 0 0 0 rgba(224,64,94,.35),0 8px 28px -8px rgba(224,64,94,.7)}50%{box-shadow:0 0 0 11px rgba(224,64,94,0),0 8px 28px -8px rgba(224,64,94,.7)}}
@@ -573,12 +574,25 @@ async function rememberFrom(q,a,t){
 function blMemories(q){let st={};try{st=JSON.parse(localStorage.getItem('bloodink_v4')||'{}')||{};}catch(e){}const ms=Array.isArray(st.memories)?st.memories:[];if(!ms.length)return '';
   const lo=String(q).toLowerCase();const pick=ms.filter(m=>m.pinned||m.priority==='high'||(m.keywords||[]).some(k=>k&&lo.includes(String(k).toLowerCase()))||(m.name&&lo.includes(String(m.name).toLowerCase()))).slice(0,30);
   return pick.length?'[MEMORIES]\n'+pick.map(m=>`- ${m.name}: ${m.content}`).join('\n')+'\n\n':'';}
+function blMemCount(){try{const st=JSON.parse(localStorage.getItem('bloodink_v4')||'{}')||{};return Array.isArray(st.memories)?st.memories.length:0;}catch(e){return 0;}}
+function voiceOpts(){const o=[];
+  if(key('fishKey'))fishVoices().forEach((v,i)=>o.push({v:'fish:'+v.id,t:'Fish · '+(v.name||'voice '+(i+1))}));
+  if(key('voiceKey')&&key('voiceRegion'))o.push({v:'azure:'+(set.voiceName||bl().voiceName||'en-US-AvaMultilingualNeural'),t:'Azure · '+String(set.voiceName||bl().voiceName||'Ava').replace(/^[a-z]{2}-[A-Z]{2}-/,'').replace(/Neural$/,'')});
+  o.push({v:'device:',t:'This phone · automatic'});
+  if('speechSynthesis' in window)speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang)).forEach(x=>o.push({v:'device:'+x.name,t:'This phone · '+x.name}));
+  return o;}
+function voiceNow(){const e=set.readEngine||'device';if(e==='fish'&&key('fishKey'))return 'fish:'+fishVoiceNow();if(e==='azure'&&key('voiceKey'))return 'azure:'+(set.voiceName||bl().voiceName||'en-US-AvaMultilingualNeural');return 'device:'+(set.deviceVoice||'');}
+function pickVoice(v){const i=v.indexOf(':'),e=v.slice(0,i),n=v.slice(i+1);set.readEngine=e;if(e==='fish')set.fishVoice=n;else if(e==='azure'){if(!set.voiceName&&!bl().voiceName)set.voiceName=n;}else set.deviceVoice=n;saveSet();toast('Voice set');}
+function voiceSelect(id){const o=voiceOpts(),cur=voiceNow();return `<select class="f" id="${id}" title="Which voice reads to you" onchange="pickVoice(this.value)">${o.map(x=>`<option value="${esc(x.v)}" ${x.v===cur?'selected':''}>${esc(x.t)}</option>`).join('')}</select>`;}
 function models(){
   const b=bl(),out=[];
-  const cur=set.model||b.model;if(cur)out.push(cur);
+  const cur=set.model||b.model;if(cur)out.push(cur);if(b.model)out.push(b.model);
+  // any model lists saved in Bloodink on this device (read only)
+  Object.keys(b).filter(k=>/model/i.test(k)&&Array.isArray(b[k])).forEach(k=>b[k].forEach(m=>{const id=typeof m==='string'?m:(m&&(m.id||m.model||m.value));if(id&&typeof id==='string')out.push(id);}));
+  String(set.orModels||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(m=>out.push(m));
   String(key('azureDeployments')||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(d=>out.push('azure:'+d));
   String(key('featherlessModels')||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(m=>{if(key('featherlessKey'))out.push('featherless:'+m);});
-  ['deepseek/deepseek-chat','moonshotai/kimi-k2','openai/gpt-4o'].forEach(m=>out.push(m));
+  ['openai/gpt-4o-2024-11-20','deepseek/deepseek-chat','moonshotai/kimi-k2','openai/gpt-4o'].forEach(m=>out.push(m));
   return [...new Set(out)];
 }
 function askView(){
@@ -952,10 +966,11 @@ function toggleDrawer(){drawerOpen=!drawerOpen;renderDrawer();if(drawerOpen)setT
 function renderDrawer(){const d=document.getElementById('blDrawer'),f=document.getElementById('blFab');if(!d)return;d.classList.toggle('open',drawerOpen);if(f)f.classList.toggle('on',drawerOpen);if(!drawerOpen)return;
   const keep=(document.getElementById('dText')||{}).value||dPrefill||'';dPrefill='';const hasBl=!!bl().systemPrompt,ms=models(),cur=set.model||ms[0];
   d.innerHTML=`<div class="dhead"><b>${hasBl?'BLOODINK':'CORPUS MUNDI'}</b><span class="m">${esc(pageLabel())}</span>${dchat.length?'<button class="del" title="Start fresh" onclick="dchat=[];renderDrawer()">↺</button>':''}<button class="del" title="Close" onclick="toggleDrawer()">✕</button></div>
-  ${hasBl?'':'<p class="m" style="font-size:13px;margin:6px 0">Open Bloodink on this device once, and Bloodink can talk with you here. Until then the Corpus answers.</p>'}
+  ${hasBl?(()=>{const n=blMemCount();return `<p class="m" style="font-size:12px;margin:4px 0">${n?`His ${n} memories from Bloodink on this phone are with him here, read only.`:'No Bloodink memories found on this phone yet. Open Bloodink here once and they come along.'}</p>`;})():'<p class="m" style="font-size:13px;margin:6px 0">Open Bloodink on this device once, and Bloodink can talk with you here. Until then the Corpus answers.</p>'}
   <div class="chat dchat" id="dchat">${dchat.length?'':`<p class="m" style="font-size:14px;font-style:italic">${hasBl?'Bloodink can see the page you have open.':'It can see the page you have open.'} Ask about it, or about anything.</p>`}${dchat.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'it'}">${m.role==='user'?esc(m.content):md(m.content)}${m.src?`<div class="src">From: ${srcLinks(m.src)}</div>`:''}${m.role!=='user'?`<div class="msgact"><button class="del" onclick="readText(dchat[${i}].content,this)" title="Read aloud">🔊</button></div>`:''}</div>`).join('')}${dBusy?'<div class="msg it typing">…</div>':''}</div>
   <textarea id="dText" placeholder="Say anything…"></textarea>
-  <div class="row"><button class="mic" title="Speak" onclick="micInto('dText',this)">🎙️</button><select class="f" id="dModel" onchange="set.model=this.value;saveSet()">${ms.map(m=>`<option ${m===cur?'selected':''}>${esc(m)}</option>`).join('')}</select><button class="btn" id="dBtn" onclick="dSend()" ${dBusy?'disabled':''}>Send</button></div>`;
+  <div class="row"><button class="mic" title="Speak" onclick="micInto('dText',this)">🎙️</button><select class="f" id="dModel" onchange="set.model=this.value;saveSet()">${ms.map(m=>`<option ${m===cur?'selected':''}>${esc(m)}</option>`).join('')}</select><button class="btn" id="dBtn" onclick="dSend()" ${dBusy?'disabled':''}>Send</button></div>
+  <div class="row dvoice"><span class="m" style="font-size:12px">Voice</span>${voiceSelect('dVoice')}</div>`;
   document.getElementById('dText').value=keep;const c=document.getElementById('dchat');c.scrollTop=c.scrollHeight;}
 async function dSend(){const el=document.getElementById('dText');const q=el.value.trim();if(!q||dBusy)return;
   if(!navigator.onLine)return toast('Talking needs the internet.');
@@ -1016,7 +1031,10 @@ function settingsView(){
   <small class="m">${has?'Bloodink\'s keys are on this device, so OpenRouter, Featherless and Azure work here without typing them again. They\'re only read, never changed.':'No Bloodink keys found on this device yet. Open Bloodink here once, or type keys below.'} Anything you type below is used first, and stays on this device only.</small>
   ${f('apiKey','OpenRouter key','sk-or-v1-…')}${f('groqKey','Groq key (backup ears)','gsk_…')}${f('featherlessKey','Featherless key','rc_…')}
   ${f('azureEndpoint','Azure endpoint','https://your-name.openai.azure.com/','text')}${f('azureKey','Azure key','KEY 1')}
-  <div class="label">Azure deployment name(s), one per line</div><textarea id="s_azureDeployments" style="min-height:60px">${esc(set.azureDeployments||'')}</textarea></div>
+  <div class="label">Azure deployment name(s), one per line</div><textarea id="s_azureDeployments" style="min-height:60px">${esc(set.azureDeployments||'')}</textarea>
+  <div class="label">OpenRouter models to choose from, one per line</div><textarea id="s_orModels" style="min-height:60px" placeholder="openai/gpt-4o-2024-11-20">${esc(set.orModels||'')}</textarea>
+  <div class="label">Featherless models to choose from, one per line</div><textarea id="s_featherlessModels" style="min-height:60px" placeholder="the model's name on Featherless">${esc(set.featherlessModels||'')}</textarea>
+  <small class="m">These, your Azure deployments and the models saved in Bloodink all show in the model list when you talk with Bloodink.</small></div>
   <div class="box"><h3>How it hears you</h3><select class="f" id="s_hearEngine"><option value="local">On this device (free, works offline)</option><option value="groq">Groq (needs internet)</option><option value="browser">The browser's own listening</option></select>
   <div class="label">How well it hears (on this device)</div><select class="f" id="s_hearModel"><option value="onnx-community/whisper-tiny.en">Quick (about 40 MB)</option><option value="onnx-community/whisper-base.en">Clear (about 77 MB, best for phones)</option><option value="onnx-community/whisper-small.en">Closest (about 250 MB)</option></select>
   <div class="row"><button class="btn ghost" onclick="prepEars()">⬇ Get the ears ready now</button></div><small class="m">Downloads once per device so speaking works even offline.</small></div>
@@ -1033,7 +1051,7 @@ function settingsView(){
   <div class="row"><button class="btn" onclick="saveSettings()">Save settings</button></div>
 `;
 }
-function saveSettings(){['apiKey','groqKey','featherlessKey','azureEndpoint','azureKey','azureDeployments','hearEngine','hearModel','readEngine','fishVoice','fishKey','deviceVoice','readRate','voiceKey','voiceRegion','voiceName'].forEach(k=>{const el=document.getElementById('s_'+k);if(el)set[k]=el.value.trim();});set.useBloodink=document.getElementById('s_useBloodink').checked;saveSet();toast('Saved');}
+function saveSettings(){['apiKey','groqKey','featherlessKey','azureEndpoint','azureKey','azureDeployments','orModels','featherlessModels','hearEngine','hearModel','readEngine','fishVoice','fishKey','deviceVoice','readRate','voiceKey','voiceRegion','voiceName'].forEach(k=>{const el=document.getElementById('s_'+k);if(el)set[k]=el.value.trim();});set.useBloodink=document.getElementById('s_useBloodink').checked;saveSet();toast('Saved');}
 async function prepEars(){saveSettings();toast('Getting the ears ready…',5000);try{await hearAsk(null);toast('The ears are saved on this device ✓');}catch(e){toast('Couldn\'t get ready: '+e.message,6000);}}
 function exportMine(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({corpusMundi:1,savedAt:new Date().toISOString(),...mine},null,1)],{type:'application/json'}));a.download='corpus-mundi-'+new Date().toISOString().slice(0,10)+'.json';a.click();}
 async function importMine(ev){const f=ev.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.corpusMundi&&!d.codexMundi&&!d.myEncyclopedia)throw new Error('this isn\'t a copy from Corpus Mundi');mine=merge(mine,d);saveMine();render();toast('Brought in, and nothing of yours was replaced');}catch(e){toast(e.message,6000);}}
