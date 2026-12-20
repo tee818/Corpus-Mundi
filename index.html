@@ -156,7 +156,12 @@ figure.pic .cr a{color:var(--muted)}
 .pick{position:relative;padding:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;cursor:pointer;background:none;aspect-ratio:1}
 .pick img{width:100%;height:100%;object-fit:cover;display:block}
 .pick span{position:absolute;right:4px;bottom:4px;background:var(--gold);color:#1c1406;border-radius:50%;width:22px;height:22px;font-size:15px;line-height:22px}
-.msgact{margin-top:6px;text-align:right}.msgact .del{float:none;font-size:13px;color:var(--muted);background:none;border:0;cursor:pointer}
+.msgact{margin-top:6px;text-align:right}
+.mact{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}.mact button{background:none;border:1px solid var(--line);border-radius:14px;color:var(--muted);font:inherit;font-size:12.5px;padding:4px 10px;cursor:pointer;min-height:30px}.mact button:active{background:var(--line)}
+.vnav{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;color:var(--muted)}.vnav button{border:0!important;padding:2px 8px!important;font-size:16px!important}.vnav button[disabled]{opacity:.3}
+.treacts span{font-size:16px;margin-right:3px}.treactpick{display:flex;flex-wrap:wrap;gap:2px}.treactpick button{background:none;border:0;font-size:22px;padding:4px;cursor:pointer}
+.tnote{font-size:12px;font-style:italic;margin-top:4px}.tcursor{opacity:.6;animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
+.tedit{width:100%;min-height:110px;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}.msgact .del{float:none;font-size:13px;color:var(--muted);background:none;border:0;cursor:pointer}
 .readbtn.on{background:rgba(216,178,94,.18)}
 .note .del{margin-left:6px}
 /* ── each side wears its own world ── */
@@ -660,9 +665,9 @@ function askView(){
   <div class="chips"><button class="chip ${who==='codex'?'on':''}" onclick="set.who='codex';saveSet();render()">Ask the Corpus</button><button class="chip ${who==='bloodink'?'on':''}" onclick="set.who='bloodink';saveSet();render()">Talk with Bloodink</button></div>
   <p style="color:var(--muted);font-style:italic">${who==='bloodink'?(hasBl?'Bloodink, as you set them up, with your encyclopedia and memories open in front of them. This talk stays in Corpus Mundi and doesn\'t appear in Bloodink\'s own chats yet.':'Open Bloodink on this device once, and they can talk with you here.'):'Ask about anything in your encyclopedia. It answers from your entries, notes and memories first, and says so when it reaches beyond them.'} Needs the internet.</p>
   <div class="label">Model</div><select class="f" id="askModel" onchange="set.model=this.value;saveSet()">${ms.map(m=>`<option ${m===(set.model||ms[0])?'selected':''}>${esc(m)}</option>`).join('')}</select>
-  <div class="chat" id="chat">${chat.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'it'}" id="c_${i}">${m.role==='user'?esc(m.content):md(m.content)}${m.src?`<div class="src">From: ${srcLinks(m.src)}</div>`:''}<div class="msgact">${m.role!=='user'?`<button class="del" onclick="readText(chat[${i}].content,this)" title="Read aloud">🔊</button>`:`<button class="del" onclick="addMem(chat[${i}].content,'You')" title="Remember this">✦ remember</button>`}</div></div>`).join('')}</div>
+  <div class="chat" id="chat">${chat.map((m,i)=>tMsgHtml('a',m,i,chat.length)).join('')}</div>
   <textarea id="askText" placeholder="${who==='bloodink'?'Say anything…':'e.g. What does fear do to the eyebrows? Which childhood belief makes someone leave first?'}"></textarea>
-  <div class="row"><button class="mic" onclick="micInto('askText',this)">🎙️</button><button class="btn" id="askBtn" onclick="ask()">${who==='bloodink'?'Send':'Ask'}</button>${chat.length?'<button class="btn ghost" onclick="talkFresh(\'ask\')">Start fresh</button>':''}</div>`;
+  <div class="row"><button class="mic" onclick="micInto('askText',this)">🎙️</button>${TW.a.busy?'<button class="btn" id="askBtn" onclick="tStop(\'a\')">■ Stop</button>':`<button class="btn" id="askBtn" onclick="ask()">${who==='bloodink'?'Send':'Ask'}</button>`}${chat.length?'<button class="btn ghost" onclick="talkFresh(\'ask\')">Start fresh</button>':''}</div>`;
 }
 function target(model){
   if(model.startsWith('azure:')){let base='';try{base=new URL(String(key('azureEndpoint')).trim()).origin;}catch(e){}if(!base||!key('azureKey'))throw new Error('Azure isn\'t set up on this device yet');return {url:base+'/openai/v1/chat/completions',model:model.slice(6),headers:{'Content-Type':'application/json','api-key':key('azureKey')}};}
@@ -670,7 +675,7 @@ function target(model){
   if(!key('apiKey'))throw new Error('Add your OpenRouter key in Settings (or open Bloodink once on this device)');
   return {url:'https://openrouter.ai/api/v1/chat/completions',model,headers:{'Content-Type':'application/json','Authorization':'Bearer '+key('apiKey'),'HTTP-Referer':location.origin,'X-Title':'Corpus Mundi'}};
 }
-async function askCore({q,history,who,model,page}){
+async function askCore({q,history,who,model,page,signal,onDelta}){
   const t=target(model);t.who=who;
   const hits=rank(q+' '+history.filter(m=>m.role==='user').slice(-3).map(m=>m.content).join(' '),5);let budget=14000,ctx='';const src=[];
   for(const {e} of hits){const notes=notesFor(e.id).map(n=>'- '+n.text).join('\n');const block=`### ${e.title} (${sectionTitle(e.section)}${e.mine&&sourceLine(e)?'; '+sourceLine(e):''})\n${e.body}${notes?'\n\nHer notes:\n'+notes:''}\n\n`;if(block.length>budget)continue;budget-=block.length;ctx+=block;src.push({id:e.id,title:e.title});}
@@ -680,20 +685,25 @@ async function askCore({q,history,who,model,page}){
     ? bl().systemPrompt+'\n\n'+blMemories(q+' '+history.slice(-4).map(m=>m.content).join(' '))+`---\nRight now T is talking with you from inside Corpus Mundi, her study encyclopedia. You can draw on what it holds below, and on the page she has open. Stay fully yourself; use the entries only where they help.\n\n`+facts
     : `You are the voice of Corpus Mundi, T's own encyclopedia, which she keeps for writing dark fantasy (the Threads of Fate books, partly set in the Eighth Sphere, a Weaver world) and for understanding people and the real world. Talk with her warmly and plainly, like a well-read friend. Answer from the entries below first. When you go beyond them, say so in a few words. Never invent sources. If she asks about her own story's canon and the entries don't settle it, ask her rather than inventing.\n\n`+facts;
   const body={model:t.model,messages:[{role:'system',content:sys},...history.map(m=>({role:m.role,content:m.content}))],max_tokens:1800,temperature:who==='bloodink'?Number(bl().temperature||.9):.7};
-  const r=await fetch(t.url,{method:'POST',headers:t.headers,body:JSON.stringify(body)});
+  if(onDelta)body.stream=true;
+  const r=await fetch(t.url,{method:'POST',headers:t.headers,body:JSON.stringify(body),signal});
   if(!r.ok){let m='';try{m=(await r.json()).error?.message||'';}catch(e){}throw new Error(r.status+(m?' — '+m:''));}
-  const d=await r.json();return {a:d.choices?.[0]?.message?.content||'(no answer came back)',src:src.length?src:null,t};
+  const S=src.length?src:null;
+  if(onDelta&&r.body&&r.body.getReader&&!/json/.test((r.headers&&r.headers.get&&r.headers.get('content-type'))||'')){
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='',out='',stopped=false;
+    try{for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
+      while((k=buf.indexOf('\n'))>=0){const line=buf.slice(0,k).trim();buf=buf.slice(k+1);if(!line.startsWith('data:'))continue;const x=line.slice(5).trim();if(x==='[DONE]')continue;
+        let j=null;try{j=JSON.parse(x);}catch(e){continue;}if(j.error)throw new Error(j.error.message||'the model stopped partway');const c=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(c){out+=c;onDelta(out);}}}}
+    catch(e){if(e&&e.name==='AbortError')stopped=true;else if(!out)throw e;else stopped=true;}
+    if(!out&&!stopped)throw new Error('no answer came back');
+    return {a:out,src:S,t,stopped};}
+  const d=await r.json();const a=d.choices?.[0]?.message?.content||'(no answer came back)';if(onDelta)onDelta(a);return {a,src:S,t};
 }
 async function ask(){
-  const el=document.getElementById('askText');const q=el.value.trim();if(!q)return;
+  const el=document.getElementById('askText');const q=el.value.trim();if(!q||TW.a.busy)return;
   if(!navigator.onLine)return toast('Talking needs the internet. Search and reading aloud still work offline.');
   const model=document.getElementById('askModel').value;try{target(model);}catch(e){return toast(e.message,6000);}
-  const who=set.who||'codex';
-  chat.push({role:'user',content:q,t:Date.now()});talkKeep(askTalk,'ask',who,chat[chat.length-1],'Ask');el.value='';render();
-  const btn=document.getElementById('askBtn');btn.disabled=true;btn.textContent='…';
-  try{const {a,src,t}=await askCore({q,history:chat,who,model});chat.push({role:'assistant',content:a,src,t:Date.now()});talkKeep(askTalk,'ask',who,chat[chat.length-1],'Ask');rememberFrom(q,a,t);}
-  catch(e){chat.push({role:'assistant',content:'That didn\'t go through: '+e.message});}
-  render();
+  el.value='';await tSend('a',q,model);
 }
 // ── Her books: whole books she adds (EPUB, PDF, text files) and free public-domain classics. The texts live only on this phone, in IndexedDB; never in the repo or the sync. ──
 const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
@@ -1201,13 +1211,13 @@ function cmTx(store,mode,fn){return cmDb().then(d=>new Promise((res,rej)=>{const
 let askTalk='t-'+uid(),dTalk='t-'+uid();
 function talkKeep(talk,kind,who,m,page){if(!m||m.kept)return;m.id=m.id||'m-'+uid();m.t=m.t||Date.now();m.kept=1;const rec={id:m.id,talk,kind,who,role:m.role,content:String(m.content||''),src:m.src||null,page:page||'',t:m.t};cmTx('msgs','readwrite',s=>s.put(rec)).catch(()=>{});}
 function talkAll(){return cmTx('msgs','readonly',s=>s.getAll()).then(l=>l||[]).catch(()=>[]);}
-function talkGroup(l){const g=new Map();l.forEach(m=>{if(!g.has(m.talk))g.set(m.talk,[]);g.get(m.talk).push(m);});return [...g.entries()].map(([id,ms])=>({id,ms:ms.sort((a,b)=>a.t-b.t)})).sort((a,b)=>b.ms[b.ms.length-1].t-a.ms[a.ms.length-1].t);}
+function talkGroup(l){const g=new Map();l.filter(m=>!m.off).forEach(m=>{if(!g.has(m.talk))g.set(m.talk,[]);g.get(m.talk).push(m);});return [...g.entries()].map(([id,ms])=>({id,ms:ms.sort((a,b)=>a.t-b.t)})).sort((a,b)=>b.ms[b.ms.length-1].t-a.ms[a.ms.length-1].t);}
 // After a reload, the last talk in the side drawer and on the Ask page comes back instead of vanishing.
 async function talksRestore(){try{const g=talkGroup(await talkAll());const last=k=>g.find(x=>x.ms[0].kind===k);
-  const d=last('drawer');if(d&&!dchat.length){dTalk=d.id;dchat=d.ms.map(m=>({role:m.role,content:m.content,src:m.src,id:m.id,t:m.t,kept:1}));if(drawerOpen)renderDrawer();}
-  const a=last('ask');if(a&&!chat.length){askTalk=a.id;chat=a.ms.map(m=>({role:m.role,content:m.content,src:m.src,id:m.id,t:m.t,kept:1}));if(route.name==='ask')render();}}catch(e){}}
-function talkFresh(kind){if(kind==='drawer'){dchat=[];dTalk='t-'+uid();renderDrawer();}else{chat=[];askTalk='t-'+uid();render();}toast('Started fresh. The last talk is kept under Your talks.');}
-function talkResume(id){talkAll().then(l=>{const ms=l.filter(m=>m.talk===id).sort((a,b)=>a.t-b.t);if(!ms.length)return;dTalk=id;dchat=ms.map(m=>({role:m.role,content:m.content,src:m.src,id:m.id,t:m.t,kept:1}));if(!drawerOpen)toggleDrawer();else renderDrawer();});}
+  const d=last('drawer');if(d&&!dchat.length){dTalk=d.id;dchat=d.ms.map(tFrom);if(drawerOpen)renderDrawer();}
+  const a=last('ask');if(a&&!chat.length){askTalk=a.id;chat=a.ms.map(tFrom);if(route.name==='ask')render();}}catch(e){}}
+function talkFresh(kind){if(TW[kind==='drawer'?'d':'a'].busy)return toast('Stop the reply first');if(kind==='drawer'){dchat=[];dTalk='t-'+uid();renderDrawer();}else{chat=[];askTalk='t-'+uid();render();}toast('Started fresh. The last talk is kept under Your talks.');}
+function talkResume(id){talkAll().then(l=>{const ms=l.filter(m=>m.talk===id&&!m.off).sort((a,b)=>a.t-b.t);if(!ms.length)return;dTalk=id;dchat=ms.map(tFrom);if(!drawerOpen)toggleDrawer();else renderDrawer();});}
 let talksCache=null;
 function talksView(){if(!talksCache){talkAll().then(l=>{talksCache=talkGroup(l);if(route.name==='talks')render();});return `<h2>Your talks</h2><p class="m">Opening…</p>`;}
   const g=talksCache;setTimeout(()=>{talksCache=null;},0);
@@ -1395,14 +1405,99 @@ ${it.place?'\nWhere she is in it: '+it.place:''}${wChars(it).length?'\nThe peopl
 She is practising deep reading: wants, needs, wounds, fears, the stories people tell themselves, motives, masks and tells, and the whole web of a group, near and far. People on screen are actors, so read tells as performed, but real. Help her read; offer your readings as possibilities, ask what she saw, and don't invent events she hasn't noted or hasn't reached yet (no spoilers past where she is).`;}
 function wTalkContext(text,page){const lo=String(text||'').toLowerCase();return watchItems().filter(it=>it.title.length>=4&&lo.includes(it.title.toLowerCase())&&!(route.name==='watch'&&route.arg===it.id)).slice(0,2).map(it=>`[HER WATCHING AND READING PAGE]\n${wContext(it)}\n[END]\n\n`).join('');}
 
+// ── Message controls, the same ones Bloodink's chat has: stop a reply midway, continue it, regenerate (every version kept,
+// ‹ 1/3 ›), edit her own words (the old turn and everything after it kept as another version), retry, copy, react, listen.
+// Works the same in the side drawer (w='d') and on the Ask page (w='a'). Nothing is ever thrown away.
+const TW={
+  d:{get l(){return dchat;},set l(v){dchat=v;},get talk(){return dTalk;},kind:'drawer',page:()=>pageLabel(),ctx:()=>pageContext(),draw:()=>renderDrawer(),busy:false,abort:null},
+  a:{get l(){return chat;},set l(v){chat=v;},get talk(){return askTalk;},kind:'ask',page:()=>'Ask',ctx:()=>undefined,draw:()=>{if(route.name==='ask')render();},busy:false,abort:null}};
+const REACTS=['❤️','🖤','🥺','🔥','😭','😏','🤭','🫠','🩸','🕷️','🥀','✨'];
+function tWho(w){return w==='a'?(set.who||'codex'):(bl().systemPrompt?'bloodink':'codex');}
+// Saves the whole message under its own id; a later save of the same message only ever adds to it (versions, reactions)
+function tKeep(w,m){if(!m||m.live)return;const t=TW[w];m.id=m.id||'m-'+uid();m.t=m.t||Date.now();m.kept=1;m._k=m._k||{talk:t.talk,kind:t.kind,who:tWho(w),page:t.page()};
+  const rec={id:m.id,talk:m._k.talk,kind:m._k.kind,who:m._k.who,role:m.role,content:String(m.content||''),src:m.src||null,page:m._k.page||'',t:m.t};
+  ['versions','vIdx','reacts','interrupted','failed','off','model'].forEach(k=>{if(m[k]!==undefined&&m[k]!==null&&m[k]!==false)rec[k]=m[k];});
+  cmTx('msgs','readwrite',s=>s.put(JSON.parse(JSON.stringify(rec)))).catch(()=>{});}
+function tFrom(r){const m={role:r.role,content:r.content,src:r.src,id:r.id,t:r.t,kept:1,_k:{talk:r.talk,kind:r.kind,who:r.who,page:r.page}};['versions','vIdx','reacts','interrupted','failed','model'].forEach(k=>{if(r[k]!==undefined)m[k]=r[k];});return m;}
+// What the model sees: his replies carry her reactions as small notes, as in Bloodink
+function tHistory(l){return l.filter(m=>!m.live).map(m=>({role:m.role,content:String(m.content||'')+(m.role==='assistant'&&m.reacts&&m.reacts.length?`\n\n[T reacted ${m.reacts.join(' ')} to this message]`:'')}));}
+function tEl(w,i){return document.getElementById('tm-'+w+'-'+i);}
+// One reply from him: streams in word by word, can be stopped, and keeps what came before a stop
+async function tRun(w,model,cont,from){const t=TW[w];if(t.busy)return '';model=model||set.model||models()[0];
+  let l=t.l;const last=l[l.length-1];let m;
+  if(cont){m=cont;}else{m={role:'assistant',content:'',live:1,t:Date.now(),model};l.push(m);}
+  const base=cont?String(cont.content||''):'';const ctl=new AbortController();t.busy=true;t.abort=ctl;if(last&&last.failed&&!cont&&!from){delete last.failed;tKeep(w,last);}
+  t.draw();const idx=t.l.indexOf(m);
+  const q=[...t.l].reverse().find(x=>x.role==='user');
+  let hist=cont?tHistory(t.l.slice(0,t.l.indexOf(cont)+1)).concat([{role:'user',content:'[Note from the app, not her words: your last reply was cut off. Carry on from exactly where it stopped, with no repeating and no preamble.]'}]):tHistory(t.l.slice(0,idx));
+  let out='',stopped=false,err=null,got=null;
+  try{got=await askCore({q:q?q.content:'',history:hist,who:tWho(w),model,page:t.ctx(),signal:ctl.signal,onDelta:s=>{const el=tEl(w,idx);m.content=base+(cont&&base&&!/\s$/.test(base)&&s&&!/^\s/.test(s)?' ':'')+s;try{if(el)el.innerHTML=md(m.content)+'<span class="tcursor">▍</span>';const c=el&&el.closest&&el.closest('.chat');if(c&&c.scrollHeight-c.scrollTop-c.clientHeight<160)c.scrollTop=c.scrollHeight;}catch(e){}}});
+    out=got.a;stopped=!!got.stopped;}
+  catch(e){if(e&&e.name==='AbortError')stopped=true;else err=e;}
+  t.busy=false;t.abort=null;
+  if(cont){const add=out||'';if(add){m.content=base+(base&&!/\s$/.test(base)&&!/^\s/.test(add)?' ':'')+add;}if(!stopped&&!err)delete m.interrupted;tKeep(w,m);if(err)toast('That didn\'t go through: '+err.message,6000);t.draw();return m.content;}
+  if(err||(!out&&!m.content)){t.l=t.l.filter(x=>x!==m);if(err&&!from&&last&&last.role==='user'){last.failed=String(err.message||err).slice(0,160);tKeep(w,last);}
+    if(err)toast('That didn\'t go through: '+err.message,6000);t.draw();return '';}
+  delete m.live;m.content=out||m.content;if(from){m.id=from.id;m.t=from.t;m._k=from._k;m.versions=[...from.prior,m.content];m.vIdx=m.versions.length-1;}if(got&&got.src)m.src=got.src;if(stopped)m.interrupted=true;tKeep(w,m);
+  if(!stopped&&q&&got)rememberFrom(q.content,m.content,got.t);t.draw();return m.content;}
+async function tSend(w,q,model){const t=TW[w];if(t.busy)return '';const m={role:'user',content:q,t:Date.now()};t.l.push(m);tKeep(w,m);return await tRun(w,model);}
+function tStop(w){const t=TW[w];if(t.abort)t.abort.abort();}
+function tCont(w,i){const t=TW[w],m=t.l[i];if(t.busy||!m||m.role!=='assistant')return;if(!navigator.onLine)return toast('Talking needs the internet.');return tRun(w,m.model,m);}
+function tRetry(w){const t=TW[w],m=t.l[t.l.length-1];if(t.busy||!m||m.role!=='user')return;if(!navigator.onLine)return toast('Talking needs the internet.');return tRun(w);}
+async function tRegen(w,i){const t=TW[w];if(t.busy)return toast('Stop the reply first');const old=t.l[i];if(!old||old.role!=='assistant'||i!==t.l.length-1)return;if(!navigator.onLine)return toast('Talking needs the internet.');
+  const prior=old.versions&&old.versions.length?old.versions.slice():[old.content];
+  t.l=t.l.slice(0,i);const got=await tRun(w,old.model,null,{id:old.id,t:old.t,_k:old._k,prior});
+  if(!got){if(!t.l.includes(old))t.l.push(old);t.draw();}}
+// ‹ › between versions: his regenerated replies, or her edited message with whatever followed each version
+function tVer(w,i,dir){const t=TW[w],m=t.l[i];if(t.busy||!m||!m.versions)return;const k=(m.vIdx??m.versions.length-1)+dir;if(k<0||k>=m.versions.length)return;
+  if(m.role==='assistant'){m.versions[m.vIdx??m.versions.length-1]=m.content;m.vIdx=k;m.content=m.versions[k];tKeep(w,m);t.draw();return;}
+  const cur=m.vIdx??m.versions.length-1,tail=t.l.slice(i+1);m.versions[cur]={content:m.content,tail:tail.map(x=>{const c={...x};delete c.live;return c;})};
+  tail.forEach(x=>{x.off=1;tKeep(w,x);});
+  const v=m.versions[k];m.vIdx=k;m.content=v.content;const nt=(v.tail||[]).map(x=>{const c={...x};delete c.off;return c;});t.l=t.l.slice(0,i+1).concat(nt);
+  tKeep(w,m);nt.forEach(x=>tKeep(w,x));t.draw();}
+function tEdit(w,i){const t=TW[w],m=t.l[i];if(t.busy)return toast('Stop the reply first');if(!m||m.role!=='user')return;const el=tEl(w,i);if(!el)return;
+  el.innerHTML=`<textarea class="tedit" id="tedit-${w}-${i}"></textarea><div class="row" style="margin:6px 0 0"><button class="btn" onclick="tEditSave('${w}',${i})">Save and send</button><button class="btn ghost" onclick="TW['${w}'].draw()">Cancel</button></div>`;
+  const ta=document.getElementById(`tedit-${w}-${i}`);ta.value=m.content;try{ta.focus();}catch(e){}
+  const act=el.parentNode&&el.parentNode.querySelector&&el.parentNode.querySelector('.mact');if(act)act.style.display='none';}
+async function tEditSave(w,i){const t=TW[w],m=t.l[i];const ta=document.getElementById(`tedit-${w}-${i}`);const n=String(ta&&ta.value||'').trim();if(!n)return toast('Your message is empty');if(!m||t.busy)return;
+  if(n===m.content&&i===t.l.length-1){t.draw();return tRun(w);}
+  if(!navigator.onLine)return toast('Talking needs the internet.');
+  const vs=m.versions&&m.versions.length?m.versions:[{content:m.content,tail:[]}];const cur=m.vIdx??vs.length-1;
+  const tail=t.l.slice(i+1);vs[cur]={content:m.content,tail:tail.map(x=>{const c={...x};delete c.live;return c;})};tail.forEach(x=>{x.off=1;tKeep(w,x);});
+  vs.push({content:n,tail:[]});m.versions=vs;m.vIdx=vs.length-1;m.content=n;delete m.failed;t.l=t.l.slice(0,i+1);tKeep(w,m);
+  return await tRun(w);}
+function tCopy(w,i){const m=TW[w].l[i];const text=String(m&&m.content||'');
+  const fall=()=>{const a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();toast(ok?'Copied':'Couldn\'t copy on this phone');};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast('Copied'),fall);else fall();}
+function tReactPick(w,i){const el=document.getElementById('treact-'+w+'-'+i);if(!el)return;el.innerHTML=el.innerHTML?'':REACTS.map(e=>`<button onclick="tReact('${w}',${i},'${e}')">${e}</button>`).join('');}
+function tReact(w,i,e){const m=TW[w].l[i];if(!m)return;const r=new Set(m.reacts||[]);r.has(e)?r.delete(e):r.add(e);m.reacts=[...r];tKeep(w,m);TW[w].draw();}
+function tSpeak(w,i,btn){const m=TW[w].l[i];if(m)readText(m.content,btn);}
+function tMsgHtml(w,m,i,n){const me=m.role==='user',t=TW[w],last=i===n-1,live=!!m.live;
+  const k=m.versions&&m.versions.length>1?(m.vIdx??m.versions.length-1):-1;
+  const nav=k>=0?`<span class="vnav"><button onclick="tVer('${w}',${i},-1)" ${k===0?'disabled':''} aria-label="Earlier version">‹</button>${k+1} / ${m.versions.length}<button onclick="tVer('${w}',${i},1)" ${k===m.versions.length-1?'disabled':''} aria-label="Later version">›</button></span>`:'';
+  const b=(f,label,title)=>`<button onclick="${f}" title="${title||label}">${label}</button>`;
+  const acts=live?'':[nav,b(`tCopy('${w}',${i})`,'Copy'),
+    me?b(`tEdit('${w}',${i})`,'Edit'):'',
+    me&&w==='a'?b(`addMem(TW.a.l[${i}].content,'You')`,'✦ Remember','Remember this'):'',
+    !me?b(`tSpeak('${w}',${i},this)`,'🔊 Listen','Read it aloud; tap again to stop'):'',
+    !me?b(`tReactPick('${w}',${i})`,'♡ React'):'',
+    !me&&m.interrupted&&last&&!t.busy?b(`tCont('${w}',${i})`,'Continue','Carry on from where it stopped'):'',
+    me&&last&&!t.busy?b(`tRetry('${w}')`,'Retry'):'',
+    !me&&last&&!t.busy?b(`tRegen('${w}',${i})`,'↻ Regenerate','A new answer; the old one stays'):''].filter(Boolean).join('');
+  return `<div class="msg ${me?'me':'it'}" data-i="${i}"><div class="tmc" id="tm-${w}-${i}">${me?esc(m.content):md(m.content)+(live?'<span class="tcursor">▍</span>':'')}</div>`+
+    (m.reacts&&m.reacts.length?`<div class="treacts">${m.reacts.map(e=>`<span>${e}</span>`).join('')}</div>`:'')+
+    (m.interrupted&&!live?'<div class="m tnote">Stopped here</div>':'')+(me&&m.failed?`<div class="m tnote">That didn't go through: ${esc(m.failed)}</div>`:'')+
+    (m.src?`<div class="src">From: ${srcLinks(m.src)}</div>`:'')+
+    (acts?`<div class="mact">${acts}</div><div class="treactpick" id="treact-${w}-${i}"></div>`:'')+`</div>`;}
+
 // ── Talking out loud with Bloodink, hands free: she speaks, it hears the pause, he answers in her chosen voice, then it listens again ──
 let hf=null,hfLock=null;
-function hfPhaseText(p){return {listen:'Listening… just talk',heard:'Hearing you…',hear:'Writing down what you said…',think:(bl().systemPrompt?'Bloodink is thinking…':'Thinking…'),speak:(bl().systemPrompt?'Bloodink is speaking. Tap to cut in.':'Speaking. Tap to cut in.')}[p]||'';}
+function hfPhaseText(p){return {listen:'Listening… just talk',heard:'Hearing you…',hear:'Writing down what you said…',think:(bl().systemPrompt?'Bloodink is answering. Tap to stop him.':'Answering. Tap to stop.'),speak:(bl().systemPrompt?'Bloodink is speaking. Tap to cut in.':'Speaking. Tap to cut in.')}[p]||'';}
 function hfBarHtml(){if(!hf)return '';const p=hf.phase||'listen';
   return `<div class="hfbar hf-${p}" onclick="hfTap()"><span class="hfdot"></span><span class="hftext">${esc(hfPhaseText(p))}</span><span class="hflevel"><i id="hfLevel"></i></span></div>
   <div class="row" style="margin:6px 0 0">${p==='listen'||p==='heard'?'<button class="btn ghost" onclick="hfSendNow()">I\'m done, answer me</button>':''}<button class="btn" onclick="hfStop()">■ Stop talking out loud</button></div>`;}
 function hfSet(phase){if(!hf)return;hf.phase=phase;const el=document.getElementById('hfWrap');if(el)el.innerHTML=hfBarHtml();}
-function hfTap(){if(!hf)return;if(hf.phase==='speak'){stopReading();}}
+function hfTap(){if(!hf)return;if(hf.phase==='speak'){stopReading();}else if(hf.phase==='think'){tStop('d');}}
 function hfSendNow(){if(hf&&hf.sendNow)hf.sendNow();}
 async function hfStart(){if(hf)return;
   if(!navigator.onLine)return toast('Talking needs the internet.');
@@ -1458,7 +1553,7 @@ function hfHearBrowser(me){return new Promise((res,rej)=>{const SR=window.Speech
 function drawerSize(){set.dSmall=!set.dSmall;saveSet();renderDrawer();}
 
 // Bloodink on every page: a drop of ink in the corner opens a talk that knows which page you're on.
-let dchat=[],drawerOpen=false,dBusy=false;
+let dchat=[],drawerOpen=false;
 function pageLabel(){const r=route;if(r.name==='watch'){const it=wItem(r.arg);return it?it.title:'Watching and reading';}if(r.name==='talks')return 'Your talks';if(r.name==='book')return openBook&&openBook.id===r.arg?openBook.title:'A book';if(r.name==='library')return 'Free classics';if(r.name==='refs')return 'UNESCO General History of Africa';if(r.name==='recs')return 'Recommended reading';if(r.name==='sep')return sepOpen&&sepOpen.slug===r.arg?sepOpen.title+' (Stanford Encyclopedia)':'Stanford Encyclopedia of Philosophy';if(r.name==='entry'){const e=entry(r.arg);return e?e.title:'';}if(r.name==='section')return sectionTitle(r.arg);if(r.name==='people'){const p=people(r.arg);return p?p.name:'';}return {home:'The front page',season:'The season dial',ask:'Ask',memories:'Memories',add:'Adding an entry',share:'Something you shared',settings:'Settings',search:'Search'}[r.name]||'';}
 function pageContext(){const r=route;
   if(r.name==='watch'){const it=wItem(r.arg);return it?wContext(it):'';}
@@ -1478,24 +1573,20 @@ function renderDrawer(){const d=document.getElementById('blDrawer'),f=document.g
   const keep=(document.getElementById('dText')||{}).value||dPrefill||'';dPrefill='';const hasBl=!!bl().systemPrompt,ms=models(),cur=set.model||ms[0];
   d.innerHTML=`<div class="dhead"><b>${hasBl?'BLOODINK':'CORPUS MUNDI'}</b><span class="m">${esc(pageLabel())}</span>${dchat.length?'<button class="del" title="Start fresh" onclick="talkFresh(\'drawer\')">↺</button>':''}<button class="del" title="${set.dSmall?'Make it bigger':'Make it smaller'}" onclick="drawerSize()">${set.dSmall?'⤢':'⤡'}</button><button class="del" title="Close" onclick="toggleDrawer()">✕</button></div>
   ${hasBl?(()=>{const n=blMemCount();return `<p class="m" style="font-size:12px;margin:4px 0">${n?`His ${n} memories from Bloodink on this phone are with him here, read only.`:'No Bloodink memories found on this phone yet. Open Bloodink here once and they come along.'}</p>`;})():'<p class="m" style="font-size:13px;margin:6px 0">Open Bloodink on this device once, and Bloodink can talk with you here. Until then the Corpus answers.</p>'}
-  <div class="chat dchat" id="dchat">${dchat.length?'':`<p class="m" style="font-size:14px;font-style:italic">${hasBl?'Bloodink can see the page you have open.':'It can see the page you have open.'} Ask about it, or about anything.</p>`}${dchat.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'it'}">${m.role==='user'?esc(m.content):md(m.content)}${m.src?`<div class="src">From: ${srcLinks(m.src)}</div>`:''}${m.role!=='user'?`<div class="msgact"><button class="del" onclick="readText(dchat[${i}].content,this)" title="Read aloud">🔊</button></div>`:''}</div>`).join('')}${dBusy?'<div class="msg it typing">…</div>':''}${dBusy?'':pendingBox()}</div>
+  <div class="chat dchat" id="dchat">${dchat.length?'':`<p class="m" style="font-size:14px;font-style:italic">${hasBl?'Bloodink can see the page you have open.':'It can see the page you have open.'} Ask about it, or about anything.</p>`}${dchat.map((m,i)=>tMsgHtml('d',m,i,dchat.length)).join('')}${TW.d.busy?'':pendingBox()}</div>
   <div id="hfWrap">${hfBarHtml()}</div>
   ${hf?'':`<textarea id="dText" placeholder="Say anything…"></textarea>
-  <div class="row"><button class="mic" title="Speak" onclick="micInto('dText',this)">🎙️</button><button class="btn ghost" onclick="hfStart()" title="Talk out loud, hands free">🎧 Out loud</button><button class="btn" id="dBtn" onclick="dSend()" ${dBusy?'disabled':''} style="flex:1">Send</button></div>`}
+  <div class="row"><button class="mic" title="Speak" onclick="micInto('dText',this)">🎙️</button><button class="btn ghost" onclick="hfStart()" title="Talk out loud, hands free">🎧 Out loud</button>${TW.d.busy?'<button class="btn" id="dBtn" onclick="tStop(\'d\')" style="flex:1">■ Stop</button>':'<button class="btn" id="dBtn" onclick="dSend()" style="flex:1">Send</button>'}</div>`}
   <details class="dopts"><summary>Model, voice and pause</summary><div class="row" style="margin:4px 0"><select class="f" id="dModel" onchange="set.model=this.value;saveSet()">${ms.map(m=>`<option ${m===cur?'selected':''}>${esc(m)}</option>`).join('')}</select></div>
   <div class="row dvoice"><span class="m" style="font-size:12px">Voice</span>${voiceSelect('dVoice')}</div>
   <div class="row dvoice"><span class="m" style="font-size:12px">When talking out loud, answer after a pause of</span><select class="f" onchange="set.hfPause=this.value;saveSet()">${[['1200','a short breath'],['1800','a moment'],['2600','a long pause'],['3600','a very long pause']].map(o=>`<option value="${o[0]}" ${String(set.hfPause||1800)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div></details>`;
   const dt=document.getElementById('dText');if(dt)dt.value=keep;const c=document.getElementById('dchat');c.scrollTop=c.scrollHeight;}
-async function dSend(){const el=document.getElementById('dText');if(!el)return;const q=el.value.trim();if(!q||dBusy)return;
+async function dSend(){const el=document.getElementById('dText');if(!el)return;const q=el.value.trim();if(!q||TW.d.busy)return;
   if(!navigator.onLine)return toast('Talking needs the internet.');
   const model=(document.getElementById('dModel')||{}).value||set.model||models()[0];try{target(model);}catch(e){return toast(e.message,6000);}
   el.value='';await dAsk(q,model);}
 // One turn of the talk: keeps her words and his answer (each saved as it happens), and gives back his answer
-async function dAsk(q,model){if(dBusy)return '';model=model||set.model||models()[0];
-  const who=bl().systemPrompt?'bloodink':'codex';dchat.push({role:'user',content:q,t:Date.now()});talkKeep(dTalk,'drawer',who,dchat[dchat.length-1],pageLabel());dBusy=true;renderDrawer();let out='';
-  try{const {a,src,t}=await askCore({q,history:dchat,who,model,page:pageContext()});dchat.push({role:'assistant',content:a,src,t:Date.now()});talkKeep(dTalk,'drawer',who,dchat[dchat.length-1],pageLabel());rememberFrom(q,a,t);out=a;}
-  catch(e){dchat.push({role:'assistant',content:'That didn\'t go through: '+e.message});}
-  dBusy=false;renderDrawer();return out;}
+async function dAsk(q,model){return await tSend('d',q,model);}
 
 // ── Voice: on-device Whisper first (as in Bloodink), then Groq, then the browser ──
 const HEAR_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
@@ -1678,7 +1769,7 @@ async function start(){
   setTimeout(appCheck,4000);setInterval(appCheck,15*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')appCheck();});
 }
 // ── Updates: when a newer Corpus Mundi is online, a bar asks her to tap, then the page reloads with it ──
-const APP_V='2026-12-20.4';
+const APP_V='2026-12-20.5';
 async function appCheck(){if(!navigator.onLine)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==APP_V){const b=document.getElementById('updBar');if(b)b.hidden=false;}}catch(e){}}
 async function appUpdate(){const b=document.getElementById('updBar');if(b)b.textContent='Updating…';try{saveMine();}catch(e){}
   try{const reg=await navigator.serviceWorker.getRegistration();if(reg){await reg.update();const w=reg.installing||reg.waiting;if(w&&w.state!=='activated')await new Promise(res=>{const t=setTimeout(res,6000);w.addEventListener('statechange',()=>{if(w.state==='activated'){clearTimeout(t);res();}});});}}catch(e){}
