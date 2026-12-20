@@ -1,7 +1,7 @@
 // Keeps Corpus Mundi opening with no internet: the page, its entries and icon are
 // saved on the device, and fonts, pictures and the listening library are kept once seen.
 // Calls to AI services and Firebase always go live.
-const CACHE='enc-v17',MEDIA='enc-media-v1';
+const CACHE='enc-v18',MEDIA='enc-media-v1';
 const SHELL=['./','index.html','entries.json','manifest.json','icon.svg','icon-192.png','icon-512.png','icon-maskable-512.png'];
 const KEEP=['cdn.jsdelivr.net','www.gstatic.com','fonts.googleapis.com','fonts.gstatic.com','upload.wikimedia.org','thumb.wikimedia.org'];
 const FRESH=['en.wikipedia.org','commons.wikimedia.org'];

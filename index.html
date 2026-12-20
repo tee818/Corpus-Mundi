@@ -234,7 +234,7 @@ body.home #weave{opacity:1}
 .install{margin:18px auto 4px;max-width:520px;text-align:center;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:rgba(20,15,26,.7)}
 .install small{display:block;color:var(--muted);margin-top:6px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.shelfbox{border-color:var(--gold)!important}.recbox{margin-top:30px;padding-top:4px;border-top:1px dashed var(--line)}.card.rec{border-style:dashed}.shelfname{font-size:15px;margin:16px 0 4px;color:var(--gold);letter-spacing:.04em}
+.szcardbook{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;cursor:pointer}.szpass p{line-height:1.6}.shelfbox{border-color:var(--gold)!important}.recbox{margin-top:30px;padding-top:4px;border-top:1px dashed var(--line)}.card.rec{border-style:dashed}.shelfname{font-size:15px;margin:16px 0 4px;color:var(--gold);letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -351,7 +351,7 @@ function statusLine(){
 function render(){
   renderTabs();document.body.dataset.side=sideOf()||'codex';document.body.dataset.look=lookOf();const v=document.getElementById('view');const r=route;
   document.body.classList.toggle('home',r.name==='home');weaveTheme();
-  if(r.name==='home'){v.innerHTML=homeView();loadCovers();}
+  if(r.name==='home'){v.innerHTML=homeView();loadCovers();fillCardBook();}
   else if(r.name==='section')v.innerHTML=sectionView(r.arg);
   else if(r.name==='entry'){v.innerHTML=entryView(r.arg);loadPics(r.arg);}
   else if(r.name==='people')v.innerHTML=peopleView(r.arg);
@@ -642,7 +642,7 @@ async function askCore({q,history,who,model,page}){
   const hits=rank(q+' '+history.filter(m=>m.role==='user').slice(-3).map(m=>m.content).join(' '),5);let budget=14000,ctx='';const src=[];
   for(const {e} of hits){const notes=notesFor(e.id).map(n=>'- '+n.text).join('\n');const block=`### ${e.title} (${sectionTitle(e.section)}${e.mine&&sourceLine(e)?'; '+sourceLine(e):''})\n${e.body}${notes?'\n\nHer notes:\n'+notes:''}\n\n`;if(block.length>budget)continue;budget-=block.length;ctx+=block;src.push({id:e.id,title:e.title});}
   const bp=await bookPassages(q+' '+history.filter(m=>m.role==='user').slice(-2).map(m=>m.content).join(' '),5000);src.push(...bp.src);
-  const facts=memoryBlock()+(bp.text?`[PASSAGES FROM HER BOOKS: exact text from whole books she keeps in Corpus Mundi; name the book when you use one]\n${bp.text}[END]\n\n`:'')+(page?`[THE PAGE SHE HAS OPEN IN CORPUS MUNDI RIGHT NOW]\n${page}\n[END]\n\n`:'')+`[ENCYCLOPEDIA ENTRIES THAT MATCHED]\n${ctx||'(none matched this)'}[END]`;
+  const facts=memoryBlock()+(bp.text?`[PASSAGES FROM HER BOOKS: exact text from whole books she keeps in Corpus Mundi; name the book when you use one]\n${bp.text}[END]\n\n`:'')+((!page||!/seasons book picked/.test(page))&&SZ_TALK.test(q+' '+history.filter(m=>m.role==='user').slice(-2).map(m=>m.content).join(' '))?szBookContext():'')+(page?`[THE PAGE SHE HAS OPEN IN CORPUS MUNDI RIGHT NOW]\n${page}\n[END]\n\n`:'')+`[ENCYCLOPEDIA ENTRIES THAT MATCHED]\n${ctx||'(none matched this)'}[END]`;
   const sys=who==='bloodink'&&bl().systemPrompt
     ? bl().systemPrompt+'\n\n'+blMemories(q+' '+history.slice(-4).map(m=>m.content).join(' '))+`---\nRight now T is talking with you from inside Corpus Mundi, her study encyclopedia. You can draw on what it holds below, and on the page she has open. Stay fully yourself; use the entries only where they help.\n\n`+facts
     : `You are the voice of Corpus Mundi, T's own encyclopedia, which she keeps for writing dark fantasy (the Threads of Fate books, partly set in the Eighth Sphere, a Weaver world) and for understanding people and the real world. Talk with her warmly and plainly, like a well-read friend. Answer from the entries below first. When you go beyond them, say so in a few words. Never invent sources. If she asks about her own story's canon and the entries don't settle it, ask her rather than inventing.\n\n`+facts;
@@ -752,7 +752,7 @@ async function parsePdf(buf,fname,onp){const pdfjs=await loadPdfjs();const doc=a
   return {title:String(info.Title||'').trim()||fname.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),author:String(info.Author||'').trim(),chapters:chs.flatMap(c=>chunkText(c.title,c.text))};}
 
 // ── Adding books ──
-async function importBookFiles(files,side,extra){let m=side&&side!=='bookshelf'?{side,shelves:[side]}:null;if(extra)m=Object.assign(m||{},extra);for(const f of [...(files||[])])await importOne(f,f.name,m?Object.assign({},m):undefined);}
+async function importBookFiles(files,side,extra){let m=side&&side!=='bookshelf'?{side,shelves:[side]}:null;if(extra)m=Object.assign(m||{},extra);for(const f of [...(files||[])])await importOne(f,f.name,m?Object.assign({},m):undefined);if(extra&&extra.seasons){szForget();szDailyFor(szToday()).catch(()=>{});}}
 async function importOne(f,name,meta){name=name||f.name||'book';const ext=((name.match(/\.([a-z0-9]+)$/i)||[])[1]||'').toLowerCase(),type=f.type||'';busy('Opening '+name+'…');
   try{const buf=await f.arrayBuffer();let r;
     if(ext==='epub'||/epub/.test(type))r=await parseEpub(buf,name);
@@ -789,7 +789,7 @@ async function wsSearch(){const q=(document.getElementById('wsq')||{}).value||''
     wsHits=((j.query&&j.query.search)||[]).filter(h=>!h.title.includes('/')).slice(0,10);
     box.innerHTML=wsHits.length?wsHits.map((h,i)=>`<div class="card" style="cursor:default"><h3>${esc(h.title)}</h3><p>${esc(String(h.snippet||'').replace(/<[^>]+>/g,'').replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&#0?39;/g,"'")).slice(0,170)}…</p><div class="row"><button class="btn" onclick="addWs(${i})">＋ Download the whole book</button><a class="btn ghost" target="_blank" rel="noopener" href="https://en.wikisource.org/wiki/${encodeURIComponent(h.title.replace(/ /g,'_'))}">Look first</a></div></div>`).join(''):'<p class="m">Nothing on Wikisource by that name. Try the author\'s name, or a shorter title.</p>';
   }catch(e){box.innerHTML='<p class="m">Wikisource didn\'t answer just now.</p>';}}
-async function removeBook(id){const m=books().find(b=>b.id===id);if(!confirm('Take “'+(m?m.title:'this book')+'” off this phone? Entries you made from it stay.'))return;try{await bookDel(id);}catch(e){}saveBooks(books().filter(b=>b.id!==id));if(openBook&&openBook.id===id)openBook=null;go('section','bookshelf');toast('Taken off the shelf');}
+async function removeBook(id){const m=books().find(b=>b.id===id);if(!confirm('Take “'+(m?m.title:'this book')+'” off this phone? Entries you made from it stay.'))return;try{await bookDel(id);}catch(e){}szForget();saveBooks(books().filter(b=>b.id!==id));if(openBook&&openBook.id===id)openBook=null;go('section','bookshelf');toast('Taken off the shelf');}
 
 // ── The free classics ──
 const FREE=[
@@ -1078,7 +1078,7 @@ function szStep(days){const d=szView||szToday();szGo(new Date(d.getTime()+days*8
 function szDate(){return szView||szToday();}
 function szItemHtml(i){const ents=i.e.map(id=>entry(id)).filter(Boolean);return `<div class="card szitem"><h3>${esc(i.t)}</h3><p>${esc(i.b)}</p>${ents.length?`<div class="m" style="font-size:13px;margin-top:6px">Opens: ${ents.map(e=>`<a href="javascript:void 0" onclick="event.stopPropagation();go('entry','${e.id}')">${esc(e.title)}</a>`).join(' · ')}</div>`:''}</div>`;}
 function seasonCard(){const d=szToday(),s=szSeason(d),sun=szSun(d),it=ALMANAC[d.getUTCMonth()];const pick=s.dn<=14||s.dp<=3?it.find(i=>/solstice|equinox/i.test(i.t))||it[0]:it[d.getUTCDate()%it.length];
-  return `<div class="card szcard" onclick="szGo(null)"><div class="m" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase">Right now in the world</div><h3>${esc(s.line)}</h3><p>${esc(pick.t)}: ${esc(pick.b)}</p><div class="m" style="font-size:13px;margin-top:6px">Sun up ${szTime(sun.rise)}, down ${szTime(sun.set)} · ${esc(szMoon(d).name.toLowerCase())} · Turn the season dial ›</div></div>`;}
+  return `<div class="card szcard" onclick="szGo(null)"><div class="m" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase">Right now in the world</div><h3>${esc(s.line)}</h3><p>${esc(pick.t)}: ${esc(pick.b)}</p><div id="szCardBook">${szCardCached()}</div><div class="m" style="font-size:13px;margin-top:6px">Sun up ${szTime(sun.rise)}, down ${szTime(sun.set)} · ${esc(szMoon(d).name.toLowerCase())} · Turn the season dial ›</div></div>`;}
 function seasonView(){const d=szDate(),today=szToday(),isToday=d.getTime()===today.getTime(),s=szSeason(d),sun=szSun(d),moon=szMoon(d),prevSun=szSun(new Date(d.getTime()-864e5)),dl=Math.round((sun.day-prevSun.day)*60*10)/10;
   const {cur,near}=szItems(d),refs=books().filter(b=>b.seasons);
   return `<div class="secthead">${emb('nature')}</div><article class="illum" style="text-align:center"><h1>The season dial</h1><p style="color:var(--muted);font-style:italic">What the world is doing ${isToday?'right now':'on '+MONTHS[d.getUTCMonth()]+' '+d.getUTCDate()}, on your clock in Toronto.</p></article>
@@ -1090,23 +1090,75 @@ function seasonView(){const d=szDate(),today=szToday(),isToday=d.getTime()===tod
   <p>The moon is ${moon.name.toLowerCase()}, ${Math.round(moon.ill*100)}% lit. ${moon.toFull<1?'It is full tonight.':'The next full moon is in about '+Math.round(moon.toFull)+' day'+(Math.round(moon.toFull)===1?'':'s')+'.'}</p></div>
   <h2 class="shelf">What the world is doing</h2>${cur.map(szItemHtml).join('')}
   ${near.length?`<h2 class="shelf">${d.getUTCDate()>20?'Coming soon':'Still lingering'}</h2>${near.map(szItemHtml).join('')}`:''}</div>
-  <div class="box"><h3>From your books on the seasons</h3><div id="szBooks">${refs.length?'<p class="m" style="font-style:italic">Looking through your books…</p>':`<small class="m">Mark one of your own books as a seasons reference, and its chapters for this time of year show here. Bloodink can read them with you.</small>${books().length?`<div class="row">${books().map(b=>`<button class="btn ghost" onclick="seasonBook('${b.id}',true)">Use ${esc(b.title.slice(0,40))}</button>`).join('')}</div>`:''}<div class="row"><label class="btn">＋ Add your seasons book<input type="file" accept=".epub,.pdf,.txt,.md,application/epub+zip,application/pdf,text/plain" hidden onchange="importBookFiles(this.files,'nature',{seasons:true}).then(()=>{if(route.name==='season')render();});this.value=''"></label></div><small class="m">It stays on this phone, like all your books.</small>`}</div></div>`;}
+  <div class="box"><h3>From your seasons book</h3><div id="szBooks">${refs.length?'<p class="m" style="font-style:italic">Looking through your books…</p>':`<small class="m">Mark one of your own books as a seasons reference, and its chapters for this time of year show here. Bloodink can read them with you.</small>${books().length?`<div class="row">${books().map(b=>`<button class="btn ghost" onclick="seasonBook('${b.id}',true)">Use ${esc(b.title.slice(0,40))}</button>`).join('')}</div>`:''}<div class="row"><label class="btn">＋ Add your seasons book<input type="file" accept=".epub,.pdf,.txt,.md,application/epub+zip,application/pdf,text/plain" hidden onchange="importBookFiles(this.files,'nature',{seasons:true}).then(()=>{if(route.name==='season')render();});this.value=''"></label></div><small class="m">It stays on this phone, like all your books.</small>`}</div></div>`;}
 let szHits=[];
-async function fillSeasonBooks(){const el=document.getElementById('szBooks');const refs=books().filter(b=>b.seasons);if(!el||!refs.length)return;const d=szDate(),kw=szKeywords(d);szHits=[];
-  for(const meta of refs){let b=null;try{b=await bookGet(meta.id);}catch(e){}if(!b)continue;
-    b.chapters.forEach((c,k)=>{const tl=c.title.toLowerCase(),tx=c.text,lo=tx.toLowerCase();let sc=0,first=-1,word='';
-      kw.months.forEach(mn=>{if(c.title.includes(mn))sc+=60;const n=tx.split(mn).length-1;sc+=n*4;if(n&&first<0){first=tx.indexOf(mn);word=mn;}});
-      kw.seasons.forEach(w=>{if(tl.includes(w))sc+=40;const n=lo.split(w).length-1;sc+=n*2;if(n&&first<0){first=lo.indexOf(w);word=w;}});
-      kw.words.forEach(w=>{const n=lo.split(w).length-1;sc+=Math.min(n,8);if(n&&first<0){first=lo.indexOf(w);word=w;}});
-      if(sc>=6)szHits.push({id:b.id,book:b.title,k,title:c.title,sc,word,snip:first<0?tx.slice(0,260):tx.slice(Math.max(0,first-90),first+220),text:tx});});}
-  szHits.sort((a,b)=>b.sc-a.sc);szHits=szHits.slice(0,5);if(route.name!=='season')return;
-  el.innerHTML=(szHits.length?szHits.map(h=>`<div class="card" onclick="openBookAt('${h.id}',${h.k},'${esc(h.word).replace(/'/g,'')}')"><h3>${esc(h.title)}</h3><p class="m" style="font-size:13px">${esc(h.book)}</p><p style="font-style:italic">…${esc(h.snip.replace(/\s+/g,' ').trim())}…</p></div>`).join(''):'<p class="m">Nothing in your seasons books matches this week yet. Turn the dial to another month to look again.</p>')
-   +`<small class="m">Reading from ${refs.map(b=>esc(b.title)).join(', ')}. ${refs.map(b=>`<a href="javascript:void 0" onclick="seasonBook('${b.id}',false)">stop using ${esc(b.title.slice(0,30))}</a>`).join(' · ')}</small>`;}
-async function seasonBook(bid,on){const l=books(),m=l.find(b=>b.id===bid);if(!m)return;m.seasons=!!on;saveBooks(l);try{const b=await bookGet(bid);if(b){b.seasons=!!on;await bookPut(b);}}catch(e){}if(openBook&&openBook.id===bid)openBook.seasons=!!on;toast(on?'The season dial will read from '+m.title:'The season dial won\'t use '+m.title);render();}
+async function fillSeasonBooks(){const el=document.getElementById('szBooks');const refs=books().filter(b=>b.seasons);if(!el||!refs.length)return;const d=szDate(),isToday=d.getTime()===szToday().getTime();
+  const res=await szDailyFor(d),picks=res.picks,ch=res.chapters||[];szHits=picks;if(route.name!=='season')return;const el2=document.getElementById('szBooks');if(!el2)return;
+  el2.innerHTML=(picks.length?`<small class="m">${isToday?'Picked for this week of the year. New ones come each day.':'Picked for the week of '+MONTHS[d.getUTCMonth()]+' '+d.getUTCDate()+'.'}</small>`+picks.map(p=>szPassageHtml(p,700)).join('')
+     +(ch.length?`<h3 class="shelfname">Chapters that fit this time of year</h3>`+ch.map(c=>`<div class="card" onclick="szOpen('${c.bid}',${c.k},'${esc(c.word||'').replace(/'/g,'')}')"><h3>${esc(c.title)}</h3><p class="m" style="font-size:13px">${esc(c.book)}</p></div>`).join(''):'')
+    :'<p class="m">Nothing in your seasons book matches this week yet. Turn the dial to another month to look again.</p>')
+   +`<small class="m">Reading from ${refs.map(b=>esc(b.title)).join(', ')}, on this phone only. ${refs.map(b=>`<a href="javascript:void 0" onclick="seasonBook('${b.id}',false)">stop using ${esc(b.title.slice(0,30))}</a>`).join(' · ')}</small>`;}
+async function seasonBook(bid,on){const l=books(),m=l.find(b=>b.id===bid);if(!m)return;szForget();m.seasons=!!on;saveBooks(l);try{const b=await bookGet(bid);if(b){b.seasons=!!on;await bookPut(b);}}catch(e){}if(openBook&&openBook.id===bid)openBook.seasons=!!on;toast(on?'The season dial will read from '+m.title:'The season dial won\'t use '+m.title);render();}
 function seasonBox(b){return `<div class="box"><h3>Season dial</h3><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${b.seasons?'checked':''} onchange="seasonBook('${b.id}',this.checked)"> Use this book as a reference for the seasons</label><small class="m">The season dial then shows the chapters that fit the time of year, and Bloodink can read them with you there.</small></div>`;}
 function seasonContext(){const d=szDate(),s=szSeason(d),sun=szSun(d),moon=szMoon(d),{cur}=szItems(d);
   return `The season dial in Corpus Mundi, showing ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()} in Toronto (${s.line}). Sunrise ${szTime(sun.rise)}, sunset ${szTime(sun.set)}, ${sun.day.toFixed(1)} hours of light; noon sun ${Math.round(sun.alt)}° high, shadows ${sun.shadow.toFixed(1)} times a person's height; moon ${moon.name.toLowerCase()}.\nWhat the page says the world is doing:\n${cur.map(i=>'- '+i.t+': '+i.b).join('\n')}`
-   +(szHits.length?`\n\nPassages from her own seasons books that match this time of year:\n${szHits.slice(0,3).map(h=>`From "${h.book}", "${h.title}":\n${h.text.slice(Math.max(0,h.text.indexOf(h.snip)),Math.max(0,h.text.indexOf(h.snip))+1800)}`).join('\n\n')}`:'');}
+   +(szHits.length?`\n\nPassages from her own seasons book picked for this week of the year:\n${szHits.slice(0,3).map(h=>`From "${h.book}", "${h.title}":\n${h.text}`).join('\n\n')}`:'');}
+
+// ── The seasons book, every day: her own book read in small passages, ranked for this exact week, a few new ones each day ──
+const SZ_CUE={Winter:['frost','snow','icy',' ice','bare branch','evergreen','holly','ivy','mistletoe','roost','hibernat','long night','longest night','shortest day','darkest','midwinter','yule','sleet','thaw','hoar'],
+ Spring:['bud','blossom','catkin','nest','dawn chorus','migrant','frogspawn','lamb','primrose','bluebell','first leaves','sap ','hatch','birdsong','lengthening'],
+ Summer:['midsummer','longest day','heat','thunder','swallow','swift','meadow','hay','insects','in bloom','dew','short night','dusk'],
+ Autumn:['leaf fall','falling leaves','autumn colour','autumn color','berries','fungi','mushroom','harvest','acorn','rut','migrat','fog','mist','shortening']};
+const SZ_OPP={Winter:'Summer',Summer:'Winter',Spring:'Autumn',Autumn:'Spring'};
+const SZ_TALK=/season|weather|winter|spring|summer|autumn|\bfall\b|solstice|equinox|frost|snow|rain|wind|cloud|storm|\bsky\b|\bsun|moon|stars?\b|tree|leaf|leaves|plant|flower|bloom|herb|bird|animal|insect|spider|nature|outside|\bwalk|\bcold|warm|garden|forest|wood|river|light|dark|dawn|dusk|night|month|january|february|march|april|\bmay\b|june|july|august|september|october|november|december|gooley/i;
+let szIdx={},szDaily=null,szCache={};
+function szCount(s,w){if(!w)return 0;let n=0,i=-1;while((i=s.indexOf(w,i+1))>=0)n++;return n;}
+function szSplit(b){if(szIdx[b.id])return szIdx[b.id];const out=[];
+  (b.chapters||[]).forEach((c,k)=>{const paras=String(c.text||'').split(/\n\s*\n|\n(?=\s{2,})/).map(p=>p.replace(/\s+/g,' ').trim()).filter(p=>p.length>40);let buf='';
+    const push=()=>{if(buf.length>120)out.push({k,title:c.title||'',text:buf});buf='';};
+    paras.forEach(p=>{if(p.length>1100){push();for(let i=0;i<p.length;i+=900)out.push({k,title:c.title||'',text:p.slice(i,i+1000)});return;}
+      if(buf&&buf.length+p.length>950)push();buf+=(buf?'\n\n':'')+p;});push();});
+  return szIdx[b.id]=out;}
+function szWeek(d){const s=szSeason(d),m=d.getUTCMonth(),day=d.getUTCDate(),season=['Winter','Winter','Spring','Spring','Spring','Summer','Summer','Summer','Autumn','Autumn','Autumn','Winter'][m],also=s.season!==season?s.season:'';
+  const months=[MONTHS[m]],near=day>=21?[MONTHS[(m+1)%12]]:day<=10?[MONTHS[(m+11)%12]]:[];
+  const marks=[];if(s.dn<=21)marks.push(s.next.t);if(s.dp<=14)marks.push(s.prev.t);
+  const markWords=marks.flatMap(t=>/Winter/.test(t)?['winter solstice','midwinter','shortest day','longest night','solstice']:/Summer/.test(t)?['summer solstice','midsummer','longest day','solstice']:/Spring/.test(t)?['spring equinox','vernal','equinox']:['autumn equinox','autumnal','equinox']);
+  const opp=SZ_OPP[season],oppMonths=[0,1,2,3,4,5].map(i=>MONTHS[(m+4+i)%12]);
+  return {season,also,months,near,markWords,cues:SZ_CUE[season]||[],words:szKeywords(d).words,opp,oppMonths};}
+function szScore(p,w){const lo=p.text.toLowerCase(),tl=p.title.toLowerCase(),tx=p.text;let sc=0,word='';const note=x=>{if(!word)word=x;};
+  w.months.forEach(mn=>{if(p.title.includes(mn)){sc+=14;note(mn);}const n=szCount(tx,mn);if(n){sc+=Math.min(n,4)*9;note(mn);}});
+  w.near.forEach(mn=>{const n=szCount(tx,mn);if(n){sc+=Math.min(n,3)*3;note(mn);}});
+  const sl=w.season.toLowerCase();if(tl.includes(sl)){sc+=12;note(sl);}{const n=szCount(lo,sl)+(sl==='autumn'?szCount(lo,' fall'):0);if(n){sc+=Math.min(n,5)*4;note(sl);}}
+  const ol=w.opp.toLowerCase(),gen=x=>x==='solstice'||x==='equinox';
+  if(w.also){const al=w.also.toLowerCase();const n=szCount(lo,al)+(al==='autumn'?szCount(lo,' fall'):0);if(n)sc+=Math.min(n,3)*1;}
+  w.markWords.forEach(x=>{const tn=gen(x)?szCount(tl,x)-szCount(tl,ol+' '+x):szCount(tl,x);if(tn>0)sc+=12;const n=gen(x)?szCount(lo,x)-szCount(lo,ol+' '+x)-szCount(lo,ol+'al '+x):szCount(lo,x);if(n>0){sc+=Math.min(n,3)*7;note(x);}});
+  w.cues.forEach(x=>{const n=szCount(lo,x);if(n){sc+=Math.min(n,3)*2;note(x.trim());}});
+  w.words.forEach(x=>{const n=szCount(lo,x);if(n){sc+=Math.min(n,3);note(x);}});
+  const os=ol;sc-=Math.min(szCount(lo,os)+(os==='summer'?szCount(lo,'midsummer'):os==='winter'?szCount(lo,'midwinter'):0),5)*4;if(tl.includes(os))sc-=20;w.oppMonths.forEach(mn=>{sc-=Math.min(szCount(tx,mn),3)*3;});
+  return {sc,word};}
+function szRand(seed){let x=seed>>>0||1;return ()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296;};}
+function szDayKey(d){return d.getUTCFullYear()+'-'+(d.getUTCMonth()+1)+'-'+d.getUTCDate();}
+async function szDailyFor(d,force){const refs=books().filter(b=>b.seasons);const key=szDayKey(d)+'|'+refs.map(b=>b.id).join(',');
+  const isToday=d.getTime()===szToday().getTime();if(!refs.length){if(isToday)szDaily=null;return {picks:[],chapters:[]};}
+  if(!force&&szCache[key])return szCache[key];
+  const w=szWeek(d),pool=[];
+  for(const meta of refs){let b=null;try{b=await bookGet(meta.id);}catch(e){}if(!b)continue;
+    szSplit(b).forEach((p,i)=>{const {sc,word}=szScore(p,w);if(sc>=10)pool.push({bid:b.id,book:b.title,k:p.k,i,title:p.title,text:p.text,word,sc});});}
+  pool.sort((a,b)=>b.sc-a.sc);const bar=pool.length?Math.max(10,pool[0].sc*.15):10;const top=pool.filter(p=>p.sc>=bar).slice(0,18),rnd=szRand(d.getUTCFullYear()*1000+szDoy(d)+7),picks=[],chs=new Set();
+  const draw=pref=>{let tot=0;const c=top.filter(p=>!picks.includes(p)&&(!pref||!chs.has(p.bid+':'+p.k)));c.forEach(p=>tot+=p.sc);if(!c.length)return null;let r=rnd()*tot;for(const p of c){r-=p.sc;if(r<=0)return p;}return c[c.length-1];};
+  while(picks.length<3){const p=draw(true)||draw(false);if(!p)break;picks.push(p);chs.add(p.bid+':'+p.k);}
+  const chapters=[];pool.forEach(p=>{if(chapters.length<5&&!chapters.find(c=>c.bid===p.bid&&c.k===p.k))chapters.push(p);});
+  const res={key,picks,chapters,count:pool.length};szCache[key]=res;if(isToday)szDaily=res;
+  if(isToday)try{localStorage.setItem('sz_daily',JSON.stringify({key,p:picks.slice(0,1).map(p=>({bid:p.bid,k:p.k,book:p.book,title:p.title,word:p.word,text:p.text.slice(0,420)}))}));}catch(e){}
+  return res;}
+function szForget(){szIdx={};szDaily=null;szCache={};try{localStorage.removeItem('sz_daily');}catch(e){}}
+function szQuote(p,n){const t=p.text.replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n).replace(/\s\S*$/,'')+'…':t;}
+function szOpen(bid,k,word){openBookAt(bid,k,String(word||'').replace(/'/g,''));}
+function szPassageHtml(p,n){return `<div class="card szpass" onclick="event.stopPropagation();szOpen('${p.bid}',${p.k},'${esc(p.word||'').replace(/'/g,'')}')"><p style="font-style:italic">“${esc(szQuote(p,n))}”</p><div class="m" style="font-size:13px;margin-top:6px">${esc(p.book)} · ${esc(p.title)} · Open the chapter ›</div></div>`;}
+function szCardBookHtml(p){return p?`<div class="szcardbook" onclick="event.stopPropagation();szOpen('${p.bid}',${p.k},'${esc(p.word||'').replace(/'/g,'')}')"><div class="m" style="font-size:12px;letter-spacing:.08em">FROM ${esc(String(p.book).toUpperCase())}</div><p style="font-style:italic;margin:4px 0">“${esc(szQuote(p,260))}”</p><div class="m" style="font-size:12px">${esc(p.title)} · Open the chapter ›</div></div>`:'';}
+function szCardCached(){try{const c=JSON.parse(localStorage.getItem('sz_daily')||'null');const refs=books().filter(b=>b.seasons);if(c&&c.key===szDayKey(szToday())+'|'+refs.map(b=>b.id).join(',')&&c.p&&c.p[0])return szCardBookHtml(c.p[0]);}catch(e){}return '';}
+async function fillCardBook(){const el=document.getElementById('szCardBook');if(!el||!books().some(b=>b.seasons))return;const picks=(await szDailyFor(szToday())).picks;const el2=document.getElementById('szCardBook');if(el2&&route.name==='home')el2.innerHTML=szCardBookHtml(picks[0]);}
+function szBookContext(){if(!szDaily||!szDaily.picks.length)return '';return `[HER SEASONS BOOK: passages from her own copy that fit this week of the year in Toronto, ${MONTHS[szToday().getUTCMonth()]} ${szToday().getUTCDate()}. Quote or draw on them when the talk touches the season, weather, plants, animals or sky, and name the book]\n${szDaily.picks.map(p=>`From "${p.book}", "${p.title}":\n${p.text}`).join('\n\n')}\n[END]\n\n`;}
 
 // Bloodink on every page: a drop of ink in the corner opens a talk that knows which page you're on.
 let dchat=[],drawerOpen=false,dBusy=false;
@@ -1288,7 +1340,7 @@ function shSave(drafted){shKeep();const s=shareIn;const sec=document.getElementB
   if(s.img)mine.images.push({id:uid(),entry:id,src:s.img,caption:'',credit:'Your picture',local:true,at:Date.now()});
   saveMine();shareIn=null;go('entry',id);toast('Added to '+sectionTitle(sec));}
 async function start(){
-  blMemLoad();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')blMemLoad();});
+  blMemLoad();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){blMemLoad();szDailyFor(szToday()).then(()=>{if(route.name==='home')fillCardBook();}).catch(()=>{});}});setTimeout(()=>szDailyFor(szToday()).catch(()=>{}),2500);
   try{const r=await fetch('entries.json',{cache:'no-cache'});SEED=await r.json();localStorage.setItem('enc_seed',JSON.stringify(SEED));}
   catch(e){try{SEED=JSON.parse(localStorage.getItem('enc_seed')||'null')||SEED;}catch(_){}}
   addEighth();{const qs=new URLSearchParams(location.search),g=qs.get('go');if(['ask','add','memories','share'].includes(g))route={name:g};if(qs.has('shared')){const got=await loadShared();if(got==='book'){route={name:'section',arg:'bookshelf'};setTimeout(()=>{if(pendingBook){const p=pendingBook;pendingBook=null;importOne(p.blob,p.name);}},400);}else if(got)route={name:'share'};try{history.replaceState(null,'',location.pathname);}catch(e){}}}weaveStart();render();syncNow();
