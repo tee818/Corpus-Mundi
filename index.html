@@ -111,8 +111,17 @@ label.btn{display:inline-flex;align-items:center}a.btn{text-decoration:none;disp
 .szcard{border-color:var(--gold);background:linear-gradient(135deg,rgba(185,210,122,.10),rgba(27,21,35,.9))}.szitem p{margin:4px 0}
 #blFab svg{width:26px;height:26px}#blFab.on{animation:none;opacity:.85}
 @keyframes inkpulse{0%,100%{box-shadow:0 0 0 0 rgba(224,64,94,.35),0 8px 28px -8px rgba(224,64,94,.7)}50%{box-shadow:0 0 0 11px rgba(224,64,94,0),0 8px 28px -8px rgba(224,64,94,.7)}}
-.drawer{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:41;width:min(420px,calc(100vw - 24px));max-height:min(72vh,640px);display:none;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 60px -12px rgba(0,0,0,.85);padding:12px 12px 8px}
-.drawer.open{display:flex}.drawer textarea{min-height:60px;margin-top:6px}.drawer .row{margin:6px 0 0;flex-wrap:nowrap}.drawer .row select{flex:1;min-width:0;font-size:13px;padding:6px}
+.drawer{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:41;display:none;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 60px -12px rgba(0,0,0,.85);padding:12px 12px 8px}
+.drawer.open{display:flex}.drawer textarea{min-height:70px;margin-top:6px;font-size:16px}
+@media (min-width:760px){.drawer{left:auto;right:16px;top:16px;bottom:16px;width:min(720px,62vw)}}
+.drawer.small{top:auto;left:auto;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);width:min(420px,calc(100vw - 24px));max-height:min(72vh,640px)}
+.drawer:not(.small) .dchat .msg{font-size:17px;line-height:1.55;padding:12px 15px}.drawer:not(.small) .dchat .me{margin-left:10%}.drawer:not(.small) .dchat .it{margin-right:3%}
+.dopts{margin-top:6px;font-size:13px}.dopts summary{color:var(--muted);cursor:pointer;padding:4px 0}
+.hfbar{display:flex;align-items:center;gap:10px;margin-top:8px;padding:12px 14px;border-radius:12px;border:1px solid rgba(224,64,94,.55);background:rgba(224,64,94,.10);cursor:pointer}
+.hfbar .hftext{flex:1;font-size:15px}.hfdot{width:12px;height:12px;border-radius:50%;background:#e0405e;flex:none}
+.hf-listen .hfdot,.hf-heard .hfdot{animation:pulse 1.2s infinite}.hf-think .hfdot{background:var(--gold);animation:pulse 1.8s infinite}.hf-speak .hfdot{background:#8fcfc3}
+.hflevel{width:64px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;flex:none}.hflevel i{display:block;height:100%;width:0;background:#e0405e;transition:width .05s}
+.hfgo{width:100%;margin-top:6px;padding:12px;font-size:16px}.drawer .row{margin:6px 0 0;flex-wrap:nowrap}.drawer .row select{flex:1;min-width:0;font-size:13px;padding:6px}
 .dhead{display:flex;align-items:center;gap:8px}.dhead b{font-family:var(--caps);letter-spacing:.12em;color:#e0405e;font-size:14px}.dhead .m{flex:1;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .typing{color:var(--muted);font-style:italic}
 .dhead .del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:17px;padding:2px 6px;float:none}
@@ -1228,8 +1237,21 @@ async function importMine(ev){const f=ev.target.files[0];if(!f)return;try{const 
 window.addEventListener('storage',e=>{if(e.key!==LS_MINE||!e.newValue)return;try{const before=JSON.stringify(mine);mine=merge(mine,JSON.parse(e.newValue));const a=document.activeElement;if(JSON.stringify(mine)!==before&&!(a&&a.matches&&a.matches('textarea,input')))render();}catch(_){}});
 
 // ── Watching and reading: anything she's watching or reading, her notes, and a living board of who is tied to whom ──
-const W_TYPES=[['alliance','Alliance','#e9b872'],['trust','Trust','#8fcfc3'],['romance','Romance','#e7b0e0'],['family','Family','#b9d27a'],['rivalry','Rivalry','#e8604f'],['suspicion','Suspicion','#c6a6ff'],['owes','Owes them','#cfd8ff'],['other','Other','#a9a2a0']];
-const W_HOLDS=['Hidden idol','Extra vote','Advantage','Knows a secret','Other'];
+const W_TYPES=[['alliance','Alliance','#e9b872'],['trust','Trust','#8fcfc3'],['romance','Romance','#e7b0e0'],['family','Family','#b9d27a'],['rivalry','Rivalry','#e8604f'],['suspicion','Suspicion','#c6a6ff'],['owes','Owes them','#cfd8ff'],['mentor','Mentor or guide','#f0d98a'],['betrayal','Betrayal','#b0475a'],['other','Other','#a9a2a0']];
+const W_HOLDS=['A secret','Leverage over someone','Power or rank','Something hidden','An object that matters','Other'];
+const W_HOLDS_GAME=['Hidden idol','Extra vote','Advantage'];
+// Reading a person, in any story: each kind is a little shelf of dated notes, so a read can change episode by episode
+const W_READ=[['want','Wants','What they are going after'],['need','Needs','What they need, maybe without knowing it'],['wound','Wound','The old hurt that shapes them'],['fear','Fears','What they protect themselves from'],['lie','The story they tell themselves','The belief the wound left behind'],['motive','Why they do it','The reason under something they did'],['mask','How they want to be seen','The face they show the room'],['tell','Tells','A face or body tell (acted, but actors play real tells)'],['notice','Worth noticing','Anything else you caught']];
+const W_TELLS=['Lips pressed thin','One-sided smirk (contempt)','Eyebrow flash','Hand over mouth or eyes','Touches neck or face (soothing)','Feet or body turned toward the exit','Goes still','Smile that stops below the eyes','Flash of fear','Flash of disgust','Jaw tightens','Leans in','Leans away','Glances at someone before answering','Says yes while shaking the head'];
+const W_DEEP=['What does each person want in this scene, and what are they willing to do for it?','Who holds the power right now, and when does it shift?','What was said, and what was meant?','Who looks at whom, and who looks away?','What does the camera, or the author, choose to show you, and what does it keep back?','How would each person tell the story of what just happened?','Which choice surprised you, and what wound or fear would make it make sense?','What does this person never say out loud?'];
+let wCharSel=null;
+function wRead(k){return W_READ.find(x=>x[0]===k)||W_READ[W_READ.length-1];}
+function wChars(it){return live(it.chars||[]);}
+function wChar(it,cid){return wChars(it).find(c=>c.id===cid);}
+function wCharByName(it,n){n=String(n||'').trim().toLowerCase();return wChars(it).find(c=>c.name.trim().toLowerCase()===n);}
+function wEnsureChar(it,n){let c=wCharByName(it,n);if(!c){c={id:uid(),name:String(n).trim(),reads:[],at:Date.now()};it.chars=it.chars||[];it.chars.push(c);}return c;}
+function wWhere(it){const b=wBoard(it);return String(it.place||'').trim()||(b?b.label:'');}
+function wWebOn(it){return it.web===true||(it.web==null&&((it.eps||[]).length>0||it.id==='w-survivor'));}
 const W_KIND=[['show','Show'],['film','Film'],['book','Book'],['other','Other']];
 const W_STATUS=[['now','Now'],['want','Want to'],['done','Finished']];
 const W_SEED=[{id:'w-survivor',title:'Survivor',kind:'show',entry:'watching-survivor'}];
@@ -1246,7 +1268,7 @@ function wDo(id,fn){const it=wItem(id);if(!it)return;fn(it);wSave(it);render();}
 function wAddItem(){const t=wVal('wNewTitle');if(!t)return toast('Give it a name');const it={id:'w-'+uid(),title:t,kind:wVal('wNewKind')||'show',status:'now',notes:[],moments:[],eps:[],made:Date.now()};wSave(it);go('watch',it.id);}
 function wStatus(id,s){wDo(id,it=>{it.status=it.status===s?'':s;});}
 function wDelItem(id){const it=wItem(id);if(!it||!confirm('Take “'+it.title+'” off your list? Its board and notes go with it.'))return;it.deleted=true;wSave(it);go('section','watching');}
-function wAddPerson(id){const n=wVal('wpName');if(!n)return toast('Give them a name');const g=wVal('wpGroup');wDo(id,it=>{const b=wBoard(it,true);b.people.push({id:uid(),name:n,group:g,out:false,holds:[],note:''});});setTimeout(()=>{const el=document.getElementById('wpName');if(el)el.focus();},30);}
+function wAddPerson(id){const n=wVal('wpName');if(!n)return toast('Give them a name');const g=wVal('wpGroup');wDo(id,it=>{const b=wBoard(it,true);b.people.push({id:uid(),name:n,group:g,out:false,holds:[],note:''});wEnsureChar(it,n);});setTimeout(()=>{const el=document.getElementById('wpName');if(el)el.focus();},30);}
 function wPerson(b,pid){return b&&b.people.find(p=>p.id===pid);}
 function wPick(id,pid){wSel=pid;wMode=pid?'close':'wide';render();const el=document.getElementById('wClose');if(el)el.scrollIntoView({block:'start'});}
 function wWide(){wSel=null;wMode='wide';render();}
@@ -1263,9 +1285,24 @@ function wNextEp(id){wDo(id,it=>{const b=wBoard(it,true),last=it.eps[it.eps.leng
 function wEpGo(id,i){wEp[id]=i;render();}
 function wEpName(id,v){wDo(id,it=>{const b=wBoard(it);if(b&&String(v).trim())b.label=String(v).trim();});}
 function wDelEp(id){const it=wItem(id),i=wEpIdx(it);if(i<0||!confirm('Remove the board for “'+it.eps[i].label+'”? The others stay.'))return;it.eps.splice(i,1);wEp[id]=Math.max(0,i-1);wSave(it);render();}
-function wAddNote(id,kind){const box=kind==='moments'?'wnMoment':'wnNote',t=wVal(box);if(!t)return;wDo(id,it=>{const b=wBoard(it);it[kind]=it[kind]||[];it[kind].push({id:uid(),text:t,ep:b?b.label:'',at:Date.now()});});}
+function wAddNote(id,kind,box){box=box||(kind==='moments'?'wnMoment':'wnNote');const t=wVal(box);if(!t)return;wDo(id,it=>{it[kind]=it[kind]||[];it[kind].push({id:uid(),text:t,ep:wWhere(it),at:Date.now()});});}
+function wPlace(id,v){const it=wItem(id);if(!it)return;it.place=String(v||'').trim();wSave(it);}
+function wWeb(id,on){wDo(id,it=>{it.web=!!on;});}
+function wAddChar(id){const n=wVal('wcName');if(!n)return toast('Give them a name');let cid;wDo(id,it=>{cid=wEnsureChar(it,n).id;});wCharSel=cid;render();setTimeout(()=>{const el=document.getElementById('wChar');if(el)el.scrollIntoView({block:'start'});},40);}
+function wCharOpen(id,cid){wCharSel=wCharSel===cid?null:cid;render();if(wCharSel)setTimeout(()=>{const el=document.getElementById('wChar');if(el)el.scrollIntoView({block:'start'});},40);}
+function wCharByPerson(id,name){const it=wItem(id);if(!it)return;let cid;wDo(id,x=>{cid=wEnsureChar(x,name).id;});wCharSel=cid;render();setTimeout(()=>{const el=document.getElementById('wChar');if(el)el.scrollIntoView({block:'start'});},40);}
+function wAddRead(id,cid){const k=wVal('wrKind')||'notice',t=wVal('wrText');if(!t)return toast('Write or say what you noticed');wDo(id,it=>{const c=(it.chars||[]).find(x=>x.id===cid);if(!c)return;c.reads=c.reads||[];c.reads.push({id:uid(),kind:k,text:t,ep:wWhere(it),at:Date.now()});c.at=Date.now();});setTimeout(()=>{const s=document.getElementById('wrKind');if(s)s.value=k;},20);}
+function wDelRead(id,cid,rid){wDo(id,it=>{const c=(it.chars||[]).find(x=>x.id===cid);const r=c&&(c.reads||[]).find(x=>x.id===rid);if(r){r.deleted=true;r.text='';r.at=Date.now();c.at=Date.now();}});}
+function wDelChar(id,cid){const it=wItem(id),c=it&&wChar(it,cid);if(!c||!confirm('Take '+c.name+' and your read on them off this page?'))return;c.deleted=true;c.at=Date.now();wSave(it);wCharSel=null;render();}
+function wTell(t){const s=document.getElementById('wrKind'),x=document.getElementById('wrText');if(s)s.value='tell';if(x){x.value=(x.value?x.value.replace(/\s*$/,'; '):'')+t;x.focus();}}
+function wReadHint(){const s=document.getElementById('wrKind'),x=document.getElementById('wrText');if(s&&x)x.placeholder=wRead(s.value)[2];const t=document.getElementById('wTells');if(s&&t)t.style.display=s.value==='tell'?'':'none';}
+function wTalkChar(id,cid){const it=wItem(id),c=it&&wChar(it,cid);if(!c)return;if(!drawerOpen)toggleDrawer();setTimeout(()=>{const t=document.getElementById('dText');if(t&&!t.value)t.value='Let\'s read '+c.name+' in '+it.title+' together.';},60);}
+function wAddPred(id){const t=wVal('wnPred');if(!t)return;wDo(id,it=>{it.preds=it.preds||[];it.preds.push({id:uid(),text:t,ep:wWhere(it),state:'',at:Date.now()});});}
+function wPredMark(id,pid,s){wDo(id,it=>{const p=(it.preds||[]).find(x=>x.id===pid);if(p){p.state=p.state===s?'':s;p.at=Date.now();}});}
+function wDelPred(id,pid){wDo(id,it=>{const p=(it.preds||[]).find(x=>x.id===pid);if(p){p.deleted=true;p.text='';p.at=Date.now();}});}
 function wDelNote(id,kind,nid){wDo(id,it=>{const n=(it[kind]||[]).find(x=>x.id===nid);if(n){n.deleted=true;n.text='';n.at=Date.now();}});}
 function wTalk(id){const it=wItem(id);if(!it)return;if(!drawerOpen)toggleDrawer();setTimeout(()=>{const t=document.getElementById('dText');if(t&&!t.value)t.value='Let\'s talk about '+it.title+'.';},60);}
+function wTalkAloud(id){if(!drawerOpen)toggleDrawer();hfStart();}
 function wKey(l){return [l.a,l.b].sort().join('|')+'|'+l.type;}
 function wChanges(it){const i=wEpIdx(it);if(i<1)return [];const a=it.eps[i-1],b=it.eps[i],nm=(bd,pid)=>(wPerson(bd,pid)||wPerson(a,pid)||{}).name||'someone',out=[];
   const ka=new Map(a.links.map(l=>[wKey(l),l])),kb=new Map(b.links.map(l=>[wKey(l),l]));
@@ -1290,11 +1327,11 @@ function wSvg(it,b,focus){if(!b||!b.people.length)return '';let {groups,pos}=wLa
   return `<svg class="wsvg" viewBox="0 0 340 340" role="img" aria-label="${focus?'Close-up':'The whole web'}"><circle cx="170" cy="170" r="160" fill="none" stroke="var(--line)" stroke-opacity=".5"/>${lines}${glabels}${nodes}</svg>`;}
 function wLegend(){return `<div class="wlegend">${W_TYPES.map(t=>`<span><i style="background:${t[2]}"></i>${t[1]}</span>`).join('')}<span><i class="wdia"></i>Holds something</span></div>`;}
 function watchCard(it){const b=(it.eps||[]).length?it.eps[it.eps.length-1]:null,st=W_STATUS.find(s=>s[0]===it.status);
-  return `<div class="card" onclick="go('watch','${it.id}')"><h3>${esc(it.title)}<span class="badge">${esc((W_KIND.find(k=>k[0]===it.kind)||W_KIND[3])[1])}</span>${st?`<span class="badge">${esc(st[1])}</span>`:''}</h3><p>${b?`${b.people.length} on the board · ${b.links.length} threads · ${it.eps.length} ${wUnit(it).toLowerCase()}${it.eps.length>1?'s':''}`:'No board yet'}${(it.notes||[]).length?' · '+it.notes.length+' notes':''}${(it.moments||[]).length?' · '+it.moments.length+' moments':''}</p></div>`;}
+  return `<div class="card" onclick="go('watch','${it.id}')"><h3>${esc(it.title)}<span class="badge">${esc((W_KIND.find(k=>k[0]===it.kind)||W_KIND[3])[1])}</span>${st?`<span class="badge">${esc(st[1])}</span>`:''}</h3><p>${b?`${b.people.length} on the web · ${b.links.length} threads`:(wChars(it).length?'':'Nothing noted yet')}${wChars(it).length?(b?' · ':'')+wChars(it).length+' people read':''}${(it.notes||[]).length?' · '+it.notes.length+' notes':''}${(it.moments||[]).length?' · '+it.moments.length+' moments':''}</p></div>`;}
 function watchingView(){const s=SEED.sections.find(x=>x.id==='watching');const all=watchItems(),es=allEntries().filter(e=>e.section==='watching'&&!isRec(e));lastShelf='watching';
   const grp=(k,t)=>{const l=all.filter(x=>(x.status||'')===k);return l.length?`<h2 class="shelf">${t}</h2>`+l.map(watchCard).join(''):'';};
   return `<div class="secthead">${emb('watching')}</div><article class="illum" style="text-align:center"><h1>${esc(s.title)}</h1></article><div class="intro">${md(s.intro)}</div><div class="rule">✦</div>`+shelfBlock('watching')+
-  `<div class="box"><h3>＋ Something you're watching or reading</h3><div class="row" style="margin:6px 0"><input class="f" id="wNewTitle" placeholder="A show, film or book" style="flex:1" onkeydown="if(event.key==='Enter')wAddItem()"><button class="mic" onclick="micInto('wNewTitle',this)">🎙️</button></div><div class="row" style="margin:0"><select class="f" id="wNewKind">${W_KIND.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select><button class="btn" onclick="wAddItem()">Add it</button></div><small class="m">Each one gets its own page for your notes, favourite moments and a board of who's tied to whom. It stays on this phone with your other entries.</small></div>`+
+  `<div class="box"><h3>＋ Something you're watching or reading</h3><div class="row" style="margin:6px 0"><input class="f" id="wNewTitle" placeholder="A show, film or book" style="flex:1" onkeydown="if(event.key==='Enter')wAddItem()"><button class="mic" onclick="micInto('wNewTitle',this)">🎙️</button></div><div class="row" style="margin:0"><select class="f" id="wNewKind">${W_KIND.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select><button class="btn" onclick="wAddItem()">Add it</button></div><small class="m">Each one gets its own page: the people in it and your read on them (wants, wounds, tells), your notes, guesses and favourite moments, and a web of who's tied to whom if the story has one. It stays on this phone with your other entries.</small></div>`+
   grp('now','Now')+grp('want','Want to')+grp('done','Finished')+grp('','Not sorted yet')+
   (es.length?'<h2 class="shelf">About them</h2>'+es.map(e=>`<div class="card" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}${e.mine?'<span class="badge">yours</span>':''}</h3><p>${esc(plain(e.body)).slice(0,150)}…</p></div>`).join(''):'')+
   `<div class="row"><button class="btn ghost" onclick="go('add','watching')">＋ New entry in ${esc(s.title)}</button></div>`;}
@@ -1306,34 +1343,116 @@ function watchView(id){const it=wItem(id);if(!it)return '<p>That isn\'t on your 
     <div class="wsvgwrap">${wSvg(it,b,sel.id)}</div>
     <div class="row" style="margin:4px 0"><input class="f" value="${esc(sel.group||'')}" placeholder="Group, tribe or side" style="flex:1" onchange="wGroup('${id}','${sel.id}',this.value)"><button class="btn ghost" onclick="wToggleOut('${id}','${sel.id}')">${sel.out?'Bring back':'Mark as out'}</button></div>
     <h3 class="shelfname">What they hold</h3>${sel.holds.length?sel.holds.map(h=>`<div class="wline">◆ ${esc(h.kind)}${h.text?': '+esc(h.text):''} <button class="del" onclick="wDelHold('${id}','${sel.id}','${h.id}')">✕</button></div>`).join(''):'<p class="m" style="font-style:italic">Nothing yet.</p>'}
-    <div class="row" style="margin:4px 0"><select class="f" id="whKind">${W_HOLDS.map(h=>`<option>${h}</option>`).join('')}</select><input class="f" id="whText" placeholder="What exactly (optional)" style="flex:1" onkeydown="if(event.key==='Enter')wAddHold('${id}','${sel.id}')"><button class="btn" onclick="wAddHold('${id}','${sel.id}')">Add</button></div>
+    <div class="row" style="margin:4px 0"><select class="f" id="whKind">${W_HOLDS.map(h=>`<option>${h}</option>`).join('')}<optgroup label="Game shows">${W_HOLDS_GAME.map(h=>`<option>${h}</option>`).join('')}</optgroup></select><input class="f" id="whText" placeholder="What exactly (optional)" style="flex:1" onkeydown="if(event.key==='Enter')wAddHold('${id}','${sel.id}')"><button class="btn" onclick="wAddHold('${id}','${sel.id}')">Add</button></div>
     <h3 class="shelfname">Their threads</h3>${ls.length?ls.map(l=>{const o=wPerson(b,l.a===sel.id?l.b:l.a),t=wType(l.type);return `<div class="wline"><i class="wdot" style="background:${t[2]}"></i>${esc(t[1])} with <a href="javascript:void 0" onclick="wPick('${id}','${o?o.id:''}')">${esc(o?o.name:'someone')}</a>${l.note?' · '+esc(l.note):''} <button class="del" onclick="wDelLink('${id}','${l.id}')">✕</button></div>`;}).join(''):'<p class="m" style="font-style:italic">No threads yet.</p>'}
     ${others.length?`<div class="row" style="margin:4px 0"><select class="f" id="wlType">${W_TYPES.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select><select class="f" id="wlOther">${others.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div><div class="row" style="margin:0"><input class="f" id="wlNote" placeholder="A note on it (optional)" style="flex:1" onkeydown="if(event.key==='Enter')wAddLink('${id}','${sel.id}')"><button class="btn" onclick="wAddLink('${id}','${sel.id}')">Tie them</button></div>`:'<small class="m">Add someone else to the board to tie them together.</small>'}
-    <h3 class="shelfname">What you see in them</h3><textarea class="f" rows="2" placeholder="Your read on them" onchange="wPNote('${id}','${sel.id}',this.value)">${esc(sel.note||'')}</textarea>
+    ${(()=>{const c=wCharByName(it,sel.name),n=c?live(c.reads||[]).length:0;return `<div class="row" style="margin:8px 0 0"><button class="btn ghost" onclick="wCharByPerson('${id}',${esc(JSON.stringify(sel.name))})">Read ${esc(sel.name)}: wants, wounds, tells${n?' ('+n+')':''}</button></div>`;})()}<h3 class="shelfname">What you see in them</h3><textarea class="f" rows="2" placeholder="Your read on them" onchange="wPNote('${id}','${sel.id}',this.value)">${esc(sel.note||'')}</textarea>
     <div class="row"><button class="btn ghost" onclick="wWide()">‹ The whole web</button><button class="btn ghost" onclick="wDelPerson('${id}','${sel.id}')">Take off the board</button></div></div>`;})():'';
-  const notes=(k,label,box,ph)=>`<div class="box"><h3>${label}</h3>${live(it[k]||[]).map(n=>`<div class="wline">${esc(n.text)}${n.ep?` <span class="m" style="font-size:12px">· ${esc(n.ep)}</span>`:''} <button class="del" onclick="wDelNote('${id}','${k}','${n.id}')">✕</button></div>`).join('')||'<p class="m" style="font-style:italic">Nothing yet.</p>'}<div class="row" style="margin:4px 0"><textarea class="f" id="${box}" rows="2" placeholder="${ph}" style="flex:1"></textarea><button class="mic" onclick="micInto('${box}',this)">🎙️</button></div><div class="row" style="margin:0"><button class="btn" onclick="wAddNote('${id}','${k}')">Keep it</button></div></div>`;
+  const notes=(k,label,box,ph)=>`<div class="box"><h3>${label}</h3>${live(it[k]||[]).map(n=>`<div class="wline">${esc(n.text)}${n.ep?` <span class="m" style="font-size:12px">· ${esc(n.ep)}</span>`:''} <button class="del" onclick="wDelNote('${id}','${k}','${n.id}')">✕</button></div>`).join('')||'<p class="m" style="font-style:italic">Nothing yet.</p>'}<div class="row" style="margin:4px 0"><textarea class="f" id="${box}" rows="2" placeholder="${ph}" style="flex:1"></textarea><button class="mic" onclick="micInto('${box}',this)">🎙️</button></div><div class="row" style="margin:0"><button class="btn" onclick="wAddNote('${id}','${k}','${box}')">Keep it</button></div></div>`;
+  const chars=wChars(it),csel=wCharSel?wChar(it,wCharSel):null,where=wWhere(it);
+  const charBox=`<div class="box"><h3>The people in it</h3><small class="m">Anyone you want to read closely. Tap a name to see and add your read on them.</small>
+   <div class="chips" style="margin:8px 0">${chars.map(c=>{const n=live(c.reads||[]).length;return `<button class="chip ${csel&&csel.id===c.id?'on':''}" onclick="wCharOpen('${id}','${c.id}')">${esc(c.name)}${n?' · '+n:''}</button>`;}).join('')||'<span class="m" style="font-style:italic">No one yet.</span>'}</div>
+   <div class="row" style="margin:0"><input class="f" id="wcName" placeholder="A name" style="flex:1" onkeydown="if(event.key==='Enter')wAddChar('${id}')"><button class="mic" onclick="micInto('wcName',this)">🎙️</button><button class="btn" onclick="wAddChar('${id}')">Add</button></div></div>`;
+  const charPanel=csel?(()=>{const rs=live(csel.reads||[]);const by=W_READ.map(k=>[k,rs.filter(r=>(r.kind||'notice')===k[0])]).filter(x=>x[1].length);
+    return `<div class="box" id="wChar"><h3>${esc(csel.name)}</h3>
+    ${by.length?by.map(([k,l])=>`<h3 class="shelfname">${esc(k[1])}</h3>`+l.map(r=>`<div class="wline">${esc(r.text)}${r.ep?` <span class="m" style="font-size:12px">· ${esc(r.ep)}</span>`:''} <button class="del" onclick="wDelRead('${id}','${csel.id}','${r.id}')">✕</button></div>`).join('')).join(''):'<p class="m" style="font-style:italic">Nothing yet. Start with whatever you caught: a want, a wound, a look on their face.</p>'}
+    <div class="row" style="margin:8px 0 4px"><select class="f" id="wrKind" onchange="wReadHint()">${W_READ.map(k=>`<option value="${k[0]}">${esc(k[1])}</option>`).join('')}</select></div>
+    <div class="row" style="margin:0"><textarea class="f" id="wrText" rows="2" placeholder="${esc(W_READ[0][2])}" style="flex:1"></textarea><button class="mic" onclick="micInto('wrText',this)">🎙️</button></div>
+    <div class="chips" id="wTells" style="display:none;margin:6px 0">${W_TELLS.map(t=>`<button class="chip" onclick="wTell(${esc(JSON.stringify(t))})">${esc(t)}</button>`).join('')}</div>
+    <div class="row" style="margin:4px 0 0"><button class="btn" onclick="wAddRead('${id}','${csel.id}')">Keep it</button><button class="btn ghost" onclick="wTalkChar('${id}','${csel.id}')">Read them with Bloodink</button></div>
+    <div class="row"><button class="btn ghost" onclick="wCharOpen('${id}','${csel.id}')">Close</button><button class="btn ghost" onclick="wDelChar('${id}','${csel.id}')">Take off this page</button></div></div>`;})():'';
+  const preds=live(it.preds||[]);const predMark={yes:'Came true',part:'Partly',no:'Missed'};
+  const predBox=`<div class="box"><h3>Your guesses</h3><small class="m">What you think is coming. Mark them later to see how your reading is getting sharper.</small>${preds.map(p=>`<div class="wline">${esc(p.text)}${p.ep?` <span class="m" style="font-size:12px">· ${esc(p.ep)}</span>`:''}${p.state?` <span class="badge">${predMark[p.state]}</span>`:''}<div class="chips" style="margin:4px 0 0">${Object.keys(predMark).map(s=>`<button class="chip ${p.state===s?'on':''}" onclick="wPredMark('${id}','${p.id}','${s}')">${predMark[s]}</button>`).join('')}<button class="del" onclick="wDelPred('${id}','${p.id}')">✕</button></div></div>`).join('')||'<p class="m" style="font-style:italic">Nothing yet.</p>'}<div class="row" style="margin:4px 0"><textarea class="f" id="wnPred" rows="2" placeholder="I think… because…" style="flex:1"></textarea><button class="mic" onclick="micInto('wnPred',this)">🎙️</button></div><div class="row" style="margin:0"><button class="btn" onclick="wAddPred('${id}')">Keep the guess</button></div></div>`;
+  const webOn=wWebOn(it);
   return `<div class="secthead">${emb('watching')}</div><article class="illum" style="text-align:center"><h1>${esc(it.title)}</h1><div style="color:var(--muted);font-style:italic">${esc(kind)}</div></article>
   <div class="chips" style="justify-content:center">${W_STATUS.map(s=>`<button class="chip ${it.status===s[0]?'on':''}" onclick="wStatus('${id}','${s[0]}')">${s[1]}</button>`).join('')}</div>
-  <div class="row" style="justify-content:center"><button class="btn" onclick="wTalk('${id}')">Talk with Bloodink about this</button>${about?`<button class="btn ghost" onclick="go('entry','${about.id}')">About ${esc(it.title)}</button>`:''}</div>
-  <div class="box"><h3>Who's tied to whom</h3>
+  <div class="row" style="margin:8px 0;align-items:center"><span class="m" style="font-size:13px">Where you are</span><input class="f" value="${esc(it.place||'')}" placeholder="${it.kind==='book'?'e.g. Chapter 4':'e.g. Episode 1, 23 minutes in'}" style="flex:1" onchange="wPlace('${id}',this.value)"></div>
+  <div class="row" style="justify-content:center"><button class="btn" onclick="wTalk('${id}')">Talk with Bloodink about this</button><button class="btn" onclick="wTalkAloud('${id}')">🎧 Talk out loud</button>${about?`<button class="btn ghost" onclick="go('entry','${about.id}')">About ${esc(it.title)}</button>`:''}</div>
+  ${charBox}${charPanel}
+  ${webOn?`<div class="box"><h3>Who's tied to whom <button class="del" style="float:right;font-size:12px" title="Hide the web" onclick="wWeb('${id}',false)">Hide</button></h3>
   ${it.eps&&it.eps.length?`<div class="chips wepbar">${it.eps.map((e,k)=>`<button class="chip ${k===i?'on':''}" onclick="wEpGo('${id}',${k})">${esc(e.label)}</button>`).join('')}</div>
    <div class="row" style="margin:4px 0"><input class="f" value="${esc(b.label)}" style="flex:1" onchange="wEpName('${id}',this.value)" aria-label="${U} name"><button class="btn ghost" onclick="wNextEp('${id}')">＋ Next ${U.toLowerCase()}</button></div>`:`<small class="m">Add the first person and the board starts at ${U} 1. Each new ${U.toLowerCase()} carries the board forward, so you can step back and see how it changed.</small>`}
   ${b&&b.people.length?`<div class="wsvgwrap">${wSvg(it,b,null)}</div>${wLegend()}<small class="m">Tap anyone for their close-up. Bright threads are new this ${U.toLowerCase()}.</small>`:''}
   ${ch.length?`<h3 class="shelfname">Since ${esc(it.eps[i-1].label)}</h3>`+ch.map(c=>`<div class="wline">${esc(c)}</div>`).join(''):''}
   <div class="row" style="margin:8px 0 0"><input class="f" id="wpName" placeholder="Add someone" style="flex:1" onkeydown="if(event.key==='Enter')wAddPerson('${id}')"><input class="f" id="wpGroup" placeholder="Group or tribe" style="width:38%" list="wGroups" onkeydown="if(event.key==='Enter')wAddPerson('${id}')"><datalist id="wGroups">${b?[...new Set(b.people.map(p=>p.group).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join(''):''}</datalist><button class="btn" onclick="wAddPerson('${id}')">Add</button></div>
   ${b&&it.eps.length>1?`<div class="row" style="margin:4px 0 0"><button class="btn ghost" onclick="wDelEp('${id}')">Remove this ${U.toLowerCase()}'s board</button></div>`:''}</div>
-  ${close}
-  ${notes('notes','Your notes','wnNote','What you noticed, what you think is coming')}
+  ${close}`:`<div class="row"><button class="btn ghost" onclick="wWeb('${id}',true)">＋ Add a web of who's tied to whom</button></div><small class="m">For stories with alliances, families, rivals or a game. Leave it off for stories that don't need one.</small>`}
+  ${notes('notes','Your notes','wnNote','What you noticed, what it made you feel')}
+  ${notes('subtext','Said, and meant','wnSub','What someone said, and what they really meant')}
+  ${predBox}
   ${notes('moments','Favourite moments','wnMoment','A moment you loved')}
+  <details class="box"><summary><b>Ways to read deeper</b></summary>${W_DEEP.map(q=>`<div class="wline">${esc(q)}</div>`).join('')}</details>
   <div class="row"><button class="btn ghost" onclick="go('section','watching')">‹ Watching and reading</button>${it.seed&&!(mine.watch||[]).some(x=>x.id===it.id)?'':`<button class="btn ghost" onclick="wDelItem('${id}')">Take it off your list</button>`}</div>`;}
 function wContext(it){const b=wBoard(it),i=wEpIdx(it),about=it.entry&&entry(it.entry),st=W_STATUS.find(s=>s[0]===it.status);
   const ppl=b?b.people.map(p=>`- ${p.name}${p.group?' ('+p.group+')':''}${p.out?', out':''}${p.holds.length?'; holds: '+p.holds.map(h=>h.kind+(h.text?' ('+h.text+')':'')).join(', '):''}${p.note?'; her read: '+p.note:''}`).join('\n'):'';
   const lks=b?b.links.map(l=>`- ${(wPerson(b,l.a)||{}).name} and ${(wPerson(b,l.b)||{}).name}: ${wType(l.type)[1].toLowerCase()}${l.note?' ('+l.note+')':''}`).join('\n'):'';const ch=wChanges(it);
   return `"${it.title}", a ${(W_KIND.find(k=>k[0]===it.kind)||W_KIND[3])[1].toLowerCase()} on her Watching and reading list${st?' ('+st[1].toLowerCase()+')':''}.${about?'\nWhat the encyclopedia says about it:\n'+String(about.body||'').slice(0,2500):''}
-${b?`\nHer board of who's tied to whom, as of ${b.label}${it.eps.length>1?' ('+(i+1)+' of '+it.eps.length+')':''}:\nPeople:\n${ppl||'- none yet'}\nThreads:\n${lks||'- none yet'}${ch.length?'\nChanged since '+it.eps[i-1].label+':\n'+ch.map(c=>'- '+c).join('\n'):''}`:'\nNo board yet.'}
-${live(it.notes||[]).length?'\nHer notes:\n'+live(it.notes).map(n=>'- '+n.text+(n.ep?' ['+n.ep+']':'')).join('\n'):''}${live(it.moments||[]).length?'\nHer favourite moments:\n'+live(it.moments).map(n=>'- '+n.text+(n.ep?' ['+n.ep+']':'')).join('\n'):''}
-She keeps this board to practise reading people and seeing the whole web of a group, near and far. Help her read it; don't invent events she hasn't noted.`;}
+${b&&wWebOn(it)?`\nHer board of who's tied to whom, as of ${b.label}${it.eps.length>1?' ('+(i+1)+' of '+it.eps.length+')':''}:\nPeople:\n${ppl||'- none yet'}\nThreads:\n${lks||'- none yet'}${ch.length?'\nChanged since '+it.eps[i-1].label+':\n'+ch.map(c=>'- '+c).join('\n'):''}`:''}
+${it.place?'\nWhere she is in it: '+it.place:''}${wChars(it).length?'\nThe people she is reading closely:\n'+wChars(it).map(c=>{const rs=live(c.reads||[]);return '- '+c.name+(rs.length?'\n'+rs.map(r=>'  · '+wRead(r.kind)[1]+': '+r.text+(r.ep?' ['+r.ep+']':'')).join('\n'):' (nothing noted yet)');}).join('\n'):''}${live(it.subtext||[]).length?'\nSaid, and meant (her notes):\n'+live(it.subtext).map(n=>'- '+n.text+(n.ep?' ['+n.ep+']':'')).join('\n'):''}${live(it.preds||[]).length?'\nHer guesses:\n'+live(it.preds).map(p=>'- '+p.text+(p.ep?' ['+p.ep+']':'')+(p.state?' — '+({yes:'came true',part:'partly',no:'missed'})[p.state]:' — open')).join('\n'):''}${live(it.notes||[]).length?'\nHer notes:\n'+live(it.notes).map(n=>'- '+n.text+(n.ep?' ['+n.ep+']':'')).join('\n'):''}${live(it.moments||[]).length?'\nHer favourite moments:\n'+live(it.moments).map(n=>'- '+n.text+(n.ep?' ['+n.ep+']':'')).join('\n'):''}
+She is practising deep reading: wants, needs, wounds, fears, the stories people tell themselves, motives, masks and tells, and the whole web of a group, near and far. People on screen are actors, so read tells as performed, but real. Help her read; offer your readings as possibilities, ask what she saw, and don't invent events she hasn't noted or hasn't reached yet (no spoilers past where she is).`;}
 function wTalkContext(text,page){const lo=String(text||'').toLowerCase();return watchItems().filter(it=>it.title.length>=4&&lo.includes(it.title.toLowerCase())&&!(route.name==='watch'&&route.arg===it.id)).slice(0,2).map(it=>`[HER WATCHING AND READING PAGE]\n${wContext(it)}\n[END]\n\n`).join('');}
+
+// ── Talking out loud with Bloodink, hands free: she speaks, it hears the pause, he answers in her chosen voice, then it listens again ──
+let hf=null,hfLock=null;
+function hfPhaseText(p){return {listen:'Listening… just talk',heard:'Hearing you…',hear:'Writing down what you said…',think:(bl().systemPrompt?'Bloodink is thinking…':'Thinking…'),speak:(bl().systemPrompt?'Bloodink is speaking. Tap to cut in.':'Speaking. Tap to cut in.')}[p]||'';}
+function hfBarHtml(){if(!hf)return '';const p=hf.phase||'listen';
+  return `<div class="hfbar hf-${p}" onclick="hfTap()"><span class="hfdot"></span><span class="hftext">${esc(hfPhaseText(p))}</span><span class="hflevel"><i id="hfLevel"></i></span></div>
+  <div class="row" style="margin:6px 0 0">${p==='listen'||p==='heard'?'<button class="btn ghost" onclick="hfSendNow()">I\'m done, answer me</button>':''}<button class="btn" onclick="hfStop()">■ Stop talking out loud</button></div>`;}
+function hfSet(phase){if(!hf)return;hf.phase=phase;const el=document.getElementById('hfWrap');if(el)el.innerHTML=hfBarHtml();}
+function hfTap(){if(!hf)return;if(hf.phase==='speak'){stopReading();}}
+function hfSendNow(){if(hf&&hf.sendNow)hf.sendNow();}
+async function hfStart(){if(hf)return;
+  if(!navigator.onLine)return toast('Talking needs the internet.');
+  const model=set.model||models()[0];try{target(model);}catch(e){return toast(e.message,6000);}
+  stopReading();if(rec){try{rec.stop();}catch(e){}}
+  const browser=(set.hearEngine||'local')==='browser';const me={phase:'listen',browser};
+  if(!browser){try{me.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}catch(e){return toast('The microphone isn\'t allowed for this page');}
+    try{me.ctx=new (window.AudioContext||window.webkitAudioContext)();me.an=me.ctx.createAnalyser();me.an.fftSize=1024;me.ctx.createMediaStreamSource(me.stream).connect(me.an);}catch(e){}
+    if((set.hearEngine||'local')==='local')hearAsk(null).catch(()=>{});}
+  hf=me;try{if(navigator.wakeLock)hfLock=await navigator.wakeLock.request('screen');}catch(e){}
+  if(!drawerOpen){drawerOpen=true;blMemLoad();}renderDrawer();toast('Talking out loud. Just speak; pause when you\'re done.',4000);hfLoop(me);}
+function hfStop(){const me=hf;if(!me)return;hf=null;me.cancel=true;try{if(me.rec&&me.rec.state!=='inactive')me.rec.stop();}catch(e){}try{me.sr&&me.sr.abort();}catch(e){}
+  if(me.stream)me.stream.getTracks().forEach(t=>t.stop());try{me.ctx&&me.ctx.close();}catch(e){}clearInterval(me.tick);stopReading();try{hfLock&&hfLock.release();}catch(e){}hfLock=null;renderDrawer();}
+function hfSleep(ms){return new Promise(r=>setTimeout(r,ms));}
+async function hfLoop(me){let misses=0;
+  while(hf===me){hfSet('listen');let text='';
+    try{text=await (me.browser?hfHearBrowser(me):hfHear(me));}catch(e){if(hf!==me)return;toast('Couldn\'t hear that: '+e.message,5000);if(++misses>4){hfStop();return;}await hfSleep(1200);continue;}
+    if(hf!==me)return;misses=0;text=String(text||'').trim();if(!text)continue;
+    if(/^(stop( talking| listening)?|that'?s all( for now)?|goodbye|bye( bye)?|good ?night)[.!]*$/i.test(text)){hfStop();toast('Stopped talking out loud');return;}
+    hfSet('think');const a=await dAsk(text);if(hf!==me)return;
+    if(a){hfSet('speak');await hfSpeak(a,me);}}}
+async function hfSpeak(text,me){text=String(text).replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[*_#`>|~]/g,'');
+  stopReading();readText(text,null);const start=Date.now();await hfSleep(300);
+  while(hf===me&&reading&&Date.now()-start<6*60*1000)await hfSleep(200);
+  if(hf!==me)stopReading();}
+function hfLevel(v){const el=document.getElementById('hfLevel');if(el)el.style.width=Math.min(100,Math.round(v*900))+'%';}
+// Hears one turn: waits for her voice, then for a pause, and writes down what she said with her own listening setting
+function hfHear(me){return new Promise((res,rej)=>{
+  const mime=pickMime(),parts=[];let r;try{r=mime?new MediaRecorder(me.stream,{mimeType:mime}):new MediaRecorder(me.stream);}catch(e){return rej(e);}me.rec=r;
+  const buf=me.an?new Float32Array(me.an.fftSize):null;let spoke=false,loudFor=0,lastLoud=0,frames=0,noise=0;const start=performance.now();
+  const pause=Number(set.hfPause||1800);
+  try{me.ctx&&me.ctx.resume&&me.ctx.resume();}catch(e){}
+  r.ondataavailable=e=>{if(e.data.size)parts.push(e.data);};
+  r.onstop=async()=>{clearInterval(me.tick);me.rec=null;me.sendNow=null;if(me.cancel||hf!==me)return res('');if(!spoke)return res('');
+    const blob=new Blob(parts,{type:parts[0]?.type||mime||'audio/webm'});if(blob.size<1500)return res('');hfSet('hear');
+    try{res(await transcribe(blob));}catch(e){rej(e);}};
+  me.sendNow=()=>{spoke=true;try{if(r.state!=='inactive')r.stop();}catch(e){}};
+  me.tick=setInterval(()=>{if(hf!==me){try{r.state!=='inactive'&&r.stop();}catch(e){}return;}const now=performance.now();
+    if(!buf){if(now-start>15000)me.sendNow();return;}
+    me.an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const rms=Math.sqrt(s/buf.length);frames++;hfLevel(rms);
+    if(frames<=6){noise+=rms/6;return;}
+    const thr=Math.max(0.02,noise*2.6);
+    if(rms>thr){loudFor+=50;lastLoud=now;if(!spoke&&loudFor>=200){spoke=true;hfSet('heard');}}else if(!spoke)loudFor=Math.max(0,loudFor-25);
+    if(spoke&&now-lastLoud>pause){try{r.stop();}catch(e){}}
+    else if(!spoke&&now-start>30000){try{r.stop();}catch(e){}}
+    else if(now-start>180000){try{r.stop();}catch(e){}}},50);
+  r.start(500);});}
+function hfHearBrowser(me){return new Promise((res,rej)=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return rej(new Error('this browser has no built-in listening; pick on-device in Settings'));
+  const r=new SR();me.sr=r;r.lang='en-US';r.interimResults=false;r.continuous=false;let got='';
+  r.onspeechstart=()=>hfSet('heard');r.onresult=e=>{got=[...e.results].map(x=>x[0].transcript).join(' ');};
+  r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;rej(new Error(e.error));};r.onend=()=>{me.sr=null;res(got);};
+  me.sendNow=()=>{try{r.stop();}catch(e){}};try{r.start();}catch(e){rej(e);}});}
+function drawerSize(){set.dSmall=!set.dSmall;saveSet();renderDrawer();}
 
 // Bloodink on every page: a drop of ink in the corner opens a talk that knows which page you're on.
 let dchat=[],drawerOpen=false,dBusy=false;
@@ -1351,23 +1470,29 @@ function pageContext(){const r=route;
   if(r.name==='library')return 'The free classics page of her library, with books she can download: '+FREE.map(f=>f.title+' by '+f.author).join('; ');
   if(r.name==='home')return 'The front page of Corpus Mundi, with all its sides: '+SEED.sections.map(s=>s.title).join(', ');
   return '';}
-function toggleDrawer(){drawerOpen=!drawerOpen;renderDrawer();if(drawerOpen)blMemLoad();if(drawerOpen)setTimeout(()=>{const t=document.getElementById('dText');if(t&&!('ontouchstart' in window))t.focus();},30);}
-function renderDrawer(){const d=document.getElementById('blDrawer'),f=document.getElementById('blFab');if(!d)return;d.classList.toggle('open',drawerOpen);if(f)f.classList.toggle('on',drawerOpen);if(!drawerOpen)return;
+function toggleDrawer(){drawerOpen=!drawerOpen;if(!drawerOpen&&hf)hfStop();renderDrawer();if(drawerOpen)blMemLoad();if(drawerOpen)setTimeout(()=>{const t=document.getElementById('dText');if(t&&!('ontouchstart' in window))t.focus();},30);}
+function renderDrawer(){const d=document.getElementById('blDrawer'),f=document.getElementById('blFab');if(!d)return;d.classList.toggle('open',drawerOpen);d.classList.toggle('small',!!set.dSmall);if(f){f.classList.toggle('on',drawerOpen);f.style.display=drawerOpen&&!set.dSmall?'none':'';}document.body.style.overflow=drawerOpen&&!set.dSmall&&innerWidth<760?'hidden':'';if(!drawerOpen)return;
   const keep=(document.getElementById('dText')||{}).value||dPrefill||'';dPrefill='';const hasBl=!!bl().systemPrompt,ms=models(),cur=set.model||ms[0];
-  d.innerHTML=`<div class="dhead"><b>${hasBl?'BLOODINK':'CORPUS MUNDI'}</b><span class="m">${esc(pageLabel())}</span>${dchat.length?'<button class="del" title="Start fresh" onclick="talkFresh(\'drawer\')">↺</button>':''}<button class="del" title="Close" onclick="toggleDrawer()">✕</button></div>
+  d.innerHTML=`<div class="dhead"><b>${hasBl?'BLOODINK':'CORPUS MUNDI'}</b><span class="m">${esc(pageLabel())}</span>${dchat.length?'<button class="del" title="Start fresh" onclick="talkFresh(\'drawer\')">↺</button>':''}<button class="del" title="${set.dSmall?'Make it bigger':'Make it smaller'}" onclick="drawerSize()">${set.dSmall?'⤢':'⤡'}</button><button class="del" title="Close" onclick="toggleDrawer()">✕</button></div>
   ${hasBl?(()=>{const n=blMemCount();return `<p class="m" style="font-size:12px;margin:4px 0">${n?`His ${n} memories from Bloodink on this phone are with him here, read only.`:'No Bloodink memories found on this phone yet. Open Bloodink here once and they come along.'}</p>`;})():'<p class="m" style="font-size:13px;margin:6px 0">Open Bloodink on this device once, and Bloodink can talk with you here. Until then the Corpus answers.</p>'}
   <div class="chat dchat" id="dchat">${dchat.length?'':`<p class="m" style="font-size:14px;font-style:italic">${hasBl?'Bloodink can see the page you have open.':'It can see the page you have open.'} Ask about it, or about anything.</p>`}${dchat.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'it'}">${m.role==='user'?esc(m.content):md(m.content)}${m.src?`<div class="src">From: ${srcLinks(m.src)}</div>`:''}${m.role!=='user'?`<div class="msgact"><button class="del" onclick="readText(dchat[${i}].content,this)" title="Read aloud">🔊</button></div>`:''}</div>`).join('')}${dBusy?'<div class="msg it typing">…</div>':''}${dBusy?'':pendingBox()}</div>
-  <textarea id="dText" placeholder="Say anything…"></textarea>
-  <div class="row"><button class="mic" title="Speak" onclick="micInto('dText',this)">🎙️</button><select class="f" id="dModel" onchange="set.model=this.value;saveSet()">${ms.map(m=>`<option ${m===cur?'selected':''}>${esc(m)}</option>`).join('')}</select><button class="btn" id="dBtn" onclick="dSend()" ${dBusy?'disabled':''}>Send</button></div>
-  <div class="row dvoice"><span class="m" style="font-size:12px">Voice</span>${voiceSelect('dVoice')}</div>`;
-  document.getElementById('dText').value=keep;const c=document.getElementById('dchat');c.scrollTop=c.scrollHeight;}
-async function dSend(){const el=document.getElementById('dText');const q=el.value.trim();if(!q||dBusy)return;
+  <div id="hfWrap">${hfBarHtml()}</div>
+  ${hf?'':`<textarea id="dText" placeholder="Say anything…"></textarea>
+  <div class="row"><button class="mic" title="Speak" onclick="micInto('dText',this)">🎙️</button><button class="btn ghost" onclick="hfStart()" title="Talk out loud, hands free">🎧 Out loud</button><button class="btn" id="dBtn" onclick="dSend()" ${dBusy?'disabled':''} style="flex:1">Send</button></div>`}
+  <details class="dopts"><summary>Model, voice and pause</summary><div class="row" style="margin:4px 0"><select class="f" id="dModel" onchange="set.model=this.value;saveSet()">${ms.map(m=>`<option ${m===cur?'selected':''}>${esc(m)}</option>`).join('')}</select></div>
+  <div class="row dvoice"><span class="m" style="font-size:12px">Voice</span>${voiceSelect('dVoice')}</div>
+  <div class="row dvoice"><span class="m" style="font-size:12px">When talking out loud, answer after a pause of</span><select class="f" onchange="set.hfPause=this.value;saveSet()">${[['1200','a short breath'],['1800','a moment'],['2600','a long pause'],['3600','a very long pause']].map(o=>`<option value="${o[0]}" ${String(set.hfPause||1800)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div></details>`;
+  const dt=document.getElementById('dText');if(dt)dt.value=keep;const c=document.getElementById('dchat');c.scrollTop=c.scrollHeight;}
+async function dSend(){const el=document.getElementById('dText');if(!el)return;const q=el.value.trim();if(!q||dBusy)return;
   if(!navigator.onLine)return toast('Talking needs the internet.');
   const model=(document.getElementById('dModel')||{}).value||set.model||models()[0];try{target(model);}catch(e){return toast(e.message,6000);}
-  const who=bl().systemPrompt?'bloodink':'codex';dchat.push({role:'user',content:q,t:Date.now()});talkKeep(dTalk,'drawer',who,dchat[dchat.length-1],pageLabel());el.value='';dBusy=true;renderDrawer();
-  try{const {a,src,t}=await askCore({q,history:dchat,who,model,page:pageContext()});dchat.push({role:'assistant',content:a,src,t:Date.now()});talkKeep(dTalk,'drawer',who,dchat[dchat.length-1],pageLabel());rememberFrom(q,a,t);}
+  el.value='';await dAsk(q,model);}
+// One turn of the talk: keeps her words and his answer (each saved as it happens), and gives back his answer
+async function dAsk(q,model){if(dBusy)return '';model=model||set.model||models()[0];
+  const who=bl().systemPrompt?'bloodink':'codex';dchat.push({role:'user',content:q,t:Date.now()});talkKeep(dTalk,'drawer',who,dchat[dchat.length-1],pageLabel());dBusy=true;renderDrawer();let out='';
+  try{const {a,src,t}=await askCore({q,history:dchat,who,model,page:pageContext()});dchat.push({role:'assistant',content:a,src,t:Date.now()});talkKeep(dTalk,'drawer',who,dchat[dchat.length-1],pageLabel());rememberFrom(q,a,t);out=a;}
   catch(e){dchat.push({role:'assistant',content:'That didn\'t go through: '+e.message});}
-  dBusy=false;renderDrawer();}
+  dBusy=false;renderDrawer();return out;}
 
 // ── Voice: on-device Whisper first (as in Bloodink), then Groq, then the browser ──
 const HEAR_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
@@ -1447,9 +1572,9 @@ function exportMine(){const a=document.createElement('a');a.href=URL.createObjec
 function mergeList(x,y){const m=new Map();(x||[]).concat(y||[]).forEach(i=>{if(!i||typeof i!=='object')return;const k=i.id!=null?'id:'+i.id:'raw:'+JSON.stringify(i);const o=m.get(k);if(!o||(i.at||0)>(o.at||0))m.set(k,i);});return [...m.values()];}
 function merge(a,b){a=a||{};b=b||{};const keys=new Set(MINE_KEYS);[a,b].forEach(o=>Object.keys(o).forEach(k=>{if(Array.isArray(o[k])&&!['books','talks','pending','inbox'].includes(k))keys.add(k);}));const out={};keys.forEach(k=>{out[k]=mergeList(a[k],b[k]);});
   const wa=new Map((a.watch||[]).map(x=>[x&&x.id,x])),wb=new Map((b.watch||[]).map(x=>[x&&x.id,x]));
-  out.watch=out.watch.map(it=>{if(!it||it.deleted)return it;const o=it===wa.get(it.id)?wb.get(it.id):wa.get(it.id);if(!o)return it;const c={...it};['notes','moments'].forEach(f=>{c[f]=mergeList(it[f],o[f]);});return c;});return out;}
+  out.watch=out.watch.map(it=>{if(!it||it.deleted)return it;const o=it===wa.get(it.id)?wb.get(it.id):wa.get(it.id);if(!o)return it;const c={...it};['notes','moments','subtext','preds'].forEach(f=>{c[f]=mergeList(it[f],o[f]);});const ca=new Map((it.chars||[]).map(x=>[x&&x.id,x])),cb=new Map((o.chars||[]).map(x=>[x&&x.id,x]));c.chars=mergeList(it.chars,o.chars).map(ch=>{if(!ch||ch.deleted)return ch;const oc=ch===ca.get(ch.id)?cb.get(ch.id):ca.get(ch.id);return oc?{...ch,reads:mergeList(ch.reads,oc.reads)}:ch;});return c;});return out;}
 // A short fingerprint of what a copy holds, to tell whether the online copy is missing anything this phone has
-function mineSig(o){return MINE_KEYS.map(k=>(o[k]||[]).filter(x=>x&&!x.local).map(x=>x.id+':'+(x.at||0)+(k==='watch'?':'+['notes','moments'].map(f=>(x[f]||[]).length).join('.'):'')).sort().join(',')).join('|');}
+function mineSig(o){return MINE_KEYS.map(k=>(o[k]||[]).filter(x=>x&&!x.local).map(x=>x.id+':'+(x.at||0)+(k==='watch'?':'+['notes','moments','subtext','preds'].map(f=>(x[f]||[]).length).join('.')+'.'+(x.chars||[]).map(c=>c.id+'~'+(c.reads||[]).length).join('.'):'')).sort().join(',')).join('|');}
 
 // ── Sync to her own Firebase (separate doc, never Bloodink's) ─────────────
 let fbDb=null,fbFns=null,syncState='',syncT=null,unsub=null;
