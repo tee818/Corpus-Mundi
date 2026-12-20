@@ -34,8 +34,8 @@
   },
   {
    "id": "bookshelf",
-   "title": "Bookshelf",
-   "intro": "The books behind each side of the encyclopedia, with what each one gives your writing. Add a row whenever you buy, borrow or hear of one.",
+   "title": "Library",
+   "intro": "Your whole books, every one here to read, hear and search. Each side of the encyclopedia has its own shelf, and a book can sit on more than one. Books you don't have are kept apart, in Recommended reading.",
    "cover": "Timbuktu Manuscripts"
   },
   {

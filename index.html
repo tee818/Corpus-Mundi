@@ -230,6 +230,7 @@ body.home #weave{opacity:1}
 .install{margin:18px auto 4px;max-width:520px;text-align:center;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:rgba(20,15,26,.7)}
 .install small{display:block;color:var(--muted);margin-top:6px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.recbox{margin-top:30px;padding-top:4px;border-top:1px dashed var(--line)}.card.rec{border-style:dashed}.shelfname{font-size:15px;margin:16px 0 4px;color:var(--gold);letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -335,10 +336,10 @@ function emb(id,cls='emb'){return `<svg class="${cls}" viewBox="0 0 64 64" aria-
 function go(name,arg){stopReading();route={name,arg};if(name!=='search')document.getElementById('q').value='';render();window.scrollTo(0,0);}
 function renderTabs(){
   const t=[['home','Home','seal'],...SEED.sections.map(s=>['section:'+s.id,s.title,'e-'+s.id]),['ask','Ask','seal'],['memories','Memories','seal'],['add','＋ Add','']];
-  const cur=route.name==='people'?'section:eighth':['book','library','refs','sep'].includes(route.name)?'section:bookshelf':route.name==='section'?'section:'+route.arg:route.name==='entry'?'section:'+(entry(route.arg)||{}).section:route.name;
+  const cur=route.name==='people'?'section:eighth':['book','library','refs','sep','recs'].includes(route.name)?'section:bookshelf':route.name==='section'?'section:'+route.arg:route.name==='entry'?'section:'+(entry(route.arg)||{}).section:route.name;
   document.getElementById('tabs').innerHTML=t.map(([k,l,ic])=>`<button class="tab ${k===cur?'on':''}" onclick="${k.startsWith('section:')?`go('section','${k.slice(8)}')`:`go('${k}')`}">${ic&&k.startsWith('section:')?`<svg viewBox="0 0 64 64"><use href="#${ic}"/></svg>`:''}${esc(l)}</button>`).join('');
 }
-function sideOf(){const r=route;if(r.name==='people')return 'eighth';if(['book','library','refs','sep'].includes(r.name))return 'bookshelf';if(r.name==='section')return r.arg;if(r.name==='entry')return (entry(r.arg)||{}).section;return 'codex';}
+function sideOf(){const r=route;if(r.name==='people')return 'eighth';if(['book','library','refs','sep','recs'].includes(r.name))return 'bookshelf';if(r.name==='section')return r.arg;if(r.name==='entry')return (entry(r.arg)||{}).section;return 'codex';}
 function statusLine(){
   const on=navigator.onLine,fb=fbReady();
   return `<div class="status"><span class="dot ${on?'':'off'}"></span>${on?'Online':'Offline: everything you\'ve saved still opens'}${fb?(syncState?` · ${esc(syncState)}`:''):' · kept on this device'}</div>`;
@@ -358,6 +359,7 @@ function render(){
   else if(r.name==='book')renderBook(r.arg);
   else if(r.name==='library')v.innerHTML=libraryView();
   else if(r.name==='refs')v.innerHTML=refsView();
+  else if(r.name==='recs')v.innerHTML=recsView(r.arg);
   else if(r.name==='sep')renderSep(r.arg);
   else if(r.name==='settings'){v.innerHTML=settingsView();['hearEngine','hearModel','readEngine'].forEach(k=>{const el=document.getElementById('s_'+k);if(el&&el.options)el.value=set[k]||el.options[0].value;});fillVoices();fillFishVoices();fishNamesLookup();}
   renderDrawer();
@@ -366,7 +368,7 @@ function homeView(){
   const recent=live(mine.notes).sort((a,b)=>b.at-a.at).slice(0,4);
   const yours=live(mine.entries).sort((a,b)=>b.at-a.at).slice(0,4);
   return `<div class="titlepage"><svg class="orb" viewBox="0 0 560 560" aria-hidden="true"><g fill="none" stroke="var(--gold)" stroke-width=".8" opacity=".5">${orbPaths()}</g></svg><svg class="seal" viewBox="0 0 64 64"><use href="#seal"/></svg><h1>CORPUS MUNDI</h1><p>The body of the world, studied alive, for the Eighth Sphere and every story after it.</p><p class="weave-line">Everything here is woven to everything else</p></div><div class="rule">✦</div>`+statusLine()+installBox()+
-  `<div class="grid">`+SEED.sections.map((s,i)=>{const n=allEntries().filter(e=>e.section===s.id).length;const c=SIDE_COL[s.id]||'#d8b25e';return `<div class="card sidecard side-${s.id}" style="--sc-c:${c};--sc-glow:${c}55;--d:${(i*0.6).toFixed(1)}s" onclick="go('section','${s.id}')"><div class="cover" data-side="${s.id}"></div><div class="veil"></div><a class="cr" target="_blank" rel="noopener" onclick="event.stopPropagation()"></a><div class="scb">${emb(s.id)}<h3>${esc(s.title)}</h3><p>${esc(plain(s.intro)).slice(0,96)}${s.intro.length>96?'…':''}</p><span class="count">${n} ${n===1?'ENTRY':'ENTRIES'}</span></div></div>`;}).join('')+`</div>`+
+  `<div class="grid">`+SEED.sections.map((s,i)=>{const isLib=s.id==='bookshelf',n=isLib?books().length:allEntries().filter(e=>e.section===s.id).length;const c=SIDE_COL[s.id]||'#d8b25e';return `<div class="card sidecard side-${s.id}" style="--sc-c:${c};--sc-glow:${c}55;--d:${(i*0.6).toFixed(1)}s" onclick="go('section','${s.id}')"><div class="cover" data-side="${s.id}"></div><div class="veil"></div><a class="cr" target="_blank" rel="noopener" onclick="event.stopPropagation()"></a><div class="scb">${emb(s.id)}<h3>${esc(s.title)}</h3><p>${esc(plain(s.intro)).slice(0,96)}${s.intro.length>96?'…':''}</p><span class="count">${n} ${isLib?(n===1?'BOOK':'BOOKS'):(n===1?'ENTRY':'ENTRIES')}</span></div></div>`;}).join('')+`</div>`+
   `<div class="row" style="justify-content:center"><button class="btn" onclick="go('add')">＋ Something I noticed or was taught</button></div>`+
   (yours.length?`<h2 class="shelf">Your own entries</h2>`+yours.map(e=>`<div class="card" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}</h3><p>${esc(sourceLine(e)||sectionTitle(e.section))}</p></div>`).join(''):'')+
   (recent.length?`<h2 class="shelf">Your latest notes</h2>`+recent.map(n=>{const e=entry(n.entry);return `<div class="card" onclick="go('entry','${n.entry}')"><p>${esc(e?e.title:'')}</p><div style="margin-top:4px;font-style:italic">${esc(n.text).slice(0,180)}</div></div>`;}).join(''):'');
@@ -374,19 +376,19 @@ function homeView(){
 function sectionView(id){
   if(id==='eighth')return eighthView();
   const s=SEED.sections.find(x=>x.id===id);if(!s)return '<p>That side isn\'t here.</p>';
-  const es=allEntries().filter(e=>e.section===id);
-  return `<div class="secthead">${emb(id)}</div><article class="illum" style="text-align:center"><h1>${esc(s.title)}</h1></article><div class="intro">${md(s.intro)}</div><div class="rule">✦</div>`+(id==='bookshelf'?booksBlock():'')+
+  lastShelf=id;const lib=id==='bookshelf';const es=allEntries().filter(e=>e.section===id&&!isRec(e));
+  return `<div class="secthead">${emb(id)}</div><article class="illum" style="text-align:center"><h1>${esc(s.title)}</h1></article><div class="intro">${md(s.intro)}</div><div class="rule">✦</div>`+(lib?booksBlock():shelfBlock(id))+(lib&&es.length?'<h2 class="shelf">Your entries from books</h2>':(!lib&&es.length?'<h2 class="shelf">Entries</h2>':''))+
   es.map(e=>{const n=notesFor(e.id).length;return `<div class="card" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}${e.mine?'<span class="badge">yours</span>':''}${n?`<span class="badge">${n} note${n>1?'s':''}</span>`:''}</h3><p>${e.mine&&sourceLine(e)?esc(sourceLine(e))+' · ':''}${esc(plain(e.body)).slice(0,150)}…</p></div>`;}).join('')+
-  `<div class="row"><button class="btn ghost" onclick="go('add','${id}')">＋ New entry in ${esc(s.title)}</button></div>`;
+  `<div class="row"><button class="btn ghost" onclick="go('add','${id}')">＋ New entry in ${esc(s.title)}</button></div>`+(lib?'':recBlock(id));
 }
 function plain(t){return String(t||'').replace(/(^|\n)\s*\|?[\s:|-]*-{3,}[\s:|-]*(?=\n|$)/g,'$1').replace(/\[\[([^\]]+)\]\]/g,'$1').replace(/(^|\n)\s*[-•]\s+/g,'$1').replace(/[#*|\[\]()_]/g,' ').replace(/\s+/g,' ').replace(/\s+([:;,.!?])/g,'$1').trim();}
 function sourceLine(e){if(!e||!e.source)return '';const k={observation:'My own observation',teacher:'Taught by my teacher',book:'From a book',other:'From'}[e.source.kind]||'From';return k+(e.source.detail?(e.source.kind==='other'?' ':': ')+e.source.detail:'')+(e.source.date?' · '+e.source.date:'');}
 function entryView(id){
   const e=entry(id);if(!e)return '<p>That entry isn\'t here.</p>';
   const ns=notesFor(id);
-  const pp=e.section==='eighth'&&e.people&&people(e.people);
-  return `<button class="back" onclick="${pp?`go('people','${pp.id}')`:`go('section','${e.section}')`}">‹ ${esc(pp?pp.name:sectionTitle(e.section))}</button>
-  <article class="illum" id="entryText"><h1>${esc(e.title)}</h1>${e.mine&&sourceLine(e)?`<p class="srcline">${esc(sourceLine(e))}</p>`:''}<div class="row" style="margin:4px 0 6px">${readBtn('entryText')}</div><div id="pics"></div>${md(e.body)}</article>
+  const pp=e.section==='eighth'&&e.people&&people(e.people);const rc=isRec(e);
+  return `<button class="back" onclick="${rc?`go('recs')`:pp?`go('people','${pp.id}')`:`go('section','${e.section}')`}">‹ ${esc(rc?'Recommended reading':pp?pp.name:sectionTitle(e.section))}</button>
+  <article class="illum" id="entryText"><h1>${esc(e.title)}</h1>${rc?`<p class="srcline">${e.book?"Title only. This book isn't in your library.":"Titles only. These books aren't in your library."}</p>`:''}${e.mine&&sourceLine(e)?`<p class="srcline">${esc(sourceLine(e))}</p>`:''}<div class="row" style="margin:4px 0 6px">${readBtn('entryText')}</div><div id="pics"></div>${md(e.body)}</article>
   <div class="row"><button class="btn ghost" onclick="editEntry('${id}')">✎ Edit</button><button class="btn ghost" onclick="picPanel('${id}')">❦ Add a picture</button>${e.mine?`<button class="btn danger" onclick="delEntry('${id}')">Delete</button>`:''}${e.edited&&!e.mine?`<button class="btn ghost" onclick="undoEdit('${id}')">Back to the original</button>`:''}</div>
   <div id="editBox"></div>${inspiresBlock(id)}
   <div class="notes"><h2>My notes</h2>
@@ -401,7 +403,7 @@ function searchView(q){
   const nh=live(mine.notes).filter(n=>terms.some(t=>n.text.toLowerCase().includes(t)));
   const mh=live(mine.memories).filter(n=>terms.some(t=>n.text.toLowerCase().includes(t)));
   return statusLine()+`<p style="color:var(--muted);font-style:italic">${hits.length} entr${hits.length===1?'y':'ies'}${nh.length?`, ${nh.length} note${nh.length>1?'s':''}`:''}${mh.length?`, ${mh.length} memor${mh.length>1?'ies':'y'}`:''} for "${esc(q)}"</p>`+
-  hits.map(({e})=>`<div class="card" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}</h3><p>${esc(sectionTitle(e.section))}${e.mine&&sourceLine(e)?' · '+esc(sourceLine(e)):''} · ${snippet(e.body,terms)}</p></div>`).join('')+
+  hits.map(({e})=>`<div class="card" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}</h3><p>${esc(isRec(e)?'Recommended reading, titles only':sectionTitle(e.section))}${e.mine&&sourceLine(e)?' · '+esc(sourceLine(e)):''} · ${snippet(e.body,terms)}</p></div>`).join('')+
   nh.map(n=>{const e=entry(n.entry);return `<div class="card" onclick="go('entry','${n.entry}')"><h3>Note on ${esc(e?e.title:'')}</h3><p>${snippet(n.text,terms)}</p></div>`;}).join('')+
   mh.map(m=>`<div class="card" onclick="go('memories')"><h3>Memory</h3><p>${snippet(m.text,terms)}</p></div>`).join('')+'<div id="bookHits"></div>';
 }
@@ -427,16 +429,15 @@ function addView(sec){
   <div class="label">Title</div><div class="row" style="margin:0"><input class="f" id="newTitle" placeholder="e.g. How crows mob a hawk, or What my teacher said about grief" value="${esc(pf&&pf.title||'')}" style="flex:1"><button class="mic" onclick="micInto('newTitle',this)">🎙️</button></div>
   <div class="label">What you know</div><textarea id="newBody" style="min-height:200px" placeholder="Write it however it comes. Link another entry with [[its title]].">${esc(pf&&pf.body||'')}</textarea>
   <div class="row"><button class="mic" title="Speak it" onclick="micInto('newBody',this)">🎙️</button><button class="btn" onclick="saveNew()">Save entry</button></div>
-  <div class="box"><h3>Add a whole book</h3><small class="m">Have the book itself as a file (EPUB, PDF or text)? Add it and it opens here to read, hear and search. It stays on this phone.</small><div class="row">${bookFileBtn()}<button class="btn ghost" onclick="go('library')">✦ Free classics</button></div></div>
-  <div class="box"><h3>Add a book title</h3><small class="m">Only the name, for books you don't have as a file. Goes on your Bookshelf as its own entry, with room for your reading notes.</small>
-  <input class="f" id="bkTitle" placeholder="Title" style="margin-top:8px"><input class="f" id="bkAuthor" placeholder="Author" style="margin-top:8px"><textarea id="bkWhy" placeholder="What it gives your writing, and whether you own it"></textarea><div class="row"><button class="mic" onclick="micInto('bkWhy',this)">🎙️</button><button class="btn" onclick="saveBook()">Add to my shelf</button></div></div>`;
+  <div class="box"><h3>Add a whole book</h3><small class="m">Have the book itself as a file (EPUB, PDF or text)? Add it and it goes into your library and onto the shelf of the side picked above, to read, hear and search. It stays on this phone.</small><div class="row">${bookFileBtn('＋ Add a book file',null,'newSec')}<button class="btn ghost" onclick="go('library')">✦ Free classics</button></div></div>
+  <div class="box"><h3>Know a book but don't have it?</h3><small class="m">Note the title in Recommended reading. It stays apart from your library, with room for your notes.</small><div class="row"><button class="btn ghost" onclick="go('recs',(document.getElementById('newSec')||{}).value)">＋ Note a title</button></div></div>`;
 }
 const SRC_PH={observation:'Where and when you saw it (optional)',teacher:'Your teacher\'s name, and when (optional)',book:'Book title and author',other:'Where it came from'};
 function pickSrc(b){document.querySelectorAll('#srcKind .chip').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('srcDetail').placeholder=SRC_PH[b.dataset.k];}
 function saveNew(){const sec=document.getElementById('newSec').value,t=document.getElementById('newTitle').value.trim(),b=document.getElementById('newBody').value.trim();if(!t)return toast('Give it a title');
   const kind=(document.querySelector('#srcKind .chip.on')||{dataset:{k:'observation'}}).dataset.k,detail=document.getElementById('srcDetail').value.trim();
   const id='mine-'+uid();mine.entries.push({id,section:sec,title:t,body:b,at:Date.now(),source:{kind,detail,date:new Date().toISOString().slice(0,10)}});saveMine();go('entry',id);toast('Added to '+sectionTitle(sec));}
-function saveBook(){const t=document.getElementById('bkTitle').value.trim(),a=document.getElementById('bkAuthor').value.trim(),w=document.getElementById('bkWhy').value.trim();if(!t)return toast('Give the book a title');const id='mine-'+uid();mine.entries.push({id,section:'bookshelf',title:t+(a?' — '+a:''),body:`**${t}**${a?' by '+a:''}\n\n${w}`,at:Date.now(),book:{title:t,author:a},source:{kind:'book',detail:t+(a?' by '+a:'')}});saveMine();go('entry',id);toast('On your shelf');}
+function saveBook(){const t=document.getElementById('bkTitle').value.trim(),a=document.getElementById('bkAuthor').value.trim(),w=document.getElementById('bkWhy').value.trim(),sd=(document.getElementById('bkSide')||{}).value||'';if(!t)return toast('Give the book a title');const id='mine-'+uid();mine.entries.push({id,section:'bookshelf',title:t+(a?' — '+a:''),body:`**${t}**${a?' by '+a:''}\n\n${w}`,at:Date.now(),book:{title:t,author:a,side:sd},source:{kind:'book',detail:t+(a?' by '+a:'')}});saveMine();go('recs');toast('Added to recommended reading');}
 function editEntry(id){const e=entry(id);document.getElementById('editBox').innerHTML=`<div class="box"><h3>Edit</h3>${e.mine?`<input class="f" id="edTitle" value="${esc(e.title)}" style="margin-bottom:8px">`:''}<textarea id="edBody" style="min-height:260px">${esc(e.body)}</textarea><div class="row"><button class="mic" onclick="micInto('edBody',this)">🎙️</button><button class="btn" onclick="saveEdit('${id}')">Save</button><button class="btn ghost" onclick="render()">Cancel</button></div>${e.mine?'':'<small class="m">Your version replaces the original here; you can always go back to the original.</small>'}</div>`;document.getElementById('edBody').focus();}
 function saveEdit(id){const b=document.getElementById('edBody').value;const me=mine.entries.find(x=>x.id===id);if(me){me.body=b;const t=document.getElementById('edTitle');if(t&&t.value.trim())me.title=t.value.trim();me.at=Date.now();}else{const x=mine.edits.find(x=>x.id===id);if(x){x.body=b;x.at=Date.now();x.deleted=false;}else mine.edits.push({id,body:b,at:Date.now()});}saveMine();render();toast('Saved');}
 function undoEdit(id){if(!confirm('Go back to the original text? Your notes stay.'))return;const x=mine.edits.find(x=>x.id===id);if(x){x.deleted=true;x.at=Date.now();x.body='';}saveMine();render();}
@@ -631,11 +632,11 @@ const bookGet=id=>btx('readonly',s=>s.get(id)),bookPut=b=>btx('readwrite',s=>s.p
 async function hasBookDb(){try{if(!indexedDB.databases)return true;return (await indexedDB.databases()).some(d=>d.name==='cm-books');}catch(e){return true;}}
 function books(){try{return JSON.parse(localStorage.getItem('enc_books')||'[]');}catch(e){return [];}}
 function saveBooks(l){localStorage.setItem('enc_books',JSON.stringify(l));}
-function bookMeta(b){return {id:b.id,title:b.title,author:b.author||'',source:b.source,credit:b.credit||'',url:b.url||'',page:b.page||'',file:b.file||'',side:b.side||'',chapters:b.chapters.length,size:b.chapters.reduce((n,c)=>n+c.text.length,0),added:b.added,pos:b.pos||0};}
+function bookMeta(b){return {id:b.id,title:b.title,author:b.author||'',source:b.source,credit:b.credit||'',url:b.url||'',page:b.page||'',file:b.file||'',side:b.side||'',shelves:Array.isArray(b.shelves)?b.shelves:undefined,chapters:b.chapters.length,size:b.chapters.reduce((n,c)=>n+c.text.length,0),added:b.added,pos:b.pos||0};}
 async function storeBook(b){b.id=b.id||'bk-'+uid();b.added=b.added||Date.now();b.pos=b.pos||0;await bookPut(b);const l=books().filter(x=>x.id!==b.id);l.unshift(bookMeta(b));saveBooks(l);try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}return b;}
 async function checkBookList(){try{if(!(await hasBookDb()))return;const keys=await btx('readonly',s=>s.getAllKeys());const ks=new Set(keys);let l=books();const n0=l.length;l=l.filter(b=>ks.has(b.id));let ch=l.length!==n0;
   for(const k of keys)if(!l.some(b=>b.id===k)){const b=await bookGet(k);if(b){l.push(bookMeta(b));ch=true;}}
-  if(ch){saveBooks(l);if(route.name==='section'&&route.arg==='bookshelf')render();}}catch(e){}}
+  if(ch){saveBooks(l);if(route.name==='section')render();}}catch(e){}}
 function busy(t){if(t)toast(t,120000);else{const el=document.getElementById('toast');if(el)el.style.display='none';}}
 
 // ── Turning files and pages into chapters of plain text ──
@@ -711,7 +712,7 @@ async function parsePdf(buf,fname,onp){const pdfjs=await loadPdfjs();const doc=a
   return {title:String(info.Title||'').trim()||fname.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),author:String(info.Author||'').trim(),chapters:chs.flatMap(c=>chunkText(c.title,c.text))};}
 
 // ── Adding books ──
-async function importBookFiles(files){for(const f of [...(files||[])])await importOne(f,f.name);}
+async function importBookFiles(files,side){const m=side&&side!=='bookshelf'?{side,shelves:[side]}:null;for(const f of [...(files||[])])await importOne(f,f.name,m?Object.assign({},m):undefined);}
 async function importOne(f,name,meta){name=name||f.name||'book';const ext=((name.match(/\.([a-z0-9]+)$/i)||[])[1]||'').toLowerCase(),type=f.type||'';busy('Opening '+name+'…');
   try{const buf=await f.arrayBuffer();let r;
     if(ext==='epub'||/epub/.test(type))r=await parseEpub(buf,name);
@@ -720,7 +721,7 @@ async function importOne(f,name,meta){name=name||f.name||'book';const ext=((name
     else throw new Error("That kind of file can't be opened yet. EPUB, PDF and plain text files work");
     if(!r.chapters.length)throw new Error('No readable text was found in it');
     const b=await storeBook(Object.assign({title:r.title,author:r.author,source:'mine',file:name,credit:'Your own copy, kept on this phone',chapters:r.chapters},meta||{}));
-    busy();toast('“'+b.title+'” is on your shelf');go('book',b.id);
+    busy();const sh=bookShelves(b);toast('“'+b.title+'” is in your library'+(sh.length?' and on the '+sectionTitle(sh[0])+' shelf':''));go('book',b.id);
   }catch(e){busy();toast(e.message||String(e),8000);}}
 async function wsParse(page){const r=await fetch(WS+'action=parse&redirects=1&prop=text&disabletoc=1&disableeditsection=1&page='+encodeURIComponent(page));if(!r.ok)throw new Error('Wikisource didn\'t answer');const j=await r.json();if(j.error)throw new Error('Wikisource couldn\'t find that book');return j.parse;}
 function wsClean(html){const d=new DOMParser().parseFromString(html,'text/html');d.querySelectorAll('.ws-noexport,.noprint,.wst-header,.ws-header,.licenseContainer,.mw-editsection,.ws-pagenum,.pagenum,sup.reference,.mw-references-wrap,.reflist,link,style,.wst-pagebreak').forEach(x=>x.remove());return d;}
@@ -739,7 +740,7 @@ async function loadWikisource(page,meta){if(!navigator.onLine)return toast('Down
       chapters.push(...chunkText(queue[i].label||p.title.split('/').pop(),txt));}}
     if(!chapters.length)throw new Error('That page had no text to read');
     const b=await storeBook({title:meta.title||main.title,author:meta.author||'',source:'free',side:meta.side||'',page,note:meta.note||'',credit:'Free public-domain text from Wikisource',url:'https://en.wikisource.org/wiki/'+encodeURIComponent(main.title.replace(/ /g,'_')),chapters});
-    busy();toast('“'+b.title+'” is on your shelf, and reads offline now');go('book',b.id);
+    busy();toast('“'+b.title+'” is in your library, and reads offline now'+(bookShelves(b).length?'. It sits on the '+sectionTitle(bookShelves(b)[0])+' shelf':'')+'');go('book',b.id);
   }catch(e){busy();toast((e.message||'That didn\'t download')+(navigator.onLine?'':' (you\'re offline)'),8000);}}
 function addFree(i){const f=FREE[i];if(f)loadWikisource(f.page,f);}
 function addWs(i){const h=wsHits[i];if(h)loadWikisource(h.title,{title:h.title});}
@@ -768,26 +769,32 @@ const GUT=[
  {title:'The Natural History',author:'Pliny the Elder, translated by Bostock and Riley',url:'https://www.gutenberg.org/ebooks/search/?query=pliny+natural+history',why:'The Roman encyclopedia of everything: animals, stones, stars, plants and marvels, true and invented.'}];
 
 // ── Views ──
-function bookFileBtn(label){return `<label class="btn">${label||'＋ Add a book file'}<input type="file" accept=".epub,.pdf,.txt,.md,application/epub+zip,application/pdf,text/plain" multiple hidden onchange="importBookFiles(this.files);this.value=''"></label>`;}
+function bookFileBtn(label,side,sel){const arg=sel?`(document.getElementById('${sel}')||{}).value`:side?`'${side}'`:'null';return `<label class="btn">${label||'＋ Add a book file'}<input type="file" accept=".epub,.pdf,.txt,.md,application/epub+zip,application/pdf,text/plain" multiple hidden onchange="importBookFiles(this.files,${arg});this.value=''"></label>`;}
 function booksBlock(){const l=books();setTimeout(checkBookList,0);
-  return `<div class="box libbox"><h3>📚 Your books</h3><small class="m">Whole books, here to read, hear, search and pull from. They stay on this phone.</small>
-  ${l.length?l.map(b=>`<div class="card" onclick="go('book','${b.id}')"><h3>${esc(b.title)}<span class="badge">${b.source==='free'?'free classic':'your copy'}</span></h3><p>${esc(b.author)}${b.author?' · ':''}${b.chapters} part${b.chapters===1?'':'s'}${b.pos?` · you're on part ${b.pos+1}`:''}</p></div>`).join(''):'<p class="m" style="font-style:italic">No whole books yet. Add a file of a book you own (EPUB, PDF or text), or download a free classic.</p>'}
-  <div class="row">${bookFileBtn()}<button class="btn ghost" onclick="go('library')">✦ Free classics</button><button class="btn ghost" onclick="go('refs')">✦ Encyclopedias</button></div></div><h2 class="shelf">Reading lists</h2>`;}
+  const groups=shelfSecs().map(x=>{const on=l.filter(b=>bookShelves(b).includes(x.id));return on.length?`<h3 class="shelfname">${esc(x.title)}</h3>${on.map(bookCard).join('')}`:'';}).join('');
+  const loose=l.filter(b=>!bookShelves(b).length);
+  return `<div class="box libbox"><h3>📚 Your library</h3><small class="m">Every whole book on this phone, to read, hear, search and pull from. Each side has its own shelf, and a book can sit on more than one.</small>
+  ${l.length?groups+(loose.length?`<h3 class="shelfname">Not on a side's shelf yet</h3>${loose.map(bookCard).join('')}`:''):'<p class="m" style="font-style:italic">No books yet. Add a file of a book you own (EPUB, PDF or text), or get a free one below.</p>'}
+  <div class="row">${bookFileBtn()}</div></div>
+  <h2 class="shelf">Get free books</h2>
+  <div class="card" onclick="go('library')"><h3>Free classics ›</h3><p>Whole public-domain books. One tap downloads the full text into your library.</p></div>
+  <div class="card" onclick="go('refs')"><h3>UNESCO General History of Africa ›</h3><p>Eleven free volumes. You download each one from UNESCO, then add it here.</p></div>
+  <div class="recbox"><div class="card rec" onclick="go('recs')"><h3>Recommended reading ›<span class="badge">titles only</span></h3><p>Books worth finding, kept apart because they aren't in your library: Särnblad, Navarro, Hartley, Brené Brown, Gooley, Lorenz, Britannica and more.</p></div></div>`;}
 function libraryView(){const have=new Set(books().map(b=>b.page).filter(Boolean));
-  return `<div class="secthead">${emb('bookshelf')}</div><article class="illum" style="text-align:center"><h1>Free classics</h1></article><div class="row" style="justify-content:center"><button class="btn ghost" onclick="go('refs')">✦ The encyclopedias: UNESCO's History of Africa, Stanford Philosophy</button></div><p class="intro">Whole books old enough to be free for anyone. One tap downloads the full text onto this phone, to read, hear, search and pull from, even offline. Each one keeps its source.</p><div class="rule">✦</div>
+  return `<div class="secthead">${emb('bookshelf')}</div><article class="illum" style="text-align:center"><h1>Free classics</h1></article><div class="row" style="justify-content:center"><button class="btn ghost" onclick="go('refs')">✦ UNESCO General History of Africa</button></div><p class="intro">Whole books old enough to be free for anyone. None of them are in your library until you download one. One tap downloads the full text onto this phone, to read, hear, search and pull from, even offline. Each one keeps its source.</p><div class="rule">✦</div>
   ${FREE.map((f,i)=>{const got=books().find(b=>b.page===f.page);return `<div class="card" style="cursor:default"><h3>${esc(f.title)}</h3><p>${esc(f.author)} · for ${esc(sectionTitle(f.side))}</p><p style="font-style:italic">${esc(f.why)}</p><div class="row">${got?`<button class="btn ghost" onclick="go('book','${got.id}')">Open it</button>`:`<button class="btn" onclick="addFree(${i})">＋ Download the whole book</button>`}</div></div>`;}).join('')}
   <h2 class="shelf">Free, but you bring the file</h2><p class="m">These are free on Project Gutenberg, which doesn't let other apps download from it. Open the page, tap EPUB3 to save it to your phone, then come back and tap Add a book file.</p>
   ${GUT.map(g=>`<div class="card" style="cursor:default"><h3>${esc(g.title)}</h3><p>${esc(g.author)}</p><p style="font-style:italic">${esc(g.why)}</p><div class="row"><a class="btn ghost" target="_blank" rel="noopener" href="${g.url}">Open on Project Gutenberg</a></div></div>`).join('')}
   <div class="row">${bookFileBtn()}</div>
   <h2 class="shelf">Find any other free book</h2><div class="row" style="margin:0"><input class="f" id="wsq" placeholder="A title or an author, e.g. Frederick Douglass" style="flex:1" onkeydown="if(event.key==='Enter')wsSearch()"><button class="mic" onclick="micInto('wsq',this)">🎙️</button><button class="btn" onclick="wsSearch()">Search</button></div><small class="m">Searches Wikisource, the free library of public-domain texts.</small><div id="wsres"></div>
-  <div class="row"><button class="btn ghost" onclick="go('section','bookshelf')">‹ Back to the shelf</button></div>`;}
+  <div class="row"><button class="btn ghost" onclick="go('section','bookshelf')">‹ Back to the library</button></div>`;}
 function bookPos(id){const m=books().find(b=>b.id===id);return m?m.pos||0:0;}
 function setBookPos(id,k){const l=books();const m=l.find(b=>b.id===id);if(m){m.pos=k;saveBooks(l);}}
 function paras(text,mark){let h=String(text||'').split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('');
   if(mark){const re=new RegExp('('+esc(mark).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');h=h.replace(/>([^<]+)</g,(m,t)=>'>'+t.replace(re,'<mark>$1</mark>')+'<');}return h;}
 async function renderBook(id){const v=document.getElementById('view');if(!openBook||openBook.id!==id)v.innerHTML='<p class="m" style="text-align:center;font-style:italic">Opening the book…</p>';
   let b=openBook&&openBook.id===id?openBook:null;if(!b){try{b=await bookGet(id);}catch(e){}}
-  if(route.name!=='book'||route.arg!==id)return;if(!b){v.innerHTML='<p>That book isn\'t on this phone anymore.</p><div class="row"><button class="btn ghost" onclick="go(\'section\',\'bookshelf\')">‹ Back to the shelf</button></div>';return;}
+  if(route.name!=='book'||route.arg!==id)return;if(!b){v.innerHTML='<p>That book isn\'t on this phone anymore.</p><div class="row"><button class="btn ghost" onclick="go(\'section\',\'bookshelf\')">‹ Back to the library</button></div>';return;}
   openBook=b;const i=Math.min(bookPos(id),b.chapters.length-1),ch=b.chapters[i],last=b.chapters.length-1;
   const bar=`<div class="row bookbar"><button class="btn ghost" ${i?'':'disabled'} onclick="bookGo(${i-1})">‹</button><select class="f" onchange="bookGo(+this.value)">${b.chapters.map((c,k)=>`<option value="${k}" ${k===i?'selected':''}>${k+1}. ${esc(c.title.slice(0,70))}</option>`).join('')}</select><button class="btn ghost" ${i<last?'':'disabled'} onclick="bookGo(${i+1})">›</button></div>`;
   v.innerHTML=`<div class="secthead">${emb('bookshelf')}</div><article class="illum" style="text-align:center"><h1>${esc(b.title)}</h1>${b.author?`<p style="color:var(--muted);font-style:italic">${esc(b.author)}</p>`:''}</article>
@@ -795,7 +802,7 @@ async function renderBook(id){const v=document.getElementById('view');if(!openBo
   ${bar}<div class="row">${readBtn('bookText')}<button class="btn ghost" onclick="bookEntry()">✦ Make an entry from this</button><button class="btn ghost" onclick="bookAsk()">Ask ${bl().systemPrompt?'Bloodink':''} about this</button></div>
   <article class="illum booktext" id="bookText"><h2>${esc(ch.title)}</h2>${paras(ch.text,bookMark)}</article>${bar}
   <div class="box"><h3>Find in this book</h3><div class="row" style="margin:0"><input class="f" id="bfind" style="flex:1" placeholder="A word or a phrase" onkeydown="if(event.key==='Enter')bookFind()"><button class="mic" onclick="micInto('bfind',this)">🎙️</button><button class="btn" onclick="bookFind()">Find</button></div><div id="bfres"></div></div>
-  <div class="row"><button class="btn ghost" onclick="go('section','bookshelf')">‹ Back to the shelf</button><button class="btn ghost" onclick="removeBook('${b.id}')">Take it off this phone</button></div>`;
+  ${shelvesBox(b)}<div class="row">${backShelf()}<button class="btn ghost" onclick="removeBook('${b.id}')">Take it off this phone</button></div>`;
   if(bookMark){const mk=document.querySelector('#bookText mark');if(mk)setTimeout(()=>mk.scrollIntoView({block:'center'}),60);bookMark='';}}
 function bookGo(k){if(!openBook)return;stopReading();bookSel='';setBookPos(openBook.id,Math.max(0,Math.min(k,openBook.chapters.length-1)));renderBook(openBook.id).then(()=>{const t=document.getElementById('bookText');if(t)t.scrollIntoView({block:'start'});});}
 function openBookAt(id,k,mark){setBookPos(id,k||0);bookMark=mark||'';if(route.name==='book'&&route.arg===id){stopReading();renderBook(id);}else go('book',id);}
@@ -881,33 +888,64 @@ function sepEntry(){const s=sepOpen;if(!s)return;const sel=bookSel;const pick=SE
 
 function refsView(){
   const gha=GHA.map((g,i)=>{const got=ghaBook(i);return `<div class="card" style="cursor:default"><h3>Volume ${g.n}: ${esc(g.t)}</h3>${g.ed?`<p>${esc(g.ed)}</p>`:''}<div class="row">${got?`<button class="btn" onclick="go('book','${got.id}')">Open it</button>`:`<a class="btn ghost" target="_blank" rel="noopener" href="${ghaUrl(g)}">1. Get it from UNESCO</a>${ghaFileBtn(i)}`}</div></div>`;}).join('');
-  return `<div class="secthead">${emb('bookshelf')}</div><article class="illum" style="text-align:center"><h1>The encyclopedias</h1></article>
-  <p class="intro">The reference sets that hold the rest up. UNESCO's History of Africa comes in whole, to read and hear here. The Stanford Encyclopedia opens on its own site. Britannica and the Encyclopedia of Religion aren't free, so they stay as titles with the way to reach them.</p><div class="rule">✦</div>
-  <h2 class="shelf">UNESCO General History of Africa</h2>
-  <p>Eleven volumes, written mostly by African historians, given away by UNESCO under an open licence (CC BY-SA 3.0 IGO). Each volume is a real book of 800 to 1,100 pages.</p>
-  <p class="m">How to bring one in: tap <b>Get it from UNESCO</b>, wait for the book to show under Full text, and tap the <b>Download</b> arrow above its pages. Then come back here and tap <b>Add this volume's file</b> and pick the PDF from your Downloads. Corpus Mundi reads every page out of it, so a whole volume takes a minute or two. After that it reads aloud, searches, and works offline.</p>
+  return `<div class="secthead">${emb('bookshelf')}</div><article class="illum" style="text-align:center"><h1>UNESCO General History of Africa</h1></article>
+  <p class="intro">Eleven volumes, written mostly by African historians, given away by UNESCO under an open licence (CC BY-SA 3.0 IGO). Each volume is a real book of 800 to 1,100 pages. A volume is in your library only once you've added its file.</p><div class="rule">✦</div>
+  <p class="m">How to bring one in: tap <b>Get it from UNESCO</b>, wait for the book to show under Full text, and tap the <b>Download</b> arrow above its pages. Then come back here and tap <b>Add this volume's file</b> and pick the PDF from your Downloads. Corpus Mundi reads every page out of it, so a whole volume takes a minute or two. After that it reads aloud, searches, and works offline, and it sits on the World history shelf.</p>
   ${gha}
-  <h2 class="shelf">Stanford Encyclopedia of Philosophy</h2>
-  <p>Free, and every entry is written and reviewed by scholars. Its rules keep the entries on its own site, and it won't let other apps read them in, so each one opens there in your browser.</p>
-  ${SEP_PICKS.map(p=>`<a class="card" style="display:block;text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${SEP}entries/${p[0]}/"><h3>${esc(p[1])} ↗</h3><p>for ${esc(sectionTitle(p[2]))}</p></a>`).join('')}
-  <div class="row" style="margin:0"><input class="f" id="sepq" placeholder="A subject, or paste an SEP link" style="flex:1" onkeydown="if(event.key==='Enter')sepGo()"><button class="mic" onclick="micInto('sepq',this)">🎙️</button><button class="btn" onclick="sepGo()">Go</button></div>
-  <small class="m">Opens the Stanford Encyclopedia's own search.</small>
-  <h2 class="shelf">Not free</h2>
-  <div class="card" style="cursor:default"><h3>Encyclopaedia Britannica</h3><p>The current edition lives online. Many articles open free on its site, and the full set is by subscription. Many public libraries give card holders full access to Britannica.</p><div class="row"><a class="btn ghost" target="_blank" rel="noopener" href="https://www.britannica.com/">Open Britannica</a></div></div>
-  <div class="card" style="cursor:default"><h3>Encyclopedia of Religion, 2nd edition</h3><p>Edited by Lindsay Jones, Macmillan Reference, 2005, in fifteen volumes. Not free. Many public libraries carry it through Gale eBooks, which your library card may open.</p><div class="row"><a class="btn ghost" target="_blank" rel="noopener" href="https://openlibrary.org/isbn/9780028659824">Find it in a library</a></div></div>
-  <div class="row"><button class="btn ghost" onclick="go('section','bookshelf')">‹ Back to the shelf</button></div>`;}
+  <div class="row"><button class="btn ghost" onclick="go('section','bookshelf')">‹ Back to the library</button></div>`;}
+
+// ── Shelves: every side has its own shelf of real books. Titles without the book live apart, in Recommended reading ──
+const REC_SIDES={'bookshelf-faces-and-bodies':['human','body'],'bookshelf-emotional-logic-and-the-mind':['human'],'bookshelf-nature-and-sky':['nature','sky'],'bookshelf-societies-and-the-sacred':['societies','metaphysical'],'lorenz-books':['nature','human'],'bookshelf-encyclopedia-sets':[]};
+const REC_PAID=[
+ {t:'Encyclopaedia Britannica',sides:[],p:'The current edition lives online. Many articles open free on its site, and the full set is by subscription. Many public libraries give card holders full access.',href:'https://www.britannica.com/',btn:'Open Britannica'},
+ {t:'Encyclopedia of Religion, 2nd edition',sides:['metaphysical','societies'],p:'Edited by Lindsay Jones, Macmillan Reference, 2005, in fifteen volumes. Not free. Many public libraries carry it through Gale eBooks, which your library card may open.',href:'https://openlibrary.org/isbn/9780028659824',btn:'Find it in a library'}];
+function isRec(e){return !!e&&e.section==='bookshelf'&&(Object.prototype.hasOwnProperty.call(REC_SIDES,e.id)||!!e.book);}
+function recSides(e){return REC_SIDES[e.id]||(e.book&&e.book.side?[e.book.side]:[]);}
+function bookShelves(b){if(!b)return [];if(Array.isArray(b.shelves))return b.shelves;return b.side&&b.side!=='bookshelf'?[b.side]:[];}
+function shelfSecs(){return SEED.sections.filter(s=>s.id!=='bookshelf');}
+let lastShelf='bookshelf';
+function backShelf(){return `<button class="btn ghost" onclick="go('section','${lastShelf}')">‹ Back to ${lastShelf==='bookshelf'?'the library':esc(sectionTitle(lastShelf))}</button>`;}
+function bookCard(b){return `<div class="card" onclick="go('book','${b.id}')"><h3>${esc(b.title)}<span class="badge">${b.source==='free'?'free book':'your copy'}</span></h3><p>${esc(b.author)}${b.author?' · ':''}${b.chapters} part${b.chapters===1?'':'s'}${b.pos?` · you're on part ${b.pos+1}`:''}</p></div>`;}
+function shelfBlock(id){const all=books(),on=all.filter(b=>bookShelves(b).includes(id)),off=all.length-on.length;setTimeout(checkBookList,0);
+  return `<div class="box libbox"><h3>📚 Books on this shelf</h3><small class="m">Whole books you have here, to read, hear and search. They stay on this phone.</small>
+  ${on.length?on.map(bookCard).join(''):'<p class="m" style="font-style:italic">No books on this shelf yet.</p>'}
+  <div class="row">${bookFileBtn('＋ Add a book file',id)}${off?`<button class="btn ghost" onclick="shelfPick('${id}')">＋ Put a book from your library here</button>`:''}</div><div id="shelfPick"></div></div>`;}
+function shelfPick(id){const el=document.getElementById('shelfPick');if(!el)return;const off=books().filter(b=>!bookShelves(b).includes(id));
+  el.innerHTML=off.length?`<small class="m">Tap a book to put it on this shelf.</small>`+off.map(b=>`<div class="card" onclick="shelveBook('${b.id}','${id}',true)"><h3>＋ ${esc(b.title)}</h3><p>${esc(b.author||'')}</p></div>`).join(''):'';}
+async function shelveBook(bid,id,on){const l=books(),m=l.find(b=>b.id===bid);if(!m)return;const s=bookShelves(m).filter(x=>x!==id);if(on)s.push(id);m.shelves=s;saveBooks(l);
+  try{const b=await bookGet(bid);if(b){b.shelves=s;await bookPut(b);}}catch(e){}if(openBook&&openBook.id===bid)openBook.shelves=s;
+  toast(on?'On the '+sectionTitle(id)+' shelf':'Taken off the '+sectionTitle(id)+' shelf');render();}
+function shelvesBox(b){const sh=bookShelves(b);return `<div class="box"><h3>Which shelves</h3><small class="m">Tap a side to put this book on its shelf, or tap again to take it off. It stays in your library either way.</small><div class="chips">${shelfSecs().map(s=>{const on=sh.includes(s.id);return `<button class="chip ${on?'on':''}" onclick="shelveBook('${b.id}','${s.id}',${!on})">${esc(s.title)}</button>`;}).join('')}</div></div>`;}
+function recItems(id){const out=[];
+  allEntries().filter(e=>isRec(e)&&!e.deleted).forEach(e=>{const s=recSides(e);if(id==null?!s.length:s.includes(id))out.push(`<div class="card rec" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}<span class="badge">${e.book?'title only':'titles only'}</span></h3><p>${esc(plain(e.body)).slice(0,140)}…</p></div>`);});
+  REC_PAID.filter(r=>id==null?!r.sides.length:r.sides.includes(id)).forEach(r=>out.push(`<div class="card rec" style="cursor:default"><h3>${esc(r.t)}<span class="badge">not free</span></h3><p>${esc(r.p)}</p><div class="row"><a class="btn ghost" target="_blank" rel="noopener" href="${r.href}">${esc(r.btn)}</a></div></div>`));
+  if(id!=null)SEP_PICKS.filter(p=>p[2]===id).forEach(p=>out.push(`<a class="card rec" style="display:block;text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${SEP}entries/${p[0]}/"><h3>${esc(p[1])} ↗<span class="badge">online only</span></h3><p>A Stanford Encyclopedia of Philosophy entry. It opens on that site, not here.</p></a>`));
+  return out;}
+function recBlock(id){const it=recItems(id);
+  return `<div class="recbox"><h2 class="shelf">Recommended reading</h2><p class="m">Titles only. These books aren't in your library, so nothing here opens as a book. To read one in Corpus Mundi, add your own copy's file to the shelf above.</p>${it.join('')||'<p class="m" style="font-style:italic">Nothing recommended for this side yet.</p>'}<div class="row"><button class="btn ghost" onclick="go('recs')">All recommended reading</button><button class="btn ghost" onclick="go('recs','${id}')">＋ Note a title for this side</button></div></div>`;}
+function recsView(pre){const secs=shelfSecs(),gen=recItems(null);
+  if(pre)setTimeout(()=>{const b=document.getElementById('noteTitleBox');if(b)b.scrollIntoView({block:'center'});},60);
+  return `<div class="secthead">${emb('bookshelf')}</div><article class="illum" style="text-align:center"><h1>Recommended reading</h1></article>
+  <p class="intro">Titles only. None of these books are in your library; they're here so you know what's worth finding. To read one in Corpus Mundi, get the book as a file and add it to a shelf.</p><div class="rule">✦</div>
+  ${gen.length?`<h2 class="shelf">For every side</h2>${gen.join('')}`:''}
+  ${secs.map(s=>{const it=recItems(s.id);return it.length?`<h2 class="shelf">${esc(s.title)}</h2>${it.join('')}`:'';}).join('')}
+  <h2 class="shelf">Search the Stanford Encyclopedia</h2><div class="row" style="margin:0"><input class="f" id="sepq" placeholder="A subject, or paste an SEP link" style="flex:1" onkeydown="if(event.key==='Enter')sepGo()"><button class="mic" onclick="micInto('sepq',this)">🎙️</button><button class="btn" onclick="sepGo()">Go</button></div><small class="m">Free and scholarly. Its rules keep entries on its own site, so this opens its search there.</small>
+  <div class="box" id="noteTitleBox"><h3>Note a title</h3><small class="m">For a book you don't have as a file. It goes here in Recommended reading, never in your library, with room for your notes.</small>
+  <input class="f" id="bkTitle" placeholder="Title" style="margin-top:8px"><input class="f" id="bkAuthor" placeholder="Author" style="margin-top:8px"><select class="f" id="bkSide" style="margin-top:8px"><option value="">For every side</option>${secs.map(s=>`<option value="${s.id}" ${s.id===pre?'selected':''}>For ${esc(s.title)}</option>`).join('')}</select><textarea id="bkWhy" placeholder="What it gives your writing"></textarea><div class="row"><button class="mic" onclick="micInto('bkWhy',this)">🎙️</button><button class="btn" onclick="saveBook()">Add to recommended reading</button></div></div>
+  <div class="row"><button class="btn ghost" onclick="go('section','bookshelf')">‹ Back to the library</button></div>`;}
 
 // Bloodink on every page: a drop of ink in the corner opens a talk that knows which page you're on.
 let dchat=[],drawerOpen=false,dBusy=false;
-function pageLabel(){const r=route;if(r.name==='book')return openBook&&openBook.id===r.arg?openBook.title:'A book';if(r.name==='library')return 'Free classics';if(r.name==='refs')return 'The encyclopedias';if(r.name==='sep')return sepOpen&&sepOpen.slug===r.arg?sepOpen.title+' (Stanford Encyclopedia)':'Stanford Encyclopedia of Philosophy';if(r.name==='entry'){const e=entry(r.arg);return e?e.title:'';}if(r.name==='section')return sectionTitle(r.arg);if(r.name==='people'){const p=people(r.arg);return p?p.name:'';}return {home:'The front page',ask:'Ask',memories:'Memories',add:'Adding an entry',share:'Something you shared',settings:'Settings',search:'Search'}[r.name]||'';}
+function pageLabel(){const r=route;if(r.name==='book')return openBook&&openBook.id===r.arg?openBook.title:'A book';if(r.name==='library')return 'Free classics';if(r.name==='refs')return 'UNESCO General History of Africa';if(r.name==='recs')return 'Recommended reading';if(r.name==='sep')return sepOpen&&sepOpen.slug===r.arg?sepOpen.title+' (Stanford Encyclopedia)':'Stanford Encyclopedia of Philosophy';if(r.name==='entry'){const e=entry(r.arg);return e?e.title:'';}if(r.name==='section')return sectionTitle(r.arg);if(r.name==='people'){const p=people(r.arg);return p?p.name:'';}return {home:'The front page',ask:'Ask',memories:'Memories',add:'Adding an entry',share:'Something you shared',settings:'Settings',search:'Search'}[r.name]||'';}
 function pageContext(){const r=route;
   if(r.name==='entry'){const e=entry(r.arg);if(!e)return '';const notes=notesFor(e.id).map(n=>'- '+n.text).join('\n');return `"${e.title}" (${sectionTitle(e.section)}${e.mine&&sourceLine(e)?'; '+sourceLine(e):''})\n${String(e.body||'').slice(0,7000)}${notes?'\n\nHer notes on it:\n'+notes:''}`;}
-  if(r.name==='section'){const es=allEntries().filter(e=>e.section===r.arg&&!e.deleted);return `The "${sectionTitle(r.arg)}" side of the encyclopedia. Its pages: ${es.map(e=>e.title).join('; ')||'none yet'}`;}
+  if(r.name==='section'){const lb=books();if(r.arg==='bookshelf')return `Her library in Corpus Mundi, the whole books on her phone: ${lb.map(b=>b.title+(b.author?' by '+b.author:'')).join('; ')||'none yet'}. Titles she doesn't have are kept apart in Recommended reading.`;const es=allEntries().filter(e=>e.section===r.arg&&!e.deleted&&!isRec(e));const sb=lb.filter(b=>bookShelves(b).includes(r.arg));return `The "${sectionTitle(r.arg)}" side of the encyclopedia. Its pages: ${es.map(e=>e.title).join('; ')||'none yet'}. Whole books on its shelf: ${sb.map(b=>b.title).join('; ')||'none yet'}`;}
   if(r.name==='people'){const p=people(r.arg);return p?`Her own people "${p.name}" in the Eighth Sphere. Their pages: ${live(mine.entries).filter(e=>e.people===p.id).map(e=>e.title).join('; ')||'none yet'}`:'';}
   if(r.name==='book'&&openBook&&openBook.id===r.arg){const c=openBook.chapters[Math.min(bookPos(r.arg),openBook.chapters.length-1)];return `The book "${openBook.title}"${openBook.author?' by '+openBook.author:''}, which she is reading inside Corpus Mundi (${openBook.source==='free'?'a free public-domain text':'her own copy'}). The part she has open, "${c.title}":\n${c.text.slice(0,7000)}${bookSel?`\n\nThe passage she has selected: "${bookSel.slice(0,1500)}"`:''}`;}
   if(r.name==='sep'&&sepOpen&&sepOpen.slug===r.arg)return `The Stanford Encyclopedia of Philosophy entry "${sepOpen.title}"${sepOpen.by?' by '+sepOpen.by:''}, which she is reading inside Corpus Mundi:\n${sepOpen.text.slice(0,7000)}${bookSel?`\n\nThe passage she has selected: "${bookSel.slice(0,1500)}"`:''}`;
-  if(r.name==='refs')return 'The encyclopedias page of her Bookshelf: the UNESCO General History of Africa (11 volumes, free), Stanford Encyclopedia of Philosophy entries ('+SEP_PICKS.map(p=>p[1]).join(', ')+'), and Britannica and the Encyclopedia of Religion as titles. Volumes she has added: '+(GHA.filter((g,i)=>ghaBook(i)).map(g=>g.n).join(', ')||'none yet');
-  if(r.name==='library')return 'The free classics page of her Bookshelf, with: '+FREE.map(f=>f.title+' by '+f.author).join('; ');
+  if(r.name==='refs')return 'The UNESCO General History of Africa page of her library (11 free volumes she downloads and adds). Volumes she has added: '+(GHA.filter((g,i)=>ghaBook(i)).map(g=>g.n).join(', ')||'none yet');
+  if(r.name==='recs')return 'Her Recommended reading: titles only, books that are NOT in her library: '+allEntries().filter(e=>isRec(e)&&!e.deleted).map(e=>e.title).join('; ')+'; Britannica; Encyclopedia of Religion 2nd ed; Stanford Encyclopedia entries '+SEP_PICKS.map(p=>p[1]).join(', ');
+  if(r.name==='library')return 'The free classics page of her library, with books she can download: '+FREE.map(f=>f.title+' by '+f.author).join('; ');
   if(r.name==='home')return 'The front page of Corpus Mundi, with all its sides: '+SEED.sections.map(s=>s.title).join(', ');
   return '';}
 function toggleDrawer(){drawerOpen=!drawerOpen;renderDrawer();if(drawerOpen)setTimeout(()=>{const t=document.getElementById('dText');if(t&&!('ontouchstart' in window))t.focus();},30);}
@@ -1148,7 +1186,7 @@ function eighthView(){
   const intro=live(mine.entries).find(e=>e.id==='eighth-intro');
   return `<div class="secthead">${emb('eighth')}</div><article class="illum" style="text-align:center"><h1>The Eighth Sphere</h1></article><div class="intro"><p>${esc(EIGHTH.intro)}</p></div><div class="rule">✦</div>`+
   `<div class="card worldintro" onclick="openIntro()"><h3>What the Eighth Sphere is</h3><p>${intro&&intro.body?esc(plain(intro.body)).slice(0,220)+'…':'<i>Empty, waiting for you. What the sphere is, what it promises from outside, and what it does once you are in.</i>'}</p></div>`+
-  rootsShelf()+
+  rootsShelf()+shelfBlock('eighth')+
   `<h2 class="shelf">Peoples</h2><div class="grid">`+peoples().map(p=>`<div class="card sidecard look-${esc(p.look||'silk')}" onclick="go('people','${p.id}')">${emb('eighth')}<h3>${esc(p.name)}</h3><span class="count">${live(mine.entries).filter(e=>e.section==='eighth'&&e.people===p.id).length} PAGES</span></div>`).join('')+
   `<div class="card sidecard addpeople" onclick="addPeople()"><h3>＋ Add a people</h3><p>Each people gets its own section and its own look.</p></div></div>`+
   `<h2 class="shelf" style="margin-top:26px">The whole world</h2>`+worldList(W_KINDS,'')+linkedFrom(null);
