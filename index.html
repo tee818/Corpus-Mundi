@@ -373,7 +373,7 @@ function sectionView(id){
   es.map(e=>{const n=notesFor(e.id).length;return `<div class="card" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}${e.mine?'<span class="badge">yours</span>':''}${n?`<span class="badge">${n} note${n>1?'s':''}</span>`:''}</h3><p>${e.mine&&sourceLine(e)?esc(sourceLine(e))+' · ':''}${esc(plain(e.body)).slice(0,150)}…</p></div>`;}).join('')+
   `<div class="row"><button class="btn ghost" onclick="go('add','${id}')">＋ New entry in ${esc(s.title)}</button></div>`;
 }
-function plain(t){return String(t||'').replace(/\[\[([^\]]+)\]\]/g,'$1').replace(/(^|\n)\s*[-•]\s+/g,'$1').replace(/[#*|\[\]()_]/g,' ').replace(/\s+/g,' ').replace(/\s+([:;,.!?])/g,'$1').trim();}
+function plain(t){return String(t||'').replace(/(^|\n)\s*\|?[\s:|-]*-{3,}[\s:|-]*(?=\n|$)/g,'$1').replace(/\[\[([^\]]+)\]\]/g,'$1').replace(/(^|\n)\s*[-•]\s+/g,'$1').replace(/[#*|\[\]()_]/g,' ').replace(/\s+/g,' ').replace(/\s+([:;,.!?])/g,'$1').trim();}
 function sourceLine(e){if(!e||!e.source)return '';const k={observation:'My own observation',teacher:'Taught by my teacher',book:'From a book',other:'From'}[e.source.kind]||'From';return k+(e.source.detail?(e.source.kind==='other'?' ':': ')+e.source.detail:'')+(e.source.date?' · '+e.source.date:'');}
 function entryView(id){
   const e=entry(id);if(!e)return '<p>That entry isn\'t here.</p>';
