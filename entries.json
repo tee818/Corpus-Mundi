@@ -6,7 +6,7 @@
    "id": "human",
    "title": "Human",
    "intro": "Faces, bodies, minds and the logic underneath feeling. Every entry here is a tool for writing people (and Weavers) whose reactions feel true.",
-   "cover": "Human eye"
+   "cover": "File:Human eye close up, anterior view.jpg"
   },
   {
    "id": "nature",
@@ -754,6 +754,96 @@
     "Shamanism"
    ],
    "order": 29,
+   "seed": true
+  },
+  {
+   "id": "eighth-roots-overview",
+   "section": "metaphysical",
+   "roots": "eighth",
+   "title": "The eighth sphere: what the name has meant",
+   "order": 10,
+   "body": "For a long time, seven was the number of the heavens: the seven moving lights of the old sky (Moon, Mercury, Venus, Sun, Mars, Jupiter, Saturn), each riding its own sphere. So the eighth was always the place past the seven. What it held changed with who was speaking.\n\n- **The fixed stars** (ancient and medieval astronomy): the eighth sphere was simply the firmament, the shell of stars beyond the planets. See [[The eighth heaven of the fixed stars]].\n- **The eighth heaven** (Hermetic and Gnostic writings): the soul climbs through the seven planetary spheres, shedding something at each, and the eighth is where freedom begins. See [[The Ogdoad: the eighth heaven of the soul]].\n- **The Ogdoad of Hermopolis** (ancient Egypt): eight first gods of the waters before creation. See [[The Ogdoad of Hermopolis]].\n- **The eighth sphere of Theosophy** (1880s): a place outside the cycle of evolution where hopelessly lost souls dissolve, often tied to the Moon. See [[The eighth sphere in Theosophy]].\n- **Rudolf Steiner's eighth sphere** (1915): a counterfeit world built out of stolen earthly substance, reached through visions. See [[Rudolf Steiner's eighth sphere]].\n\nNotice the split. In the older line the eighth is a liberation, the door out of the planets' grip. In the occult line of the 1880s and after, it is a trap: the place you fall out of the circuit and are not returned. A world built on the name can carry both at once: a sphere that promises freedom from outside and works as a snare once you're in.",
+   "pictures": [
+    "Celestial spheres"
+   ],
+   "seed": true
+  },
+  {
+   "id": "eighth-roots-fixed-stars",
+   "section": "metaphysical",
+   "roots": "eighth",
+   "title": "The eighth heaven of the fixed stars",
+   "order": 11,
+   "body": "In the cosmos of Ptolemy (2nd century CE) and the medieval thinkers who followed him, Earth sat still at the centre, wrapped in nested crystal spheres. Seven carried the planets. The eighth carried every star, all turning together, which is why the stars were called *fixed*: they never moved against each other, only with the whole sky.\n\nLater writers added more spheres beyond it: a ninth, the Primum Mobile, that sets everything turning, and past that the Empyrean, the heaven of pure light.\n\nDante's *Paradiso* (written about 1316 to 1321) climbs through these spheres. He enters the eighth, the starry heaven, through his own birth sign, Gemini, and there he is examined on faith, hope and love, and looks back down through all seven spheres to see the Earth small and poor below him (cantos 22 to 27).\n\nFor writing: the eighth sphere here is a vantage point. From it, everything below looks small and settled.",
+   "pictures": [
+    "Fixed stars",
+    "Paradiso (Dante)"
+   ],
+   "seed": true
+  },
+  {
+   "id": "eighth-roots-ogdoad-gnostic",
+   "section": "metaphysical",
+   "roots": "eighth",
+   "title": "The Ogdoad: the eighth heaven of the soul",
+   "order": 12,
+   "body": "*Ogdoad* is Greek for \"the group of eight.\"\n\nIn the **Poimandres**, the first treatise of the *Corpus Hermeticum* (Greek, probably 1st to 3rd century CE), the dying soul rises up through the seven planetary spheres. At each one it gives back a power the planet lent it, such as deceit, arrogance or greed. Stripped of all seven, it reaches the eighth, where it joins the powers singing to God.\n\nThe **Discourse on the Eighth and Ninth**, a Hermetic text found among the Nag Hammadi codices in Egypt in 1945 (Codex VI, tractate 6), shows a teacher leading a student through prayer into a vision of the eighth and ninth spheres. The student sees, and falls silent, and sings.\n\nIn some **Gnostic** systems the seven planetary rulers (archons) are jailers who keep souls bound to the body and to fate, and the Ogdoad is the realm above their reach. In the Valentinian school, the Ogdoad is also the first eight powers that pour out of the hidden God.\n\nFor writing: here the eighth is escape and homecoming, earned by giving up what the seven gave you.",
+   "pictures": [
+    "Hermes Trismegistus",
+    "Nag Hammadi library"
+   ],
+   "seed": true
+  },
+  {
+   "id": "eighth-roots-hermopolis",
+   "section": "metaphysical",
+   "roots": "eighth",
+   "title": "The Ogdoad of Hermopolis",
+   "order": 13,
+   "body": "In the city the Greeks called Hermopolis (Egyptian Khemenu, \"Eight-town\"), priests taught that before the world there were eight gods in four pairs, living in the dark endless water.\n\n- **Nu and Naunet:** the primeval waters.\n- **Heh and Hauhet:** endlessness.\n- **Kek and Kauket:** darkness.\n- **Amun and Amaunet:** hiddenness. (Some lists name other gods in this place.)\n\nThe males were shown with frogs' heads and the females with snakes' heads, creatures of the wet, first mud. Together they raised the first mound of land out of the water, and from it the sun was born.\n\nFor writing: an eight that comes *before* creation, from deep, dark water and hidden things.",
+   "pictures": [
+    "Ogdoad (Egyptian)",
+    "Hermopolis"
+   ],
+   "seed": true
+  },
+  {
+   "id": "eighth-roots-theosophy",
+   "section": "metaphysical",
+   "roots": "eighth",
+   "title": "The eighth sphere in Theosophy",
+   "order": 14,
+   "body": "The phrase as an occult term comes from the Theosophical Society in the 1880s.\n\nA. P. Sinnett's *Esoteric Buddhism* (1883), built on letters he said came from hidden teachers called the Mahatmas, taught that souls evolve through a chain of seven globes. Out of that circuit lies the eighth sphere. A personality that has cut itself off completely from its higher self, a soul with nothing left to save, sinks there and is broken down. Sinnett called it the place from which no traveller returns, and stressed that it is very rare.\n\nThe Mahatma letters speak of \"failures of nature\" being remodelled there. Theosophists often placed it in or around the Moon, a dead world outside the seven. C. W. Leadbeater later called the Moon a dead end, and said that what falls into the eighth sphere is broken into its elements and used again.\n\nHelena Blavatsky said in *The Secret Doctrine* (1888) that Sinnett had spoken too freely and too confidently, that the subject was a guarded occult secret, and that \"the less said the better.\"\n\nFor writing: a sphere outside the cycle, tied to the Moon, a place of unmaking where what falls in is taken apart and remade.",
+   "pictures": [
+    "Helena Blavatsky",
+    "Moon"
+   ],
+   "seed": true
+  },
+  {
+   "id": "eighth-roots-steiner",
+   "section": "metaphysical",
+   "roots": "eighth",
+   "title": "Rudolf Steiner's eighth sphere",
+   "order": 15,
+   "body": "Rudolf Steiner, who founded Anthroposophy after leaving the Theosophists, took up the eighth sphere in lectures in Dornach, Switzerland, in October 1915. They are published as *The Occult Movement in the Nineteenth Century* (GA 254). He said Sinnett had taken it too literally, as a material place in the Moon.\n\nIn Steiner's picture, the world evolves through seven great stages, which he named Saturn, Sun, Moon, Earth, Jupiter, Venus and Vulcan. The eighth sphere stands apart from all seven. It is not made of matter, and you can't find it with the senses. You can only perceive it through visions.\n\nHe said two spirits of temptation build it: **Lucifer**, who pulls people up into pride, fantasy and false light, and **Ahriman**, who pulls them down into cold, dead materialism. They snatch mineral substance from the Earth and turn it into imagination, making a kind of counterfeit world out of thickened visions. It is linked with leftovers of the old Moon stage. The danger, he said, is that what they take from Earth, and from people, is lost into that sphere instead of going on with evolution.\n\nFor writing: a stolen world, built out of what was taken from Earth, beautiful to vision and empty of the mineral, solid weight of real things. The promise is spirit. The truth is theft.",
+   "pictures": [
+    "Rudolf Steiner",
+    "Goetheanum"
+   ],
+   "seed": true
+  },
+  {
+   "id": "bookshelf-encyclopedia-sets",
+   "section": "bookshelf",
+   "title": "Encyclopedia sets to collect",
+   "order": 9,
+   "body": "Great sets from around the world, old and new. The old ones are free to read online and some come in reprint sets; the newer ones are the beautiful ones to own.\n\n| Set | When | Why it's worth having |\n| --- | --- | --- |\n| Pliny the Elder, *Natural History* | 77 CE | 37 books on stars, animals, plants, stones and medicine, half fact and half wonder. Free online in English |\n| Isidore of Seville, *Etymologies* | about 630 | Twenty books explaining the world through the roots of words; the encyclopedia of the Middle Ages |\n| *Yongle Encyclopedia* (China) | 1408 | Over 11,000 volumes by about 2,000 scholars; only around 400 survive |\n| Al-Nuwayri, *The Ultimate Ambition in the Arts of Erudition* (Egypt) | 1300s | The sky, humans, animals, plants and history in one Arabic set; a Penguin Classics selection came out in 2016 |\n| *Sancai Tuhui* (China) | 1609 | Illustrated: heaven, earth and humans, with strange creatures |\n| Terajima Ryōan, *Wakan Sansai Zue* (Japan) | 1712 | Illustrated, with animals, plants and yōkai side by side |\n| Diderot and d'Alembert, *Encyclopédie* (France) | 1751 to 1772 | 28 volumes with famous plates of every craft, weaving included. Free online in French and in a growing English translation |\n| *Encyclopaedia Britannica*, 11th edition | 1910 to 1911 | 29 volumes, free on Wikisource. Gorgeous prose, and badly racist in places |\n| *Man, Myth and Magic* | 1970 to 1972 | An illustrated encyclopedia of the supernatural, sold in weekly parts, later bound in sets. Easy to find secondhand |\n| Time-Life, *Mysteries of the Unknown* | 1987 to 1991 | 33 small illustrated books on the occult, dreams, psychic powers and lost lands |\n| *Africana* (Appiah and Gates) | 1999, 2nd ed. 2005 | The encyclopedia of the African and African American experience, carrying out W. E. B. Du Bois's dream of an *Encyclopedia Africana* |\n| DK and Smithsonian visual encyclopedias | now | *Natural History*, *The Human Body Book* and others: full of pictures, and good for learning by looking |\n\nNone of these are marked as yours yet. Edit this page to note the ones you own as they come home.",
+   "pictures": [
+    "Naturalis Historiae",
+    "Encyclopédie",
+    "Wakan Sansai Zue"
+   ],
    "seed": true
   }
  ]

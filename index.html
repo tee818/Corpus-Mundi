@@ -100,6 +100,19 @@ textarea{min-height:100px;resize:vertical}
 .chat .me{background:rgba(165,140,224,.12);border:1px solid rgba(165,140,224,.3);margin-left:14%;white-space:pre-wrap}
 .chat .it{background:rgba(27,21,35,.9);border:1px solid var(--line);margin-right:6%}
 .chat .src{font-size:13px;color:var(--muted);margin-top:8px;font-style:italic}
+.dchat{flex:1;overflow-y:auto;min-height:80px;margin:0}
+.dchat .msg{border-radius:10px;padding:9px 12px;margin:8px 0;font-size:15.5px}
+#blFab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:40;width:58px;height:58px;border-radius:50%;border:1px solid rgba(224,64,94,.7);background:radial-gradient(circle at 35% 30%,#5a1626,#1a0a10 70%);cursor:pointer;display:grid;place-items:center;padding:0;animation:inkpulse 4.2s ease-in-out infinite;box-shadow:0 8px 28px -8px rgba(224,64,94,.7)}
+#blFab svg{width:26px;height:26px}#blFab.on{animation:none;opacity:.85}
+@keyframes inkpulse{0%,100%{box-shadow:0 0 0 0 rgba(224,64,94,.35),0 8px 28px -8px rgba(224,64,94,.7)}50%{box-shadow:0 0 0 11px rgba(224,64,94,0),0 8px 28px -8px rgba(224,64,94,.7)}}
+.drawer{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:41;width:min(420px,calc(100vw - 24px));max-height:min(72vh,640px);display:none;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 60px -12px rgba(0,0,0,.85);padding:12px 12px 8px}
+.drawer.open{display:flex}.drawer textarea{min-height:60px;margin-top:6px}.drawer .row{margin:6px 0 0;flex-wrap:nowrap}.drawer .row select{flex:1;min-width:0;font-size:13px;padding:6px}
+.dhead{display:flex;align-items:center;gap:8px}.dhead b{font-family:var(--caps);letter-spacing:.12em;color:#e0405e;font-size:14px}.dhead .m{flex:1;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.typing{color:var(--muted);font-style:italic}
+#view{padding-bottom:84px}
+.shimg{max-width:100%;max-height:60vh;border-radius:10px;border:1px solid var(--line);display:block;margin:10px auto}
+.shcap{border-left:2px solid var(--violet);padding:4px 12px;color:var(--muted);font-style:italic;margin:10px 0}
+@media (prefers-reduced-motion:reduce){#blFab{animation:none}}
 .label{font-family:var(--caps);font-size:11.5px;letter-spacing:.12em;color:var(--goldd);margin:16px 0 6px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:#2a2036;border:1px solid var(--goldd);color:var(--gold2);padding:10px 18px;border-radius:999px;font-size:15px;z-index:20;max-width:90vw;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .box{background:rgba(27,21,35,.85);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:14px 0}
@@ -218,6 +231,8 @@ body.home #weave{opacity:1}
 <g id="e-eighth" fill="none" stroke="#d8b25e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 4l5 17 17-5-12 13 13 12-17-4-6 17-5-17-17 5 12-13L9 17l17 4z"/><circle cx="32" cy="32" r="18" stroke-opacity=".45"/><circle cx="32" cy="32" r="10" stroke-opacity=".45"/><path d="M32 14v36M14 32h36M19 19l26 26M45 19L19 45" stroke-opacity=".35"/><circle cx="32" cy="32" r="2.4" fill="#e0405e" stroke="none"/></g>
 </defs></svg>
 <canvas id="weave" aria-hidden="true"></canvas>
+<button id="blFab" onclick="toggleDrawer()" title="Talk with Bloodink" aria-label="Talk with Bloodink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C9 7 6 10.4 6 14a6 6 0 0 0 12 0c0-3.6-3-7-6-11.5z" fill="#e0405e"/><path d="M9.4 14.6a2.7 2.7 0 0 0 2.6 2.6" stroke="#ffd3dc" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".75"/></svg></button>
+<aside id="blDrawer" class="drawer" aria-label="Talk with Bloodink"></aside>
 <header>
   <div class="top">
     <div class="brand" onclick="go('home')" title="Home"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#seal"/></svg><span>Corpus <b>Mundi</b></span></div>
@@ -315,7 +330,9 @@ function render(){
   else if(r.name==='ask')v.innerHTML=askView();
   else if(r.name==='memories')v.innerHTML=memoriesView();
   else if(r.name==='add')v.innerHTML=addView(r.arg);
+  else if(r.name==='share')v.innerHTML=shareView();
   else if(r.name==='settings'){v.innerHTML=settingsView();['hearEngine','hearModel','readEngine'].forEach(k=>{const el=document.getElementById('s_'+k);if(el&&el.options)el.value=set[k]||el.options[0].value;});fillVoices();fillFishVoices();fishNamesLookup();}
+  renderDrawer();
 }
 function homeView(){
   const recent=live(mine.notes).sort((a,b)=>b.at-a.at).slice(0,4);
@@ -375,6 +392,7 @@ function delNote(nid){if(!confirm('Delete this note?'))return;const n=mine.notes
 function addView(sec){
   sec=sec||'';
   return `<article><h1>A new entry</h1></article><p style="color:var(--muted);font-style:italic;margin-top:0">Something you noticed yourself, something your teacher taught you, or something from a book. Type it or speak it.</p>
+  <div class="row"><button class="btn ghost" onclick="shareIn=null;go('share')">🖼️ From a picture, TikTok or link</button></div>
   <div class="label">Where it came from</div><div class="chips" id="srcKind">${[['observation','My own observation'],['teacher','My teacher'],['book','A book'],['other','Somewhere else']].map(([k,l],i)=>`<button class="chip ${i===0?'on':''}" data-k="${k}" onclick="pickSrc(this)">${l}</button>`).join('')}</div>
   <input class="f" id="srcDetail" placeholder="Where and when you saw it (optional)" style="margin-top:8px">
   <div class="label">Which side</div><select class="f" id="newSec">${SEED.sections.filter(s=>s.id!=='eighth').map(s=>`<option value="${s.id}" ${s.id===sec?'selected':''}>${esc(s.title)}</option>`).join('')}</select>
@@ -403,6 +421,12 @@ function fileFromThumb(u){const m=String(u).match(/\/wikipedia\/commons\/(?:thum
 function stripTags(h){const d=document.createElement('div');d.innerHTML=String(h||'');return (d.textContent||'').replace(/\s+/g,' ').trim();}
 async function wikiPic(title){
   if(picMeta['w2:'+title])return picMeta['w2:'+title];
+  if(/^File:/.test(title)){ // a chosen Commons file, read straight from Commons
+    const q=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=500&iiextmetadatafilter=Artist|LicenseShortName|ObjectName&titles='+encodeURIComponent(title));if(!q.ok)return null;
+    const j=await q.json();const p=Object.values(j.query.pages)[0];const i=p&&p.imageinfo&&p.imageinfo[0];if(!i)return (picMeta['w2:'+title]={none:1});const m=i.extmetadata||{};
+    const o={src:fixSrc(i.thumburl||i.url),page:i.descriptionurl,caption:stripTags(m.ObjectName&&m.ObjectName.value)||title.slice(5).replace(/\.\w+$/,''),credit:stripTags(m.Artist&&m.Artist.value),lic:stripTags(m.LicenseShortName&&m.LicenseShortName.value)};
+    picMeta['w2:'+title]=o;savePicMeta();return o;
+  }
   const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_')));if(!r.ok)return null;
   const d=await r.json();const th=d.thumbnail&&d.thumbnail.source;if(!th)return (picMeta['w2:'+title]={none:1});
   const file=fileFromThumb(th);if(!file)return (picMeta['w2:'+title]={none:1}); // only Commons-hosted, freely licensed pictures
@@ -438,7 +462,8 @@ async function findPics(id){const q=document.getElementById('picQ').value.trim()
   }catch(e){box.innerHTML='<p style="color:var(--muted)">Couldn\'t reach Wikimedia just now.</p>';}}
 function addFound(id,i){const p=found[i];if(!p)return;mine.images.push({id:uid(),entry:id,...p,at:Date.now()});saveMine();render();toast('Picture added');}
 function addPicUrl(id){const u=document.getElementById('picUrl').value.trim();if(!/^https:\/\//i.test(u))return toast('Paste an address that starts with https://');mine.images.push({id:uid(),entry:id,src:u,caption:(document.getElementById('picCap')||{}).value||'',credit:'Added by you',at:Date.now()});saveMine();render();}
-async function addPicFile(id,ev){const f=ev.target.files[0];if(!f)return;try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f);});const s=Math.min(1,1100/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);mine.images.push({id:uid(),entry:id,src:c.toDataURL('image/jpeg',.8),caption:(document.getElementById('picCap')||{}).value||'',credit:'Your picture',local:true,at:Date.now()});saveMine();render();toast('Picture added');}catch(e){toast('Couldn\'t add that picture: '+(e.message||'it may be too big'));}}
+async function toJpeg(f,max){const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f);});const s=Math.min(1,(max||1100)/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8);}
+async function addPicFile(id,ev){const f=ev.target.files[0];if(!f)return;try{const src=await toJpeg(f);mine.images.push({id:uid(),entry:id,src,caption:(document.getElementById('picCap')||{}).value||'',credit:'Your picture',local:true,at:Date.now()});saveMine();render();toast('Picture added');}catch(e){toast('Couldn\'t add that picture: '+(e.message||'it may be too big'));}}
 
 // ── Reading aloud: the device's own voice (works offline), or Azure's or your Fish voices from Bloodink when online ──
 let reading=null,readAudio=null;
@@ -542,28 +567,55 @@ function target(model){
   if(!key('apiKey'))throw new Error('Add your OpenRouter key in Settings (or open Bloodink once on this device)');
   return {url:'https://openrouter.ai/api/v1/chat/completions',model,headers:{'Content-Type':'application/json','Authorization':'Bearer '+key('apiKey'),'HTTP-Referer':location.origin,'X-Title':'Corpus Mundi'}};
 }
+async function askCore({q,history,who,model,page}){
+  const t=target(model);t.who=who;
+  const hits=rank(q+' '+history.filter(m=>m.role==='user').slice(-3).map(m=>m.content).join(' '),5);let budget=14000,ctx='';const src=[];
+  for(const {e} of hits){const notes=notesFor(e.id).map(n=>'- '+n.text).join('\n');const block=`### ${e.title} (${sectionTitle(e.section)}${e.mine&&sourceLine(e)?'; '+sourceLine(e):''})\n${e.body}${notes?'\n\nHer notes:\n'+notes:''}\n\n`;if(block.length>budget)continue;budget-=block.length;ctx+=block;src.push({id:e.id,title:e.title});}
+  const facts=memoryBlock()+(page?`[THE PAGE SHE HAS OPEN IN CORPUS MUNDI RIGHT NOW]\n${page}\n[END]\n\n`:'')+`[ENCYCLOPEDIA ENTRIES THAT MATCHED]\n${ctx||'(none matched this)'}[END]`;
+  const sys=who==='bloodink'&&bl().systemPrompt
+    ? bl().systemPrompt+'\n\n'+blMemories(q+' '+history.slice(-4).map(m=>m.content).join(' '))+`---\nRight now T is talking with you from inside Corpus Mundi, her study encyclopedia. You can draw on what it holds below, and on the page she has open. Stay fully yourself; use the entries only where they help.\n\n`+facts
+    : `You are the voice of Corpus Mundi, T's own encyclopedia, which she keeps for writing dark fantasy (the Threads of Fate books, partly set in the Eighth Sphere, a Weaver world) and for understanding people and the real world. Talk with her warmly and plainly, like a well-read friend. Answer from the entries below first. When you go beyond them, say so in a few words. Never invent sources. If she asks about her own story's canon and the entries don't settle it, ask her rather than inventing.\n\n`+facts;
+  const body={model:t.model,messages:[{role:'system',content:sys},...history.map(m=>({role:m.role,content:m.content}))],max_tokens:1800,temperature:who==='bloodink'?Number(bl().temperature||.9):.7};
+  const r=await fetch(t.url,{method:'POST',headers:t.headers,body:JSON.stringify(body)});
+  if(!r.ok){let m='';try{m=(await r.json()).error?.message||'';}catch(e){}throw new Error(r.status+(m?' — '+m:''));}
+  const d=await r.json();return {a:d.choices?.[0]?.message?.content||'(no answer came back)',src:src.length?src:null,t};
+}
 async function ask(){
   const el=document.getElementById('askText');const q=el.value.trim();if(!q)return;
   if(!navigator.onLine)return toast('Talking needs the internet. Search and reading aloud still work offline.');
-  const model=document.getElementById('askModel').value;let t;try{t=target(model);}catch(e){return toast(e.message,6000);}
-  const who=set.who||'codex';t.who=who;
-  const hits=rank(q+' '+chat.filter(m=>m.role==='user').slice(-2).map(m=>m.content).join(' '),5);let budget=14000,ctx='';const src=[];
-  for(const {e} of hits){const notes=notesFor(e.id).map(n=>'- '+n.text).join('\n');const block=`### ${e.title} (${sectionTitle(e.section)}${e.mine&&sourceLine(e)?'; '+sourceLine(e):''})\n${e.body}${notes?'\n\nHer notes:\n'+notes:''}\n\n`;if(block.length>budget)continue;budget-=block.length;ctx+=block;src.push({id:e.id,title:e.title});}
-  const facts=memoryBlock()+`[ENCYCLOPEDIA ENTRIES THAT MATCHED]\n${ctx||'(none matched this)'}[END]`;
-  const sys=who==='bloodink'&&bl().systemPrompt
-    ? bl().systemPrompt+'\n\n'+blMemories(q+' '+chat.slice(-4).map(m=>m.content).join(' '))+`---\nRight now T is talking with you from inside Corpus Mundi, her study encyclopedia. You can draw on what it holds below. Stay fully yourself; use the entries only where they help.\n\n`+facts
-    : `You are the voice of Corpus Mundi, T's own encyclopedia, which she keeps for writing dark fantasy (the Threads of Fate books, partly set in the Eighth Sphere, a Weaver world) and for understanding people and the real world. Talk with her warmly and plainly, like a well-read friend. Answer from the entries below first. When you go beyond them, say so in a few words. Never invent sources. If she asks about her own story's canon and the entries don't settle it, ask her rather than inventing.\n\n`+facts;
+  const model=document.getElementById('askModel').value;try{target(model);}catch(e){return toast(e.message,6000);}
+  const who=set.who||'codex';
   chat.push({role:'user',content:q});el.value='';render();
   const btn=document.getElementById('askBtn');btn.disabled=true;btn.textContent='…';
-  try{
-    const body={model:t.model,messages:[{role:'system',content:sys},...chat.map(m=>({role:m.role,content:m.content}))],max_tokens:1800,temperature:who==='bloodink'?Number(bl().temperature||.9):.7};
-    const r=await fetch(t.url,{method:'POST',headers:t.headers,body:JSON.stringify(body)});
-    if(!r.ok){let m='';try{m=(await r.json()).error?.message||'';}catch(e){}throw new Error(r.status+(m?' — '+m:''));}
-    const d=await r.json();const a=d.choices?.[0]?.message?.content||'(no answer came back)';
-    chat.push({role:'assistant',content:a,src:src.length?src:null});rememberFrom(q,a,t);
-  }catch(e){chat.push({role:'assistant',content:'That didn\'t go through: '+e.message});}
+  try{const {a,src,t}=await askCore({q,history:chat,who,model});chat.push({role:'assistant',content:a,src});rememberFrom(q,a,t);}
+  catch(e){chat.push({role:'assistant',content:'That didn\'t go through: '+e.message});}
   render();
 }
+// Bloodink on every page: a drop of ink in the corner opens a talk that knows which page you're on.
+let dchat=[],drawerOpen=false,dBusy=false;
+function pageLabel(){const r=route;if(r.name==='entry'){const e=entry(r.arg);return e?e.title:'';}if(r.name==='section')return sectionTitle(r.arg);if(r.name==='people'){const p=people(r.arg);return p?p.name:'';}return {home:'The front page',ask:'Ask',memories:'Memories',add:'Adding an entry',share:'Something you shared',settings:'Settings',search:'Search'}[r.name]||'';}
+function pageContext(){const r=route;
+  if(r.name==='entry'){const e=entry(r.arg);if(!e)return '';const notes=notesFor(e.id).map(n=>'- '+n.text).join('\n');return `"${e.title}" (${sectionTitle(e.section)}${e.mine&&sourceLine(e)?'; '+sourceLine(e):''})\n${String(e.body||'').slice(0,7000)}${notes?'\n\nHer notes on it:\n'+notes:''}`;}
+  if(r.name==='section'){const es=allEntries().filter(e=>e.section===r.arg&&!e.deleted);return `The "${sectionTitle(r.arg)}" side of the encyclopedia. Its pages: ${es.map(e=>e.title).join('; ')||'none yet'}`;}
+  if(r.name==='people'){const p=people(r.arg);return p?`Her own people "${p.name}" in the Eighth Sphere. Their pages: ${live(mine.entries).filter(e=>e.people===p.id).map(e=>e.title).join('; ')||'none yet'}`:'';}
+  if(r.name==='home')return 'The front page of Corpus Mundi, with all its sides: '+SEED.sections.map(s=>s.title).join(', ');
+  return '';}
+function toggleDrawer(){drawerOpen=!drawerOpen;renderDrawer();if(drawerOpen)setTimeout(()=>{const t=document.getElementById('dText');if(t&&!('ontouchstart' in window))t.focus();},30);}
+function renderDrawer(){const d=document.getElementById('blDrawer'),f=document.getElementById('blFab');if(!d)return;d.classList.toggle('open',drawerOpen);if(f)f.classList.toggle('on',drawerOpen);if(!drawerOpen)return;
+  const keep=(document.getElementById('dText')||{}).value||'';const hasBl=!!bl().systemPrompt,ms=models(),cur=set.model||ms[0];
+  d.innerHTML=`<div class="dhead"><b>${hasBl?'BLOODINK':'CORPUS MUNDI'}</b><span class="m">${esc(pageLabel())}</span>${dchat.length?'<button class="del" title="Start fresh" onclick="dchat=[];renderDrawer()">↺</button>':''}<button class="del" title="Close" onclick="toggleDrawer()">✕</button></div>
+  ${hasBl?'':'<p class="m" style="font-size:13px;margin:6px 0">Open Bloodink on this device once, and Bloodink can talk with you here. Until then the Corpus answers.</p>'}
+  <div class="chat dchat" id="dchat">${dchat.length?'':`<p class="m" style="font-size:14px;font-style:italic">${hasBl?'Bloodink can see the page you have open.':'It can see the page you have open.'} Ask about it, or about anything.</p>`}${dchat.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'it'}">${m.role==='user'?esc(m.content):md(m.content)}${m.src?`<div class="src">From: ${m.src.map(x=>`<a href="#" onclick="go('entry','${x.id}');return false">${esc(x.title)}</a>`).join(', ')}</div>`:''}${m.role!=='user'?`<div class="msgact"><button class="del" onclick="readText(dchat[${i}].content,this)" title="Read aloud">🔊</button></div>`:''}</div>`).join('')}${dBusy?'<div class="msg it typing">…</div>':''}</div>
+  <textarea id="dText" placeholder="Say anything…"></textarea>
+  <div class="row"><button class="mic" title="Speak" onclick="micInto('dText',this)">🎙️</button><select class="f" id="dModel" onchange="set.model=this.value;saveSet()">${ms.map(m=>`<option ${m===cur?'selected':''}>${esc(m)}</option>`).join('')}</select><button class="btn" id="dBtn" onclick="dSend()" ${dBusy?'disabled':''}>Send</button></div>`;
+  document.getElementById('dText').value=keep;const c=document.getElementById('dchat');c.scrollTop=c.scrollHeight;}
+async function dSend(){const el=document.getElementById('dText');const q=el.value.trim();if(!q||dBusy)return;
+  if(!navigator.onLine)return toast('Talking needs the internet.');
+  const model=(document.getElementById('dModel')||{}).value||set.model||models()[0];try{target(model);}catch(e){return toast(e.message,6000);}
+  const who=bl().systemPrompt?'bloodink':'codex';dchat.push({role:'user',content:q});el.value='';dBusy=true;renderDrawer();
+  try{const {a,src,t}=await askCore({q,history:dchat,who,model,page:pageContext()});dchat.push({role:'assistant',content:a,src});rememberFrom(q,a,t);}
+  catch(e){dchat.push({role:'assistant',content:'That didn\'t go through: '+e.message});}
+  dBusy=false;renderDrawer();}
 
 // ── Voice: on-device Whisper first (as in Bloodink), then Groq, then the browser ──
 const HEAR_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
@@ -664,10 +716,54 @@ async function syncNow(){
 }
 
 // ── Start ─────────────────────────────────────────────────────────────────
+// Sharing in: a picture, a TikTok or any link, sent from the phone's Share button (or added here), drafted into an entry.
+let shareIn=null;
+function isTok(u){return /(^|\.)tiktok\.com\//i.test(String(u||'').replace(/^https?:\/\//,''));}
+async function loadShared(){try{const c=await caches.open('cm-share');const r=await c.match('./_share/data');if(!r)return false;const d=await r.json();let img='';const ir=await c.match('./_share/img');if(ir){try{img=await toJpeg(await ir.blob());}catch(e){}}await c.delete('./_share/data');await c.delete('./_share/img');shareIn={title:d.title||'',text:d.text||'',url:d.url||'',img};shareLink();return true;}catch(e){return false;}}
+function shareLink(){const s=shareIn;if(!s)return;if(!s.url){const m=String(s.text||'').match(/https?:\/\/\S+/);if(m)s.url=m[0];}
+  if(isTok(s.url)&&!s.cap&&navigator.onLine){fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(s.url)).then(r=>r.ok?r.json():null).then(j=>{if(j&&shareIn===s){s.cap=j.title||'';s.author=j.author_name||'';if(route.name==='share')render();}}).catch(()=>{});}}
+function shareView(){const s=shareIn||{};const ms=models(),cur=set.model||ms[0];
+  return `<article><h1>${shareIn?'Something you shared':'From a picture, TikTok or link'}</h1></article>
+  <p style="color:var(--muted);font-style:italic;margin-top:0">${shareIn?'Add what you noticed, then let it draft an entry, or save it as it is.':'Paste a link and add a picture if you have one. On your phone you can also share straight here: tap Share in TikTok, your gallery or the browser, then pick Corpus Mundi.'}</p>
+  ${s.img?`<img class="shimg" src="${s.img}" alt="The picture you shared">`:''}
+  ${s.url?`<p style="word-break:break-all"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(isTok(s.url)?'The TikTok':'The link')}</a> <small class="m">${esc(s.url)}</small></p>`:''}
+  ${s.cap?`<div class="shcap">${s.author?esc(s.author)+': ':''}${esc(s.cap)}</div>`:''}
+  ${s.text&&s.text.trim()!==s.url?`<div class="shcap">${esc(s.text)}</div>`:''}
+  <div class="row"><input class="f" id="shUrl" placeholder="Paste a TikTok or any link" style="flex:1" value="${esc(s.url||'')}" onchange="shareIn=shareIn||{};shareIn.url=this.value.trim();shareIn.cap='';shareLink();render()"></div>
+  <div class="row"><label class="btn ghost">📷 Take a photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="shPic(event)"></label><label class="btn ghost">⬆ ${s.img?'Change the picture':'Add a picture'}<input type="file" accept="image/*" style="display:none" onchange="shPic(event)"></label></div>
+  <div class="label">What you saw, or what you want to remember</div><textarea id="shNote" placeholder="Speak it or type it. I can't watch the video itself, so this and the caption are what the entry is built from.">${esc(s.note||'')}</textarea>
+  <div class="row"><button class="mic" onclick="micInto('shNote',this)">🎙️</button></div>
+  <div class="label">Which side</div><select class="f" id="shSec">${SEED.sections.filter(x=>x.id!=='eighth').map(x=>`<option value="${x.id}" ${x.id===(s.sec||'nature')?'selected':''}>${esc(x.title)}</option>`).join('')}</select>
+  <div class="label">Model for drafting</div><select class="f" id="shModel" onchange="set.model=this.value;saveSet()">${ms.map(m=>`<option ${m===cur?'selected':''}>${esc(m)}</option>`).join('')}</select>
+  <div class="row"><button class="btn" id="shBtn" onclick="shDraft()">Draft an entry from it</button><button class="btn ghost" onclick="shSave(false)">Save it as it is</button></div>
+  <div id="shOut"></div>`;}
+function shKeep(){shareIn=shareIn||{};const n=document.getElementById('shNote'),c=document.getElementById('shSec'),u=document.getElementById('shUrl');if(n)shareIn.note=n.value;if(c)shareIn.sec=c.value;if(u&&u.value.trim()!==(shareIn.url||'')){shareIn.url=u.value.trim();shareIn.cap='';}}
+async function shPic(ev){const f=ev.target.files[0];if(!f)return;shKeep();try{shareIn.img=await toJpeg(f);render();}catch(e){toast('Couldn\'t open that picture');}}
+function shFacts(){const s=shareIn||{};return [s.note?'What T noticed or wants to remember: '+s.note:'',s.cap?(isTok(s.url)?'The TikTok\'s caption':'The caption')+(s.author?' (by '+s.author+')':'')+': '+s.cap:'',s.text&&s.text.trim()!==s.url?'Text shared with it: '+s.text:'',s.title?'Title shared with it: '+s.title:'',s.url?'Link: '+s.url:''].filter(Boolean).join('\n');}
+async function shDraft(){shKeep();const s=shareIn;if(!s.img&&!s.note&&!s.cap&&!s.url)return toast('Add a picture, a link or a note first');if(!navigator.onLine)return toast('Drafting needs the internet. You can save it as it is.');
+  const model=document.getElementById('shModel').value;let t;try{t=target(model);}catch(e){return toast(e.message,6000);}
+  const btn=document.getElementById('shBtn');btn.disabled=true;btn.textContent='Drafting…';
+  const sys=`You help T add entries to Corpus Mundi, her encyclopedia for writing dark fantasy and for understanding people and the living world. From what she shared, write ONE entry. First line: a short title, nothing else. Then a blank line. Then the entry in plain Markdown: what it shows, what is known to be true about it, and what it could give her writing (bodies, behaviour, feeling, worldbuilding). Describe only what you can actually see in the picture or read in her words and the caption. Treat a video caption's claims as the creator's claims, not as fact, and say plainly where you're unsure. Never invent details. Keep it under 350 words. The section is "${sectionTitle(document.getElementById('shSec').value)}".`;
+  const parts=[{type:'text',text:shFacts()||'(No words came with it; work from the picture.)'}];if(s.img)parts.push({type:'image_url',image_url:{url:s.img}});
+  const call=async content=>{const r=await fetch(t.url,{method:'POST',headers:t.headers,body:JSON.stringify({model:t.model,messages:[{role:'system',content:sys},{role:'user',content}],max_tokens:900,temperature:.5})});if(!r.ok){let m='';try{m=(await r.json()).error?.message||'';}catch(e){}throw new Error(r.status+(m?' — '+m:''));}const d=await r.json();return d.choices?.[0]?.message?.content||'';};
+  let out='',noSight=false;
+  try{out=await call(s.img?parts:parts[0].text);}catch(e){if(s.img&&(s.note||s.cap)){try{out=await call(parts[0].text);noSight=true;}catch(e2){out='';toast('That didn\'t go through: '+e2.message,7000);}}else toast((s.img?'This model may not see pictures. Pick one that does, like a GPT-4o or Gemini model. ':'')+'('+e.message+')',8000);}
+  btn.disabled=false;btn.textContent='Draft an entry from it';if(!out)return;
+  const lines=out.trim().split('\n');const title=lines[0].replace(/^#+\s*/,'').replace(/\*\*/g,'').trim().slice(0,120);const body=lines.slice(1).join('\n').trim();
+  document.getElementById('shOut').innerHTML=`<div class="box"><h3>The draft</h3>${noSight?'<small class="m">This model can\'t see pictures, so the draft comes from your words and the caption only.</small>':''}<input class="f" id="shTitle" value="${esc(title)}" style="margin:8px 0"><textarea id="shBody" style="min-height:240px">${esc(body)}</textarea><div class="row"><button class="mic" onclick="micInto('shBody',this)">🎙️</button><button class="btn" onclick="shSave(true)">Save this entry</button></div></div>`;}
+function shSave(drafted){shKeep();const s=shareIn;const sec=document.getElementById('shSec').value;
+  let title,body;if(drafted){title=document.getElementById('shTitle').value.trim();body=document.getElementById('shBody').value.trim();}
+  else{title=(s.cap||s.note||s.title||'').split('\n')[0].slice(0,80).trim();body=[s.note,s.cap?'> '+(s.author?s.author+': ':'')+s.cap:''].filter(Boolean).join('\n\n');}
+  if(!title)title=isTok(s.url)?'A TikTok I saved':s.img?'A picture I saved':'Something I saved';
+  if(s.url&&!body.includes(s.url))body+=(body?'\n\n':'')+(isTok(s.url)?'TikTok: ':'Link: ')+s.url;
+  const detail=s.url?(isTok(s.url)?'TikTok'+(s.author?' · '+s.author:''):(()=>{try{return new URL(s.url).hostname.replace(/^www\./,'');}catch(e){return 'a link';}})()):(s.img?'A picture I shared':'');
+  const id='mine-'+uid();mine.entries.push({id,section:sec,title,body,at:Date.now(),source:{kind:'other',detail,date:new Date().toISOString().slice(0,10)}});
+  if(s.img)mine.images.push({id:uid(),entry:id,src:s.img,caption:'',credit:'Your picture',local:true,at:Date.now()});
+  saveMine();shareIn=null;go('entry',id);toast('Added to '+sectionTitle(sec));}
 async function start(){
   try{const r=await fetch('entries.json',{cache:'no-cache'});SEED=await r.json();localStorage.setItem('enc_seed',JSON.stringify(SEED));}
   catch(e){try{SEED=JSON.parse(localStorage.getItem('enc_seed')||'null')||SEED;}catch(_){}}
-  addEighth();{const g=new URLSearchParams(location.search).get('go');if(['ask','add','memories'].includes(g))route={name:g};}weaveStart();render();syncNow();
+  addEighth();{const qs=new URLSearchParams(location.search),g=qs.get('go');if(['ask','add','memories','share'].includes(g))route={name:g};if(qs.has('shared')){if(await loadShared())route={name:'share'};try{history.replaceState(null,'',location.pathname);}catch(e){}}}weaveStart();render();syncNow();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 
@@ -742,10 +838,15 @@ function eighthView(){
   const intro=live(mine.entries).find(e=>e.id==='eighth-intro');
   return `<div class="secthead">${emb('eighth')}</div><article class="illum" style="text-align:center"><h1>The Eighth Sphere</h1></article><div class="intro"><p>${esc(EIGHTH.intro)}</p></div><div class="rule">✦</div>`+
   `<div class="card worldintro" onclick="openIntro()"><h3>What the Eighth Sphere is</h3><p>${intro&&intro.body?esc(plain(intro.body)).slice(0,220)+'…':'<i>Empty, waiting for you. What the sphere is, what it promises from outside, and what it does once you are in.</i>'}</p></div>`+
+  rootsShelf()+
   `<h2 class="shelf">Peoples</h2><div class="grid">`+peoples().map(p=>`<div class="card sidecard look-${esc(p.look||'silk')}" onclick="go('people','${p.id}')">${emb('eighth')}<h3>${esc(p.name)}</h3><span class="count">${live(mine.entries).filter(e=>e.section==='eighth'&&e.people===p.id).length} PAGES</span></div>`).join('')+
   `<div class="card sidecard addpeople" onclick="addPeople()"><h3>＋ Add a people</h3><p>Each people gets its own section and its own look.</p></div></div>`+
   `<h2 class="shelf" style="margin-top:26px">The whole world</h2>`+worldList(W_KINDS,'')+linkedFrom(null);
 }
+function rootsShelf(){const rs=allEntries().filter(e=>e.roots==='eighth'&&!e.deleted).sort((a,b)=>(a.order||0)-(b.order||0));if(!rs.length)return '';
+  return `<h2 class="shelf" style="margin-top:22px">Roots: what the name has meant</h2><p class="m" style="text-align:center;margin:-4px 0 10px">Real lore from the encyclopedia, to borrow from and build on. Open one and tap ✦ Build from this to start your own page from it.</p><div class="grid">`+rs.map(e=>`<div class="card" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}</h3><p>${esc(plain(e.body)).slice(0,130)}…</p></div>`).join('')+`</div>`;}
+function buildFrom(from){const e=entry(from);if(!e)return;const t=(prompt('Name your own page, built from "'+e.title+'"')||'').trim();if(!t)return;const id='w-'+uid();
+  mine.entries.push({id,section:'eighth',kind:'other',people:'',title:t,body:'',at:Date.now(),made:Date.now()});mine.links=mine.links||[];mine.links.push({id:'l-'+uid(),from,to:id,at:Date.now()});saveMine();go('entry',id);setTimeout(()=>editEntry(id),0);}
 function openIntro(){let e=mine.entries.find(x=>x.id==='eighth-intro');if(!e){e={id:'eighth-intro',section:'eighth',kind:'intro',title:'What the Eighth Sphere is',body:'',at:Date.now(),made:Date.now()};mine.entries.push(e);saveMine();}else if(e.deleted){e.deleted=false;e.at=Date.now();saveMine();}go('entry','eighth-intro');if(!e.body)setTimeout(()=>editEntry('eighth-intro'),0);}
 function peopleView(pid){
   const p=people(pid);if(!p)return '<p>That people isn\'t here.</p>';
@@ -763,7 +864,7 @@ function linkTarget(to){if(to.startsWith('people:')){const p=people(to.slice(7))
 function inspiresBlock(id){const e=entry(id);if(!e)return '';
   if(e.section==='eighth'){const from=live(mine.links||[]).filter(l=>l.to===id).map(l=>({l,e:entry(l.from)})).filter(x=>x.e);return from.length?`<div class="inspires"><h2>Inspired by</h2>${from.map(x=>`<a href="#" onclick="go('entry','${x.e.id}');return false">${esc(x.e.title)}</a>`).join('')}</div>`:'';}
   const to=live(mine.links||[]).filter(l=>l.from===id).map(l=>({l,t:linkTarget(l.to)})).filter(x=>x.t);
-  return `<div class="inspires">${to.length?`<h2>Inspires in the Eighth Sphere</h2>`+to.map(x=>`<span class="ilink"><a href="#" onclick="${x.t.open};return false">${esc(x.t.name)}</a><button class="del" title="Remove" onclick="unlink('${x.l.id}')">✕</button></span>`).join(''):''}<div class="row"><button class="btn ghost" onclick="inspirePanel('${id}')">✦ Inspires…</button></div><div id="inspBox"></div></div>`;}
+  return `<div class="inspires">${to.length?`<h2>Inspires in the Eighth Sphere</h2>`+to.map(x=>`<span class="ilink"><a href="#" onclick="${x.t.open};return false">${esc(x.t.name)}</a><button class="del" title="Remove" onclick="unlink('${x.l.id}')">✕</button></span>`).join(''):''}<div class="row"><button class="btn ghost" onclick="buildFrom('${id}')">✦ Build from this</button><button class="btn ghost" onclick="inspirePanel('${id}')">✦ Inspires…</button></div><div id="inspBox"></div></div>`;}
 function linkedFrom(to){if(!to)return '';const from=live(mine.links||[]).filter(l=>l.to===to).map(l=>entry(l.from)).filter(Boolean);return from.length?`<div class="inspires"><h2>Inspired by</h2>${from.map(e=>`<a href="#" onclick="go('entry','${e.id}');return false">${esc(e.title)}</a>`).join('')}</div>`:'';}
 function inspirePanel(id){const ps=peoples(),es=live(mine.entries).filter(e=>e.section==='eighth'&&e.kind!=='intro');
   if(!ps.length&&!es.length){document.getElementById('inspBox').innerHTML='<p class="m">Your Eighth Sphere is empty so far. Add a people or a place there first, then link it here.</p>';return;}
