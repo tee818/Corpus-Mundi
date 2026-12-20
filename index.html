@@ -234,7 +234,7 @@ body.home #weave{opacity:1}
 .install{margin:18px auto 4px;max-width:520px;text-align:center;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:rgba(20,15,26,.7)}
 .install small{display:block;color:var(--muted);margin-top:6px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.recbox{margin-top:30px;padding-top:4px;border-top:1px dashed var(--line)}.card.rec{border-style:dashed}.shelfname{font-size:15px;margin:16px 0 4px;color:var(--gold);letter-spacing:.04em}
+.shelfbox{border-color:var(--gold)!important}.recbox{margin-top:30px;padding-top:4px;border-top:1px dashed var(--line)}.card.rec{border-style:dashed}.shelfname{font-size:15px;margin:16px 0 4px;color:var(--gold);letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -816,6 +816,7 @@ function booksBlock(){const l=books();setTimeout(checkBookList,0);
   return `<div class="box libbox"><h3>📚 Your library</h3><small class="m">Every whole book on this phone, to read, hear, search and pull from. Each side has its own shelf, and a book can sit on more than one.</small>
   ${l.length?groups+(loose.length?`<h3 class="shelfname">Not on a side's shelf yet</h3>${loose.map(bookCard).join('')}`:''):'<p class="m" style="font-style:italic">No books yet. Add a file of a book you own (EPUB, PDF or text), or get a free one below.</p>'}
   <div class="row">${bookFileBtn()}</div></div>
+  <div class="box"><h3>Every side's shelf</h3><small class="m">Tap a side to open its shelf and add a book to it.</small><div class="chips">${shelfSecs().map(x=>{const n=l.filter(b=>bookShelves(b).includes(x.id)).length;return `<button class="chip${n?' on':''}" onclick="go('section','${x.id}')">${esc(x.title)}${n?' · '+n:''}</button>`;}).join('')}</div></div>
   <h2 class="shelf">Get free books</h2>
   <div class="card" onclick="go('library')"><h3>Free classics ›</h3><p>Whole public-domain books. One tap downloads the full text into your library.</p></div>
   <div class="card" onclick="go('refs')"><h3>UNESCO General History of Africa ›</h3><p>Eleven free volumes. You download each one from UNESCO, then add it here.</p></div>
@@ -947,9 +948,10 @@ let lastShelf='bookshelf';
 function backShelf(){return `<button class="btn ghost" onclick="go('section','${lastShelf}')">‹ Back to ${lastShelf==='bookshelf'?'the library':esc(sectionTitle(lastShelf))}</button>`;}
 function bookCard(b){return `<div class="card" onclick="go('book','${b.id}')"><h3>${esc(b.title)}<span class="badge">${b.source==='free'?'free book':'your copy'}</span></h3><p>${esc(b.author)}${b.author?' · ':''}${b.chapters} part${b.chapters===1?'':'s'}${b.pos?` · you're on part ${b.pos+1}`:''}</p></div>`;}
 function shelfBlock(id){const all=books(),on=all.filter(b=>bookShelves(b).includes(id)),off=all.length-on.length;setTimeout(checkBookList,0);
-  return `<div class="box libbox"><h3>📚 Books on this shelf</h3><small class="m">Whole books you have here, to read, hear and search. They stay on this phone.</small>
+  return `<div class="box libbox shelfbox"><h3>📚 The ${esc(sectionTitle(id).replace(/^The /,""))} shelf</h3><small class="m">Put whole books for this side here (EPUB, PDF or text), to read, hear and search. They stay on this phone.</small>
+  <div class="row">${bookFileBtn('＋ Add a book to this shelf',id)}</div>
   ${on.length?on.map(bookCard).join(''):'<p class="m" style="font-style:italic">No books on this shelf yet.</p>'}
-  <div class="row">${bookFileBtn('＋ Add a book file',id)}${off?`<button class="btn ghost" onclick="shelfPick('${id}')">＋ Put a book from your library here</button>`:''}</div><div id="shelfPick"></div></div>`;}
+  <div class="row">${off?`<button class="btn ghost" onclick="shelfPick('${id}')">＋ Put a book from your library here</button>`:''}</div><div id="shelfPick"></div></div>`;}
 function shelfPick(id){const el=document.getElementById('shelfPick');if(!el)return;const off=books().filter(b=>!bookShelves(b).includes(id));
   el.innerHTML=off.length?`<small class="m">Tap a book to put it on this shelf.</small>`+off.map(b=>`<div class="card" onclick="shelveBook('${b.id}','${id}',true)"><h3>＋ ${esc(b.title)}</h3><p>${esc(b.author||'')}</p></div>`).join(''):'';}
 async function shelveBook(bid,id,on){const l=books(),m=l.find(b=>b.id===bid);if(!m)return;const s=bookShelves(m).filter(x=>x!==id);if(on)s.push(id);m.shelves=s;saveBooks(l);
