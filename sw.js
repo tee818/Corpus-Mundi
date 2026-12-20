@@ -1,9 +1,9 @@
 // Keeps Corpus Mundi opening with no internet: the page, its entries and icon are
 // saved on the device, and fonts, pictures and the listening library are kept once seen.
 // Calls to AI services and Firebase always go live.
-const CACHE='enc-v5',MEDIA='enc-media-v1';
+const CACHE='enc-v6',MEDIA='enc-media-v1';
 const SHELL=['./','index.html','entries.json','manifest.json','icon.svg'];
-const KEEP=['cdn.jsdelivr.net','www.gstatic.com','fonts.googleapis.com','fonts.gstatic.com','upload.wikimedia.org'];
+const KEEP=['cdn.jsdelivr.net','www.gstatic.com','fonts.googleapis.com','fonts.gstatic.com','upload.wikimedia.org','thumb.wikimedia.org'];
 const FRESH=['en.wikipedia.org','commons.wikimedia.org'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==MEDIA&&k.startsWith('enc-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

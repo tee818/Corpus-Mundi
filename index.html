@@ -73,6 +73,7 @@ article ul,article ol{padding-left:1.3em}
 article li{margin:4px 0}
 article li::marker{color:var(--gold)}
 article b{color:#fff3d6;font-weight:500}
+.illum ul,.illum ol,.illum table,.illum h2,.illum h3,.illum blockquote{clear:left}
 .illum>p:first-of-type::first-letter{float:left;font-family:var(--caps);font-size:3.4em;line-height:.9;padding:6px 10px 2px 0;color:var(--gold);text-shadow:0 0 14px rgba(216,178,94,.35)}
 .tablewrap{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:var(--r);background:rgba(22,17,29,.6)}
 table{border-collapse:collapse;width:100%;font-size:15.5px}
@@ -304,7 +305,7 @@ function sectionView(id){
   es.map(e=>{const n=notesFor(e.id).length;return `<div class="card" onclick="go('entry','${e.id}')"><h3>${esc(e.title)}${e.mine?'<span class="badge">yours</span>':''}${n?`<span class="badge">${n} note${n>1?'s':''}</span>`:''}</h3><p>${e.mine&&sourceLine(e)?esc(sourceLine(e))+' · ':''}${esc(plain(e.body)).slice(0,150)}…</p></div>`;}).join('')+
   `<div class="row"><button class="btn ghost" onclick="go('add','${id}')">＋ New entry in ${esc(s.title)}</button></div>`;
 }
-function plain(t){return String(t||'').replace(/\[\[([^\]]+)\]\]/g,'$1').replace(/[#*|\[\]()_]/g,' ').replace(/\s+/g,' ').trim();}
+function plain(t){return String(t||'').replace(/\[\[([^\]]+)\]\]/g,'$1').replace(/(^|\n)\s*[-•]\s+/g,'$1').replace(/[#*|\[\]()_]/g,' ').replace(/\s+/g,' ').replace(/\s+([:;,.!?])/g,'$1').trim();}
 function sourceLine(e){if(!e||!e.source)return '';const k={observation:'My own observation',teacher:'Taught by my teacher',book:'From a book',other:'From'}[e.source.kind]||'From';return k+(e.source.detail?(e.source.kind==='other'?' ':': ')+e.source.detail:'')+(e.source.date?' · '+e.source.date:'');}
 function entryView(id){
   const e=entry(id);if(!e)return '<p>That entry isn\'t here.</p>';
@@ -368,22 +369,23 @@ function delEntry(id){if(!confirm('Delete this entry? Its notes go too.'))return
 // ── Pictures: free-to-use images from Wikipedia and Wikimedia Commons, with credit ──
 const PIC_CACHE='enc_pics';let picMeta=loadJSON(PIC_CACHE,{});
 function savePicMeta(){try{localStorage.setItem(PIC_CACHE,JSON.stringify(picMeta));}catch(e){}}
+function fixSrc(u){u=String(u||'');if(!/wikimedia\.org\//.test(u))return u;return u.replace(/\?utm_[^#]*$/,'').replace(/\/\d+px-/,'/500px-');} // Wikimedia only serves its standard thumbnail sizes
 function fileFromThumb(u){const m=String(u).match(/\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/]+)/);return m?decodeURIComponent(m[1]):'';}
 function stripTags(h){const d=document.createElement('div');d.innerHTML=String(h||'');return (d.textContent||'').replace(/\s+/g,' ').trim();}
 async function wikiPic(title){
-  if(picMeta['w:'+title])return picMeta['w:'+title];
+  if(picMeta['w2:'+title])return picMeta['w2:'+title];
   const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_')));if(!r.ok)return null;
-  const d=await r.json();const th=d.thumbnail&&d.thumbnail.source;if(!th)return (picMeta['w:'+title]={none:1});
-  const file=fileFromThumb(th);if(!file)return (picMeta['w:'+title]={none:1}); // only Commons-hosted, freely licensed pictures
-  const src=th.replace(/\/(\d+)px-/,'/800px-');
+  const d=await r.json();const th=d.thumbnail&&d.thumbnail.source;if(!th)return (picMeta['w2:'+title]={none:1});
+  const file=fileFromThumb(th);if(!file)return (picMeta['w2:'+title]={none:1}); // only Commons-hosted, freely licensed pictures
+  const src=fixSrc(th);
   let credit='',lic='';
   try{const q=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist|LicenseShortName&titles='+encodeURIComponent('File:'+file));const j=await q.json();const p=Object.values(j.query.pages)[0];const m=p.imageinfo[0].extmetadata;credit=stripTags(m.Artist&&m.Artist.value);lic=stripTags(m.LicenseShortName&&m.LicenseShortName.value);}catch(e){}
-  const o={src,page:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file),caption:d.title,credit,lic};picMeta['w:'+title]=o;savePicMeta();return o;
+  const o={src,page:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file),caption:d.title,credit,lic};picMeta['w2:'+title]=o;savePicMeta();return o;
 }
 function picsFor(id){const e=entry(id)||{};const hidden=new Set(live(mine.images).filter(x=>x.entry===id&&x.hide).map(x=>x.hide));return {seed:(e.pictures||[]).filter(t=>!hidden.has(t)),own:live(mine.images).filter(x=>x.entry===id&&!x.hide)};}
 function figure(p,hideKey,ownId){
   const cr=[p.credit,p.lic].filter(Boolean).join(' · ');
-  return `<figure class="pic"><img src="${esc(p.src)}" alt="${esc(p.caption||'')}" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${esc(p.caption||'')}${cr||p.page?`<span class="cr">${p.page?`<a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(cr||'Source')}</a>`:esc(cr)}</span>`:''}<button class="picx" title="Take this picture off" onclick="${ownId?`delPic('${ownId}')`:`hidePic('${route.arg}','${esc(hideKey).replace(/'/g,'&#39;')}')`}">✕</button></figcaption></figure>`;
+  return `<figure class="pic"><img src="${esc(fixSrc(p.src))}" alt="${esc(p.caption||'')}" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${esc(p.caption||'')}${cr||p.page?`<span class="cr">${p.page?`<a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(cr||'Source')}</a>`:esc(cr)}</span>`:''}<button class="picx" title="Take this picture off" onclick="${ownId?`delPic('${ownId}')`:`hidePic('${route.arg}','${esc(hideKey).replace(/'/g,'&#39;')}')`}">✕</button></figcaption></figure>`;
 }
 async function loadPics(id){
   const box=document.getElementById('pics');if(!box)return;const {seed,own}=picsFor(id);
@@ -401,8 +403,8 @@ function picPanel(id){document.getElementById('editBox').innerHTML=`<div class="
   <div class="row"><label class="btn ghost">📷 Take a photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="addPicFile('${id}',event)"></label><label class="btn ghost">⬆ From my device<input type="file" accept="image/*" style="display:none" onchange="addPicFile('${id}',event)"></label></div><small class="m">Your own photos stay on this device and open offline. They don't copy to your other devices yet, because your Firebase space is too small for pictures.</small></div>`;document.getElementById('picQ').focus();}
 let found=[];
 async function findPics(id){const q=document.getElementById('picQ').value.trim();if(!q)return;if(!navigator.onLine)return toast('Finding pictures needs the internet');const box=document.getElementById('picResults');box.innerHTML='<p style="color:var(--muted)">Looking…</p>';
-  try{const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=18&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+'&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800&iiextmetadatafilter=Artist|LicenseShortName';
-    const j=await (await fetch(u)).json();found=Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).map(p=>{const i=p.imageinfo[0],m=i.extmetadata||{};return {src:i.thumburl||i.url,page:i.descriptionurl,caption:p.title.replace(/^File:/,'').replace(/\.[a-z]+$/i,'').replace(/_/g,' '),credit:stripTags(m.Artist&&m.Artist.value),lic:stripTags(m.LicenseShortName&&m.LicenseShortName.value)};});
+  try{const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=18&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+'&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=500&iiextmetadatafilter=Artist|LicenseShortName';
+    const j=await (await fetch(u)).json();found=Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).map(p=>{const i=p.imageinfo[0],m=i.extmetadata||{};return {src:fixSrc(i.thumburl||i.url),page:i.descriptionurl,caption:p.title.replace(/^File:/,'').replace(/\.[a-z]+$/i,'').replace(/_/g,' '),credit:stripTags(m.Artist&&m.Artist.value),lic:stripTags(m.LicenseShortName&&m.LicenseShortName.value)};});
     box.innerHTML=found.length?found.map((p,i)=>`<button class="pick" onclick="addFound('${id}',${i})" title="${esc(p.caption)}"><img src="${esc(p.src)}" loading="lazy" alt=""><span>＋</span></button>`).join(''):'<p style="color:var(--muted)">Nothing came up. Try other words.</p>';
   }catch(e){box.innerHTML='<p style="color:var(--muted)">Couldn\'t reach Wikimedia just now.</p>';}}
 function addFound(id,i){const p=found[i];if(!p)return;mine.images.push({id:uid(),entry:id,...p,at:Date.now()});saveMine();render();toast('Picture added');}
